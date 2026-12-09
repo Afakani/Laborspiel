@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace PlanErfuellt
 {
     /// <summary>
-    /// Einstellungen (Phase 12): Lautstärke Gesamt/Musik/Effekte, Mausempfindlichkeit, Kamerawackeln, Grafik Hoch/Niedrig, Vollbild/Fenster,
+    /// Einstellungen (Phase 12): Lautstärke Gesamt/Musik/Effekte, Mausempfindlichkeit, Kamerawackeln, Grafik Hoch/Mittel/Niedrig, Vollbild/Fenster,
     /// Springen an/aus, Tastenbelegung (eigenes Fenster), Ton an/aus.
     /// Geöffnet aus Hauptmenü und Pause; Werte sofort in GameSettings. Esc/P schließt nur das Fenster.
     /// </summary>
@@ -17,7 +17,7 @@ namespace PlanErfuellt
         [SerializeField] TMP_Text title;
         [SerializeField] TMP_Text[] labels = new TMP_Text[8];
         [SerializeField] Slider master, music, sfx, mouse, shake;
-        [SerializeField] Button graphicsHigh, graphicsLow, fullscreen, windowed, jumpOn, jumpOff, keys, sound, back;
+        [SerializeField] Button graphicsHigh, graphicsMedium, graphicsLow, fullscreen, windowed, jumpOn, jumpOff, keys, sound, back;
         [SerializeField] Color selectedColor = new Color(0.55f, 1f, 0.45f);
         [SerializeField] Color normalColor = new Color(0.96f, 0.93f, 0.82f);
 
@@ -43,6 +43,7 @@ namespace PlanErfuellt
             string[] names = { "master", "music", "sfx", "mouse", "shake", "graphics", "display", "jump" };
             for (int i = 0; i < labels.Length && i < names.Length; i++) labels[i].text = t.Get("ui.settings." + names[i]);
             Label(graphicsHigh, t.Get("ui.settings.high"));
+            Label(graphicsMedium, t.Get("ui.settings.medium"));
             Label(graphicsLow, t.Get("ui.settings.low"));
             Label(fullscreen, t.Get("ui.settings.fullscreen"));
             Label(windowed, t.Get("ui.settings.windowed"));
@@ -57,8 +58,9 @@ namespace PlanErfuellt
             sfx.onValueChanged.AddListener(v => GameSettings.Sfx = v);
             mouse.onValueChanged.AddListener(v => GameSettings.Mouse = v);
             shake.onValueChanged.AddListener(v => GameSettings.Shake = v);
-            graphicsHigh.onClick.AddListener(() => GameSettings.HighQuality = true);
-            graphicsLow.onClick.AddListener(() => GameSettings.HighQuality = false);
+            graphicsHigh.onClick.AddListener(() => GameSettings.Quality = GameSettings.QualityHigh);
+            graphicsMedium.onClick.AddListener(() => GameSettings.Quality = GameSettings.QualityMedium);
+            graphicsLow.onClick.AddListener(() => GameSettings.Quality = GameSettings.QualityLow);
             fullscreen.onClick.AddListener(() => GameSettings.Fullscreen = true);
             windowed.onClick.AddListener(() => GameSettings.Fullscreen = false);
             sound.onClick.AddListener(() => GameSettings.Muted = !GameSettings.Muted);
@@ -107,9 +109,10 @@ namespace PlanErfuellt
             mouse.SetValueWithoutNotify(GameSettings.Mouse);
             shake.SetValueWithoutNotify(GameSettings.Shake);
             // gewählte Grafikstufe farbig hervorheben
-            bool high = GameSettings.HighQuality;
-            graphicsHigh.GetComponentInChildren<TMP_Text>().color = high ? selectedColor : normalColor;
-            graphicsLow.GetComponentInChildren<TMP_Text>().color = high ? normalColor : selectedColor;
+            int q = GameSettings.Quality;
+            graphicsHigh.GetComponentInChildren<TMP_Text>().color = q == GameSettings.QualityHigh ? selectedColor : normalColor;
+            graphicsMedium.GetComponentInChildren<TMP_Text>().color = q == GameSettings.QualityMedium ? selectedColor : normalColor;
+            graphicsLow.GetComponentInChildren<TMP_Text>().color = q == GameSettings.QualityLow ? selectedColor : normalColor;
             bool full = GameSettings.Fullscreen;
             fullscreen.GetComponentInChildren<TMP_Text>().color = full ? selectedColor : normalColor;
             windowed.GetComponentInChildren<TMP_Text>().color = full ? normalColor : selectedColor;

@@ -5,12 +5,12 @@ namespace PlanErfuellt
 {
     /// <summary>
     /// Einstellungen des Spielers (GDD 14, Phase 12): Lautstärke Gesamt/Musik/Effekte, Ton aus (M), Mausempfindlichkeit, Kamerawackeln,
-    /// Grafik Hoch/Niedrig und Vollbild/Fenster (umgesetzt von GraphicsQuality), Springen an/aus, eigene Tastenbelegung. Gespeichert in den PlayerPrefs, Vorgaben und Grenzen aus der Balancing-JSON.
+    /// Grafik Hoch/Mittel/Niedrig und Vollbild/Fenster (umgesetzt von GraphicsQuality), Springen an/aus, eigene Tastenbelegung. Gespeichert in den PlayerPrefs, Vorgaben und Grenzen aus der Balancing-JSON.
     /// </summary>
     public static class GameSettings
     {
         const string KeyMaster = "pe.master", KeyMusic = "pe.music", KeySfx = "pe.sfx", KeyMuted = "pe.muted",
-            KeyMouse = "pe.mouse", KeyHigh = "pe.highQuality", KeyShake = "pe.shake", KeyFull = "pe.fullscreen",
+            KeyMouse = "pe.mouse", KeyHigh = "pe.highQuality", KeyQuality = "pe.quality",KeyShake = "pe.shake", KeyFull = "pe.fullscreen",
             KeyJump = "pe.jump", KeyBindings = "pe.bindings";
 
         static GameConfig cfg;
@@ -55,15 +55,22 @@ namespace PlanErfuellt
             }
         }
 
-        public static bool HighQuality
+        /// <summary>Grafikstufe: 0 Niedrig, 1 Mittel, 2 Hoch (D168). Alter Schalter Hoch/Niedrig wird übernommen.</summary>
+        public static int Quality
         {
-            get => PlayerPrefs.GetInt(KeyHigh, 1) == 1;
+            get
+            {
+                if (PlayerPrefs.HasKey(KeyQuality)) return Mathf.Clamp(PlayerPrefs.GetInt(KeyQuality), QualityLow, QualityHigh);
+                return PlayerPrefs.GetInt(KeyHigh, 1) == 1 ? QualityHigh : QualityLow;
+            }
             set
             {
-                PlayerPrefs.SetInt(KeyHigh, value ? 1 : 0);
+                PlayerPrefs.SetInt(KeyQuality, Mathf.Clamp(value, QualityLow, QualityHigh));
                 Changed?.Invoke();
             }
         }
+
+        public const int QualityLow = 0, QualityMedium = 1, QualityHigh = 2;
 
         /// <summary>Springen erlaubt (abschaltbar, damit man nicht aus Versehen springt).</summary>
         public static bool JumpEnabled

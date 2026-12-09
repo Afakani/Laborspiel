@@ -7,7 +7,7 @@ using P = PlanErfuellt.EditorTools.PanelUiBuilder;
 namespace PlanErfuellt.EditorTools
 {
     /// <summary>
-    /// Einstellungsfenster (Phase 12): fünf Regler, Grafik Hoch/Niedrig, Vollbild/Fenster, Springen an/aus, Tastenbelegung,
+    /// Einstellungsfenster (Phase 12): fünf Regler, Grafik Hoch/Mittel/Niedrig, Vollbild/Fenster, Springen an/aus, Tastenbelegung,
     /// Ton an/aus, Zurück. Liegt über der Pause; das Tastenfenster liegt darüber.
     /// </summary>
     public static class SettingsUiBuilder
@@ -54,8 +54,10 @@ namespace PlanErfuellt.EditorTools
                 labels[i] = P.Text(frt, "Label" + i, 24, P.Cream, new Vector2(60f, y), new Vector2(300f, 44f), TextAlignmentOptions.Left);
                 if (i < 5) sliders[i] = P.MakeSlider(frt, "Slider" + i, new Vector2(370f, y - 2f), new Vector2(320f, 40f));
             }
-            var high = P.MakeButton(frt, "High", new Vector2(370f, Row(5)), new Vector2(150f, 48f), P.ButtonBg, Gold, 22, false);
-            var low = P.MakeButton(frt, "Low", new Vector2(540f, Row(5)), new Vector2(150f, 48f), P.ButtonBg, Gold, 22, false);
+            // drei Grafikstufen in der Breite der zwei anderen Knöpfe (370..690)
+            var high = P.MakeButton(frt, "High", new Vector2(370f, Row(5)), new Vector2(100f, 48f), P.ButtonBg, Gold, 22, false);
+            var medium = P.MakeButton(frt, "Medium", new Vector2(480f, Row(5)), new Vector2(100f, 48f), P.ButtonBg, Gold, 22, false);
+            var low = P.MakeButton(frt, "Low", new Vector2(590f, Row(5)), new Vector2(100f, 48f), P.ButtonBg, Gold, 22, false);
             var full = P.MakeButton(frt, "Fullscreen", new Vector2(370f, Row(6)), new Vector2(150f, 48f), P.ButtonBg, Gold, 22, false);
             var windowed = P.MakeButton(frt, "Windowed", new Vector2(540f, Row(6)), new Vector2(150f, 48f), P.ButtonBg, Gold, 22, false);
             var jumpOn = P.MakeButton(frt, "JumpOn", new Vector2(370f, Row(7)), new Vector2(150f, 48f), P.ButtonBg, Gold, 22, false);
@@ -79,6 +81,7 @@ namespace PlanErfuellt.EditorTools
             so.FindProperty("mouse").objectReferenceValue = sliders[3];
             so.FindProperty("shake").objectReferenceValue = sliders[4];
             so.FindProperty("graphicsHigh").objectReferenceValue = high;
+            so.FindProperty("graphicsMedium").objectReferenceValue = medium;
             so.FindProperty("graphicsLow").objectReferenceValue = low;
             so.FindProperty("fullscreen").objectReferenceValue = full;
             so.FindProperty("windowed").objectReferenceValue = windowed;

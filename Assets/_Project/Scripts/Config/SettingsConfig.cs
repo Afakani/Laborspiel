@@ -18,6 +18,14 @@ namespace PlanErfuellt
         public int lowShadowResolution;
         /// <summary>Grafik Niedrig: Kaskaden</summary>
         public int lowShadowCascades;
+        /// <summary>Grafik Mittel: Schattenweite m</summary>
+        public float mediumShadowDistance;
+        /// <summary>Grafik Mittel: Schattenkarte</summary>
+        public int mediumShadowResolution;
+        /// <summary>Grafik Mittel: Kaskaden</summary>
+        public int mediumShadowCascades;
+        /// <summary>Grafik Mittel: Umgebungsverdeckung in halber Auflösung</summary>
+        public bool mediumSsaoHalf;
         /// <summary>Fenstermodus: Breite</summary>
         public int windowedWidth;
         /// <summary>Fenstermodus: Höhe</summary>

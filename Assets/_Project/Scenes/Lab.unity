@@ -41419,12 +41419,49 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7371189509879603395, guid: 7e8aa50893e2be746b3b90b64d5746de, type: 3}
       insertIndex: -1
       addedObject: {fileID: 0}
+    - targetCorrespondingSourceObject: {fileID: 8647612635652511606, guid: 7e8aa50893e2be746b3b90b64d5746de, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 525543956}
   m_SourcePrefab: {fileID: 100100000, guid: 7e8aa50893e2be746b3b90b64d5746de, type: 3}
 --- !u!4 &525543954 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1696923819741477836, guid: 7e8aa50893e2be746b3b90b64d5746de, type: 3}
   m_PrefabInstance: {fileID: 525543953}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &525543955 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8647612635652511606, guid: 7e8aa50893e2be746b3b90b64d5746de, type: 3}
+  m_PrefabInstance: {fileID: 525543953}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &525543956
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525543955}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &526434154
 GameObject:
   m_ObjectHideFlags: 0
@@ -69670,7 +69707,7 @@ Transform:
   - {fileID: 1570764003}
   - {fileID: 1801764268}
   - {fileID: 1372319760}
-  - {fileID: 1751639317}
+  - {fileID: 1028842519}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &891865713
@@ -81326,6 +81363,102 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &1028842518
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1028842519}
+  - component: {fileID: 1028842521}
+  - component: {fileID: 1028842520}
+  m_Layer: 0
+  m_Name: Audio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1028842519
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1028842518}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 890412285}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1028842520
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1028842518}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 264e8fc0223e9ae49b334c16ccdc547f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PlanErfuellt::PlanErfuellt.GraphicsQuality
+  high: {fileID: 11400000, guid: 4b83569d67af61e458304325a23e5dfd, type: 2}
+  medium: {fileID: 11400000, guid: 7cc9eda7562e8e94a9795d12cdacb196, type: 2}
+  low: {fileID: 11400000, guid: 9e2581b78c20f4040a30be4302cd3b79, type: 2}
+--- !u!114 &1028842521
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1028842518}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c86fb1935784fe4da2da86c727af7d2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PlanErfuellt::PlanErfuellt.AudioService
+  clips:
+  - {fileID: 8300000, guid: f3493be0745136f4ca29a8f5e2cc44f1, type: 3}
+  - {fileID: 8300000, guid: 168d816e0de5c8c4c8e23ede785d5c40, type: 3}
+  - {fileID: 8300000, guid: 7a886d43a92dbe24d9cfb4efc1437297, type: 3}
+  - {fileID: 8300000, guid: f0dba7781d4ccda44a730d0a09d78a0f, type: 3}
+  - {fileID: 8300000, guid: 13b0733f747af84419d85434b21ab1cf, type: 3}
+  - {fileID: 8300000, guid: a66f22a7c9610be48a566ace0101931d, type: 3}
+  - {fileID: 8300000, guid: 0eced4d9fd78327468a4280e4feb2bfe, type: 3}
+  - {fileID: 8300000, guid: e77e23da5949fd44990ae9ef04db19df, type: 3}
+  - {fileID: 8300000, guid: abdf8029eac71a54f94f0eb02d1430ad, type: 3}
+  - {fileID: 8300000, guid: 671bbe85d9443ab49986b9f25bf5e90b, type: 3}
+  - {fileID: 8300000, guid: 71839a9c582254849939cfe2dd1d0cf0, type: 3}
+  - {fileID: 8300000, guid: 559dd4dde45321342bf81a29f5831b7e, type: 3}
+  - {fileID: 8300000, guid: 6f23ab3f2eeadc942b4c2ffd58ffe37c, type: 3}
+  - {fileID: 8300000, guid: 6fcba3371e6614045b7ec72d81c14422, type: 3}
+  - {fileID: 8300000, guid: cba04ac21d1ac5d46b0629d8caf9af31, type: 3}
+  - {fileID: 8300000, guid: 40099b4d2bcb97349ac33e0e2077afe1, type: 3}
+  - {fileID: 8300000, guid: 1f67a092908d51148b253289e513c02a, type: 3}
+  - {fileID: 8300000, guid: ffbdf874371c89545ac53791f918f499, type: 3}
+  - {fileID: 8300000, guid: c5292016c12ae9d4fa4692909ab7c34e, type: 3}
+  - {fileID: 8300000, guid: f61f4bca6d1fca0449f5cfacab8fd7e6, type: 3}
+  - {fileID: 8300000, guid: 15816c778d8036e43b9ff6060fd14f2e, type: 3}
+  - {fileID: 8300000, guid: 442c9cfbe80aee848a9cd0fa1df407ff, type: 3}
+  - {fileID: 8300000, guid: f15338ff4b1b4f34bb4ad8789ba80acd, type: 3}
+  - {fileID: 8300000, guid: 0c7b09fde6e33de4dad0ec60ce688b34, type: 3}
+  - {fileID: 8300000, guid: 6df4ea8def6567447b10f576935c023e, type: 3}
+  - {fileID: 8300000, guid: fa81057e1484e5647a8fcdb9801cd4cc, type: 3}
+  - {fileID: 8300000, guid: 24f6a79d715b3094f8074062ee85dbae, type: 3}
+  - {fileID: 8300000, guid: 00955fc37203d8940b6724f72f6a9ae5, type: 3}
+  - {fileID: 8300000, guid: a22cfdb52e20c694597275c6fd56e249, type: 3}
+  - {fileID: 8300000, guid: 1f936bf5ee1850141a11f7ccbfd421f8, type: 3}
+  - {fileID: 8300000, guid: 943e3668b175b1b4b9385f426291ebc1, type: 3}
+  - {fileID: 8300000, guid: 34300f975877aa344a59c6beed56e60e, type: 3}
+  - {fileID: 8300000, guid: 83b74ee2771fb4848bd5c08b218ebdc1, type: 3}
+  - {fileID: 8300000, guid: bb00f1be112de8f4b80ee1b9af9db460, type: 3}
+  - {fileID: 8300000, guid: 18bc0ce8cd32ec14a8e5c6747d26ada6, type: 3}
 --- !u!1 &1029273267
 GameObject:
   m_ObjectHideFlags: 0
@@ -135605,101 +135738,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &1751639316
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1751639317}
-  - component: {fileID: 1751639319}
-  - component: {fileID: 1751639318}
-  m_Layer: 0
-  m_Name: Audio
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1751639317
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1751639316}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 890412285}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1751639318
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1751639316}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 264e8fc0223e9ae49b334c16ccdc547f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: PlanErfuellt::PlanErfuellt.GraphicsQuality
-  high: {fileID: 11400000, guid: 4b83569d67af61e458304325a23e5dfd, type: 2}
-  low: {fileID: 11400000, guid: 9e2581b78c20f4040a30be4302cd3b79, type: 2}
---- !u!114 &1751639319
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1751639316}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4c86fb1935784fe4da2da86c727af7d2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: PlanErfuellt::PlanErfuellt.AudioService
-  clips:
-  - {fileID: 8300000, guid: f3493be0745136f4ca29a8f5e2cc44f1, type: 3}
-  - {fileID: 8300000, guid: 168d816e0de5c8c4c8e23ede785d5c40, type: 3}
-  - {fileID: 8300000, guid: 7a886d43a92dbe24d9cfb4efc1437297, type: 3}
-  - {fileID: 8300000, guid: f0dba7781d4ccda44a730d0a09d78a0f, type: 3}
-  - {fileID: 8300000, guid: 13b0733f747af84419d85434b21ab1cf, type: 3}
-  - {fileID: 8300000, guid: a66f22a7c9610be48a566ace0101931d, type: 3}
-  - {fileID: 8300000, guid: 0eced4d9fd78327468a4280e4feb2bfe, type: 3}
-  - {fileID: 8300000, guid: e77e23da5949fd44990ae9ef04db19df, type: 3}
-  - {fileID: 8300000, guid: abdf8029eac71a54f94f0eb02d1430ad, type: 3}
-  - {fileID: 8300000, guid: 671bbe85d9443ab49986b9f25bf5e90b, type: 3}
-  - {fileID: 8300000, guid: 71839a9c582254849939cfe2dd1d0cf0, type: 3}
-  - {fileID: 8300000, guid: 559dd4dde45321342bf81a29f5831b7e, type: 3}
-  - {fileID: 8300000, guid: 6f23ab3f2eeadc942b4c2ffd58ffe37c, type: 3}
-  - {fileID: 8300000, guid: 6fcba3371e6614045b7ec72d81c14422, type: 3}
-  - {fileID: 8300000, guid: cba04ac21d1ac5d46b0629d8caf9af31, type: 3}
-  - {fileID: 8300000, guid: 40099b4d2bcb97349ac33e0e2077afe1, type: 3}
-  - {fileID: 8300000, guid: 1f67a092908d51148b253289e513c02a, type: 3}
-  - {fileID: 8300000, guid: ffbdf874371c89545ac53791f918f499, type: 3}
-  - {fileID: 8300000, guid: c5292016c12ae9d4fa4692909ab7c34e, type: 3}
-  - {fileID: 8300000, guid: f61f4bca6d1fca0449f5cfacab8fd7e6, type: 3}
-  - {fileID: 8300000, guid: 15816c778d8036e43b9ff6060fd14f2e, type: 3}
-  - {fileID: 8300000, guid: 442c9cfbe80aee848a9cd0fa1df407ff, type: 3}
-  - {fileID: 8300000, guid: f15338ff4b1b4f34bb4ad8789ba80acd, type: 3}
-  - {fileID: 8300000, guid: 0c7b09fde6e33de4dad0ec60ce688b34, type: 3}
-  - {fileID: 8300000, guid: 6df4ea8def6567447b10f576935c023e, type: 3}
-  - {fileID: 8300000, guid: fa81057e1484e5647a8fcdb9801cd4cc, type: 3}
-  - {fileID: 8300000, guid: 24f6a79d715b3094f8074062ee85dbae, type: 3}
-  - {fileID: 8300000, guid: 00955fc37203d8940b6724f72f6a9ae5, type: 3}
-  - {fileID: 8300000, guid: a22cfdb52e20c694597275c6fd56e249, type: 3}
-  - {fileID: 8300000, guid: 1f936bf5ee1850141a11f7ccbfd421f8, type: 3}
-  - {fileID: 8300000, guid: 943e3668b175b1b4b9385f426291ebc1, type: 3}
-  - {fileID: 8300000, guid: 34300f975877aa344a59c6beed56e60e, type: 3}
-  - {fileID: 8300000, guid: 83b74ee2771fb4848bd5c08b218ebdc1, type: 3}
-  - {fileID: 8300000, guid: bb00f1be112de8f4b80ee1b9af9db460, type: 3}
-  - {fileID: 8300000, guid: 18bc0ce8cd32ec14a8e5c6747d26ada6, type: 3}
 --- !u!1 &1752485288
 GameObject:
   m_ObjectHideFlags: 0
@@ -143846,6 +143884,14 @@ PrefabInstance:
     - target: {fileID: 919190437112641663, guid: 10e60e25777e8cf4f9fbfa0ae6c1b7d4, type: 3}
       propertyPath: m_CastShadows
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 995579609816150427, guid: 10e60e25777e8cf4f9fbfa0ae6c1b7d4, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4287299438
+      objectReference: {fileID: 0}
+    - target: {fileID: 995579609816150427, guid: 10e60e25777e8cf4f9fbfa0ae6c1b7d4, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 1355530498125790456, guid: 10e60e25777e8cf4f9fbfa0ae6c1b7d4, type: 3}
       propertyPath: m_CastShadows
@@ -174034,6 +174080,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2054996270}
     m_Modifications:
+    - target: {fileID: 802353129890702658, guid: 221914beb0dd7e24d9ca0f8354360956, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 1495447038689410658, guid: 221914beb0dd7e24d9ca0f8354360956, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 3878913725317935562, guid: 221914beb0dd7e24d9ca0f8354360956, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -174096,6 +174150,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3437760641915080180, guid: 221914beb0dd7e24d9ca0f8354360956, type: 3}
       insertIndex: -1
       addedObject: {fileID: 0}
+    - targetCorrespondingSourceObject: {fileID: 6852077520019449371, guid: 221914beb0dd7e24d9ca0f8354360956, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2144976395}
     - targetCorrespondingSourceObject: {fileID: 7273268548781459818, guid: 221914beb0dd7e24d9ca0f8354360956, type: 3}
       insertIndex: -1
       addedObject: {fileID: 0}
@@ -174119,6 +174176,40 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5367751162723948758, guid: 221914beb0dd7e24d9ca0f8354360956, type: 3}
   m_PrefabInstance: {fileID: 2144976391}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2144976394 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6852077520019449371, guid: 221914beb0dd7e24d9ca0f8354360956, type: 3}
+  m_PrefabInstance: {fileID: 2144976391}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2144976395
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2144976394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &2145796440
 GameObject:
   m_ObjectHideFlags: 0

@@ -4,20 +4,23 @@ using UnityEngine.Rendering;
 namespace PlanErfuellt
 {
     /// <summary>
-    /// Grafik Hoch/Niedrig: wechselt zwischen zwei URP-Einstellungen (Niedrig = geringere Auflösung, kürzere und
-    /// gröbere Schatten; Werte in settings der Balancing-JSON, angelegt vom Editor-Werkzeug).
+    /// Grafik Hoch/Mittel/Niedrig: wechselt zwischen drei URP-Einstellungen (Mittel = volle Auflösung, gröbere Schatten,
+    /// Umgebungsverdeckung in halber Auflösung; Niedrig = zusätzlich geringere Auflösung, kürzere Schatten;
+    /// Werte in settings der Balancing-JSON, angelegt vom Editor-Werkzeug).
     /// Dazu Vollbild (randlos, Bildschirmauflösung) oder Fenster (Größe aus settings); nur bei Änderung umgeschaltet.
     /// </summary>
     public class GraphicsQuality : MonoBehaviour
     {
         [SerializeField] RenderPipelineAsset high;
+        [SerializeField] RenderPipelineAsset medium;
         [SerializeField] RenderPipelineAsset low;
 
         bool? appliedFullscreen;
 
-        public void Setup(RenderPipelineAsset highAsset, RenderPipelineAsset lowAsset)
+        public void Setup(RenderPipelineAsset highAsset, RenderPipelineAsset mediumAsset, RenderPipelineAsset lowAsset)
         {
             high = highAsset;
+            medium = mediumAsset;
             low = lowAsset;
         }
 
@@ -36,7 +39,8 @@ namespace PlanErfuellt
 
         void Apply()
         {
-            var want = GameSettings.HighQuality ? high : low;
+            int q = GameSettings.Quality;
+            var want = q == GameSettings.QualityHigh ? high : q == GameSettings.QualityMedium ? medium : low;
             if (want != null && QualitySettings.renderPipeline != want) QualitySettings.renderPipeline = want;
             ApplyDisplay();
         }

@@ -264,6 +264,8 @@ CLASSES = [
         F("float", "mouseDefault", "Mausempfindlichkeit Faktor"), F("float", "mouseMin"), F("float", "mouseMax"),
         F("float", "lowRenderScale", "Grafik Niedrig: Auflösungsfaktor"), F("float", "lowShadowDistance", "Grafik Niedrig: Schattenweite m"),
         F("int", "lowShadowResolution", "Grafik Niedrig: Schattenkarte"), F("int", "lowShadowCascades", "Grafik Niedrig: Kaskaden"),
+        F("float", "mediumShadowDistance", "Grafik Mittel: Schattenweite m"), F("int", "mediumShadowResolution", "Grafik Mittel: Schattenkarte"),
+        F("int", "mediumShadowCascades", "Grafik Mittel: Kaskaden"), F("bool", "mediumSsaoHalf", "Grafik Mittel: Umgebungsverdeckung in halber Auflösung"),
         F("int", "windowedWidth", "Fenstermodus: Breite"), F("int", "windowedHeight", "Fenstermodus: Höhe"),
         F("RebindConfig[]", "rebind", "Belegbare Tasten in Anzeige-Reihenfolge")]),
     ("EndingsConfig", "Schwellen für die Spielenden (GDD 13).", [
@@ -334,7 +336,8 @@ CLASSES = [
     ("SideRoomsConfig", "Funktionen der Nebenzimmer (Kantine, Umkleide, Schlafraum, Direktorbüro).", [
         F("CanteenConfig", "canteen"), F("LockerRoomConfig", "locker"), F("DirectorDeskConfig", "desk")]),
     ("HoldTimesConfig", "Haltezeiten der Interaktionen in Sekunden.", [
-        F("float", "pult"), F("float", "mixing"), F("float", "rackHide"), F("float", "cloth"), F("float", "vodka"),
+        F("float", "pult"), F("float", "mixing"), F("float", "lever", "Hebel der Mischstation ziehen (+1 Dosis)"),
+        F("float", "mixStart", "MISCHEN-Knopf"), F("float", "mixReset", "Hebel-Reset-Knopf"), F("float", "rackHide"), F("float", "cloth"), F("float", "vodka"),
         F("float", "tasting"), F("float", "rohrpost"), F("float", "beltRepair"), F("float", "centrifugeLoad"),
         F("float", "centrifugeBrake"), F("float", "cryoLoad"), F("float", "cryoTake"), F("float", "terminal"),
         F("float", "canteen"), F("float", "coat"), F("float", "bed"), F("float", "desk")]),

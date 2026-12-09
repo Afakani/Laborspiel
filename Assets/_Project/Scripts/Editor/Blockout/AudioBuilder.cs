@@ -8,13 +8,16 @@ namespace PlanErfuellt.EditorTools
     /// <summary>
     /// Phase 12: Ton und Einstellungen in die Szene bringen. Importiert die selbst erzeugten Klänge
     /// (Tools/gen_audio.py), legt den Knoten „Audio“ mit AudioService und GraphicsQuality an und erzeugt
-    /// die URP-Einstellung „Niedrig“ als Kopie der Projekt-Einstellung mit den Werten aus settings.
+    /// die URP-Einstellungen „Mittel“ und „Niedrig“ als Kopien der Projekt-Einstellung mit den Werten aus settings.
     /// </summary>
     public static class AudioBuilder
     {
         public const string ClipDir = "Assets/_Project/Audio/Generated";
         const string HighAsset = "Assets/Settings/PC_RPAsset.asset";
         const string LowAsset = "Assets/Settings/PC_RPAsset_Low.asset";
+        const string MediumAsset = "Assets/Settings/PC_RPAsset_Medium.asset";
+        const string HighRenderer = "Assets/Settings/PC_Renderer.asset";
+        const string MediumRenderer = "Assets/Settings/PC_Renderer_Medium.asset";
 
         public static void Build(Transform systems, GameConfig cfg)
         {
@@ -23,7 +26,7 @@ namespace PlanErfuellt.EditorTools
             var go = new GameObject("Audio", typeof(AudioService), typeof(GraphicsQuality));
             go.transform.SetParent(systems, false);
             go.GetComponent<AudioService>().Setup(LoadClips());
-            go.GetComponent<GraphicsQuality>().Setup(AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>(HighAsset), BuildLowAsset(cfg.settings));
+            go.GetComponent<GraphicsQuality>().Setup(AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>(HighAsset), BuildMediumAsset(cfg.settings), BuildLowAsset(cfg.settings));
         }
 
         /// <summary>Alle Klänge laden; Schleifen und kurze Klänge werden ungestreamt im Speicher gehalten.</summary>
@@ -47,6 +50,37 @@ namespace PlanErfuellt.EditorTools
                 list.Add(AssetDatabase.LoadAssetAtPath<AudioClip>(path));
             }
             return list.ToArray();
+        }
+
+        /// <summary>
+        /// Mittel (D168): volle Auflösung und weiche Schatten wie Hoch, aber gröbere Schattenkarte mit weniger Kaskaden und ein
+        /// eigener Renderer, der die Umgebungsverdeckung (SSAO, auf schwacher Grafik der größte Posten) in halber Auflösung rechnet.
+        /// </summary>
+        static RenderPipelineAsset BuildMediumAsset(SettingsConfig s)
+        {
+            if (AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>(MediumAsset) == null) AssetDatabase.CopyAsset(HighAsset, MediumAsset);
+            if (AssetDatabase.LoadAssetAtPath<ScriptableObject>(MediumRenderer) == null) AssetDatabase.CopyAsset(HighRenderer, MediumRenderer);
+            foreach (var sub in AssetDatabase.LoadAllAssetsAtPath(MediumRenderer))
+            {
+                if (!(sub is UnityEngine.Rendering.Universal.ScriptableRendererFeature f) || !f.name.Contains("Ambient")) continue;
+                var fso = new SerializedObject(f);
+                var down = fso.FindProperty("m_Settings.Downsample");
+                if (down != null) down.boolValue = s.mediumSsaoHalf;
+                fso.ApplyModifiedPropertiesWithoutUndo();
+            }
+            var medium = AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>(MediumAsset);
+            var so = new SerializedObject(medium);
+            so.FindProperty("m_RenderScale").floatValue = 1f;
+            so.FindProperty("m_ShadowDistance").floatValue = s.mediumShadowDistance;
+            so.FindProperty("m_MainLightShadowmapResolution").intValue = s.mediumShadowResolution;
+            so.FindProperty("m_AdditionalLightsShadowmapResolution").intValue = s.mediumShadowResolution;
+            so.FindProperty("m_ShadowCascadeCount").intValue = s.mediumShadowCascades;
+            var list = so.FindProperty("m_RendererDataList");
+            list.arraySize = 1;
+            list.GetArrayElementAtIndex(0).objectReferenceValue = AssetDatabase.LoadAssetAtPath<ScriptableObject>(MediumRenderer);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
+            return medium;
         }
 
         /// <summary>Kopie der URP-Einstellung mit geringerer Auflösung und gröberen Schatten.</summary>
