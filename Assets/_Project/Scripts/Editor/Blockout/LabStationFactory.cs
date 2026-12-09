@@ -80,6 +80,7 @@ namespace PlanErfuellt.EditorTools
                     for (int i = 0; i < 3; i++) AddLever(root, id, MixingLever.Kind.Lever, i);
                     AddLever(root, id, MixingLever.Kind.Start, 0);
                     AddLever(root, id, MixingLever.Kind.Reset, 0);
+                    root.AddComponent<MixingOutput>().SetStationId(id);
                     break;
                 case "gramophone": c = root.AddComponent<Gramophone>(); break;
                 case "tasting": c = root.AddComponent<TastingMachine>(); break;
@@ -264,6 +265,21 @@ namespace PlanErfuellt.EditorTools
             // Flüssigkeit im Schauglas: flache Scheibe, die Farbe der aktuellen Mischung
             var bowlLiquid = BlockoutKit.Cyl(v, "BowlLiquid", wc + new Vector3(0f, 0f, -0.03f), 0.12f, 0.012f, M.LampGreen, false, new Vector3(90f, 0f, 0f));
             bowlLiquid.SetActive(false);
+
+            // Auslass: Stutzen am Kessel und Ablage, auf der das fertige Serum liegt, bis man es entnimmt (MixingOutput)
+            float outX = MixingControls.OutputX;
+            LookDevKit.Cyl(v, "OutletPipe", new Vector3(vc.x + 0.45f, 1.2f, vc.z), 0.03f, 0.22f, LookDevMaterials.SteelDark, new Vector3(0f, 0f, 90f), true, 12);
+            LookDevKit.Cyl(v, "OutputTray", new Vector3(outX, 0.975f, vc.z), 0.13f, 0.03f, LookDevMaterials.SteelDark, null, true, 24);
+            LookDevKit.Cyl(v, "OutputRing", new Vector3(outX, 0.992f, vc.z), 0.14f, 0.008f, LookDevMaterials.Brass, null, true, 24);
+            var outputVial = BlockoutKit.Cyl(v, "OutputVial", new Vector3(outX, 1.1f, vc.z), 0.045f, 0.22f, M.LampGreen, false);
+            outputVial.SetActive(false);
+            var outFx = v.gameObject.AddComponent<MixingOutputFx>();
+            var oso = new UnityEditor.SerializedObject(outFx);
+            oso.FindProperty("vial").objectReferenceValue = outputVial.transform;
+            oso.FindProperty("vialRenderer").objectReferenceValue = outputVial.GetComponent<Renderer>();
+            oso.FindProperty("ejectFrom").vector3Value = new Vector3(outX - 0.05f, 1.22f, vc.z);
+            oso.FindProperty("restPos").vector3Value = new Vector3(outX, 1.1f, vc.z);
+            oso.ApplyModifiedPropertiesWithoutUndo();
 
             // Schläuche von den Tanks zum Kessel (fließen beim Mischen, siehe MixingHoseFlow)
             var hoseMats = new[] { LookDevMaterials.HoseGreen, LookDevMaterials.HoseBlue, LookDevMaterials.HoseYellow };

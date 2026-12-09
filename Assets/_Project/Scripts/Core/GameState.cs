@@ -49,6 +49,8 @@ namespace PlanErfuellt
         public float mixTimer;
         /// <summary>Dosis, die gerade gemischt wird.</summary>
         public Dose? mixPending;
+        /// <summary>Fertig gemischtes Serum: liegt am Auslass der Mischstation, bis es entnommen wird.</summary>
+        public Serum mixOutput;
         /// <summary>Serum in der Zentrifuge bzw. Kryokammer (GDD 6.3, 6.4), sonst null.</summary>
         public CentrifugeJob centrifuge;
         public CryoJob cryo;

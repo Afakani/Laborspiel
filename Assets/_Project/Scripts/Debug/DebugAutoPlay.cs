@@ -208,6 +208,7 @@ namespace PlanErfuellt
                     dc.DebugResetIdle();
                     dayMaxAnger = Mathf.Max(dayMaxAnger, s.anger);
                     Snapshot(s);
+                    if (s.mixOutput != null && MixingLogic.TakeOutput(s, gm.Config).IsOk) EventBus.RaiseSerumRackChanged();   // Serum vom Auslass nehmen
                     if (!s.levelMode)
                     {
                         UseRooms(gm, s);

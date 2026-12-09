@@ -9,6 +9,8 @@ namespace PlanErfuellt
         public static readonly float[] LeverX = { -1.0f, -0.2f, 0.6f };
         public const float StartX = 1.3f;
         public const float ResetX = -1.7f;
+        /// <summary>Ablage am Kessel, auf der das fertige Serum liegt</summary>
+        public const float OutputX = 2.62f;
         /// <summary>Lampen pro Hebel (= mixing.sliderMax)</summary>
         public const int LampsPerLever = 8;
     }
@@ -64,6 +66,7 @@ namespace PlanErfuellt
                 case Kind.Start:
                     canUse = MixingLogic.CanMix(s, cfg);
                     if (MixingLogic.IsMixing(s)) text = Texts.Format("ui.mixing.mixing", ("sec", Mathf.CeilToInt(s.mixTimer)));
+                    else if (s.mixOutput != null) text = Texts.Get("ui.prompts.mixOutputPending");
                     else text = Texts.Get(s.mix.Total == 0 ? "ui.prompts.mixStartEmpty" : "ui.prompts.mixStart");
                     holdTime = canUse ? hold.mixStart : DisabledHold;
                     return;

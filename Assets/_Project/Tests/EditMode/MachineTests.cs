@@ -169,6 +169,7 @@ namespace PlanErfuellt.Tests
             Serum mixed = null;
             for (int i = 0; i < 1000 && mixed == null; i++) mixed = MixingLogic.Tick(s, cfg, 0.05f);
             Assert.AreEqual(SerumStage.Raw, mixed.stage, "Rezept brodelt als Rohserum");
+            Assert.IsTrue(MixingLogic.TakeOutput(s, cfg).IsOk);
 
             MachineLogic.LoadCentrifuge(s);
             SpinTo(s, Mid(cfg.machinesFixed.centrifuge.zones.green));

@@ -42,13 +42,14 @@ namespace PlanErfuellt
 
         /// <summary>Kann jetzt gemischt werden (Knopf aktiv)?</summary>
         public static bool CanMix(GameState s, GameConfig cfg) =>
-            s.mix.Total > 0 && !IsMixing(s) && s.serums.Count < cfg.mixing.rackSize;
+            s.mix.Total > 0 && !IsMixing(s) && s.mixOutput == null && s.serums.Count < cfg.mixing.rackSize;
 
         /// <summary>Mischen starten: Stoffe verbrauchen, Timer setzen, Regler leeren.</summary>
         public static Feedback TryStartMix(GameState s, GameConfig cfg)
         {
             var m = s.mix;
             if (IsMixing(s)) return Feedback.Error("ui.errors.mixBusy");
+            if (s.mixOutput != null) return Feedback.Error("ui.errors.mixOutputPending");
             if (m.Total == 0) return Feedback.Error("ui.errors.mixEmpty");
             // Einführung: nur die vorgegebene Mischung
             var need = TutorialLogic.RequiredMix(s, cfg);
@@ -75,8 +76,21 @@ namespace PlanErfuellt
             var d = s.mixPending ?? Dose.Zero;
             s.mixPending = null;
             var serum = new Serum(d, cfg.UltimateForRecipe(d) != null ? SerumStage.Raw : SerumStage.Ready);
-            s.serums.Add(serum);
+            s.mixOutput = serum;   // liegt am Auslass, bis man es entnimmt
             return serum;
+        }
+
+        /// <summary>Kann das Serum vom Auslass ins Regal (Regal nicht voll)?</summary>
+        public static bool CanTakeOutput(GameState s, GameConfig cfg) => s.mixOutput != null && s.serums.Count < cfg.mixing.rackSize;
+
+        /// <summary>Serum vom Auslass ins Regal legen.</summary>
+        public static Feedback TakeOutput(GameState s, GameConfig cfg)
+        {
+            if (s.mixOutput == null) return Feedback.Error("ui.errors.noSerum");
+            if (s.serums.Count >= cfg.mixing.rackSize) return Feedback.Error("ui.errors.rackFull", ("n", cfg.mixing.rackSize));
+            s.serums.Add(s.mixOutput);
+            s.mixOutput = null;
+            return Feedback.Ok;
         }
     }
 }

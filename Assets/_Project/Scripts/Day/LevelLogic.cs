@@ -88,6 +88,7 @@ namespace PlanErfuellt
             s.mix = default;
             s.mixTimer = 0f;
             s.mixPending = null;
+            s.mixOutput = null;
             s.centrifuge = null;
             s.cryo = null;
             s.lastSprayed = null;

@@ -69,6 +69,9 @@ namespace PlanErfuellt.Tests
             Assert.NotNull(serum);
             Assert.AreEqual(new Dose(1, 1, 0), serum.dose);
             Assert.AreEqual(SerumStage.Ready, serum.stage);
+            Assert.AreEqual(0, s.serums.Count, "Serum liegt erst am Auslass");
+            Assert.AreSame(serum, s.mixOutput);
+            Assert.IsTrue(MixingLogic.TakeOutput(s, cfg).IsOk);
             Assert.AreEqual(1, s.serums.Count);
             Assert.IsFalse(MixingLogic.IsMixing(s));
         }
