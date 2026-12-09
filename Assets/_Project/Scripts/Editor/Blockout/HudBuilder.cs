@@ -58,8 +58,8 @@ namespace PlanErfuellt.EditorTools
             PlayerBuilder.Set(cross, "dot", dot.gameObject);
             PlayerBuilder.Set(cross, "mouseHint", hint);
 
-            // Prompt unten mittig
-            var prompt = Rect("Prompt", root.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 96f), new Vector2(620f, 74f));
+            // Prompt unten mittig (oberhalb der 6-Slot-Inventarleiste, D172)
+            var prompt = Rect("Prompt", root.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 152f), new Vector2(620f, 74f));
             var frame = prompt.gameObject.AddComponent<Image>();
             frame.color = Gold;
             var inner = Img("Inner", prompt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Panel);
@@ -77,6 +77,7 @@ namespace PlanErfuellt.EditorTools
             PlayerBuilder.Set(promptUi, "label", label);
             PlayerBuilder.Set(promptUi, "frame", frame);
             PlayerBuilder.Set(promptUi, "fill", fill);
+            BuildInventoryBar(root);
             // Drehzahlbalken der Zentrifuge unter dem Prompt (Zonen werden zur Laufzeit aus der Config gesetzt)
             var gauge = Img("Gauge", prompt, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, -16f), new Vector2(580f, 18f), new Color(0.16f, 0.18f, 0.2f));
             var zy = Img("Yellow", gauge.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.69f, 0.54f, 0.1f));
@@ -212,6 +213,50 @@ namespace PlanErfuellt.EditorTools
             img.color = color;
             img.raycastTarget = false;
             return img;
+        }
+
+        static void BuildInventoryBar(GameObject hudRoot)
+        {
+            const int count = PultTankLogic.SlotCount;
+            const float slotW = 84f, slotH = 74f, gap = 10f, clipW = 114f, clipGap = 18f;
+            float slotsW = count * slotW + (count - 1) * gap;
+            float totalW = slotsW + clipGap + clipW;
+            var bar = Rect("InventoryBar", hudRoot.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 50f), new Vector2(totalW + 24f, slotH + 16f));
+            var bg = bar.gameObject.AddComponent<Image>();
+            bg.color = new Color(0.06f, 0.05f, 0.04f, 0.84f);
+            bg.raycastTarget = false;
+
+            var frames = new Image[count];
+            var swatches = new Image[count];
+            var labels = new TMP_Text[count];
+            float x0 = -totalW * 0.5f + slotW * 0.5f;
+            for (int i = 0; i < count; i++)
+            {
+                float x = x0 + i * (slotW + gap);
+                var frame = Img("Slot_" + i, bar, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(x, 0f), new Vector2(slotW, slotH), new Color(0.28f, 0.31f, 0.28f, 0.9f));
+                var inner = Img("Inner", frame.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Panel);
+                inner.rectTransform.offsetMin = new Vector2(3f, 3f);
+                inner.rectTransform.offsetMax = new Vector2(-3f, -3f);
+                var swatch = Img("Swatch", inner.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 6f), new Vector2(34f, 34f), new Color(0.12f, 0.13f, 0.12f, 0.45f));
+                var num = Text("Num", inner.rectTransform, (i + 1).ToString(), 15, new Color(0.75f, 0.72f, 0.62f), new Vector2(-26f, 22f), new Vector2(22f, 20f));
+                num.alignment = TextAlignmentOptions.Left;
+                var lbl = Text("Formula", inner.rectTransform, "", 16, Cream, new Vector2(0f, -21f), new Vector2(76f, 22f));
+                frames[i] = frame;
+                swatches[i] = swatch;
+                labels[i] = lbl;
+            }
+
+            // Rechts neben dem Inventar: CHECKBOARD-Feld mit Taste TAB darunter (D177)
+            float clipX = x0 + (count - 1) * (slotW + gap) + slotW * 0.5f + clipGap + clipW * 0.5f;
+            var clipFrame = Img("CheckboardSlot", bar, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(clipX, 0f), new Vector2(clipW, slotH), new Color(0.28f, 0.31f, 0.28f, 0.9f));
+            var clipInner = Img("Inner", clipFrame.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Panel);
+            clipInner.rectTransform.offsetMin = new Vector2(3f, 3f);
+            clipInner.rectTransform.offsetMax = new Vector2(-3f, -3f);
+            Text("Title", clipInner.rectTransform, "CHECKBOARD", 16, Cream, new Vector2(0f, 12f), new Vector2(106f, 24f));
+            Text("Key", clipInner.rectTransform, "[TAB]", 17, Gold, new Vector2(0f, -15f), new Vector2(106f, 24f));
+
+            var view = hudRoot.AddComponent<InventoryBarView>();
+            view.Setup(bar.gameObject, frames, swatches, labels, clipFrame);
         }
 
         static TextMeshProUGUI Text(string name, Transform parent, string text, float size, Color color, Vector2 pos, Vector2 box)

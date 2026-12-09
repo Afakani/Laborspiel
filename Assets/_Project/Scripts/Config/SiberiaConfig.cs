@@ -6,10 +6,12 @@ namespace PlanErfuellt
     [Serializable]
     public class SiberiaConfig
     {
-        /// <summary>Tor in der Vorderwand (Proto-x)</summary>
+        /// <summary>Tor in der Wand (Proto-x)</summary>
         public float gateX;
         /// <summary>Wand (Proto-z)</summary>
         public float gateZ;
+        /// <summary>Drehung des Tors um Y in Unity-Grad (0 = Frontwand nach -Z, -90 = linke Wand nach +X)</summary>
+        public float gateYaw;
         public float gateWidth;
         public float gateHeight;
         /// <summary>Kamera (Proto)</summary>

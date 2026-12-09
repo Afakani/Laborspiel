@@ -78,6 +78,7 @@ namespace PlanErfuellt
         public void StartFromIntro(bool tutorial = true)
         {
             GM.State.levelMode = false;
+            GM.State.creativeMode = false;
             if (!tutorial) GM.State.tutorialStep = -1;
             GM.State.hintsOn = tutorial;
             BeginDay();
@@ -91,8 +92,27 @@ namespace PlanErfuellt
         {
             var s = GM.State;
             s.levelMode = true;
+            s.creativeMode = false;
             s.tutorialStep = -1;
             s.hintsOn = false;
+            BeginDay();
+        }
+
+        /// <summary>Kreativ-Modus aus dem Hauptmenü (D174): unendlich Geld und Mixstoffe zum freien Testen. Nicht gespeichert.</summary>
+        public void StartCreativeMode()
+        {
+            var s = GM.State;
+            s.levelMode = false;
+            s.creativeMode = true;
+            s.tutorialStep = -1;
+            s.hintsOn = false;
+            s.AddMoney(999999f - s.Money);
+            for (int i = 0; i < 3; i++) s.substances[i] = 999;
+            s.antidote = 99;
+            s.cloths = 99;
+            s.vodka = 99;
+            s.caviar = 99;
+            s.NotifyInventoryChanged();
             BeginDay();
         }
 
@@ -103,7 +123,7 @@ namespace PlanErfuellt
         void BeginDay()
         {
             var s = GM.State;
-            if (s.dayNum > 0 && !s.levelMode)
+            if (s.dayNum > 0 && !s.levelMode && !s.creativeMode)
             {
                 var (amounts, standard) = OrderLogic.Deliver(s, GM.Config);
                 s.NotifyInventoryChanged();
@@ -111,7 +131,7 @@ namespace PlanErfuellt
                 if (standard) GM.Toast("ui.toasts.standardOrder", ToastKind.Warn, ("list", list.Length > 0 ? list : GM.Texts.Get("ui.order.nothing")));
                 else if (list.Length > 0) GM.Toast("ui.toasts.delivery", ToastKind.Good, ("list", list));
             }
-            if (!s.levelMode) SaveGame.Save(s);
+            if (!s.levelMode && !s.creativeMode) SaveGame.Save(s);
             StartDay();
         }
 

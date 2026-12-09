@@ -55,15 +55,21 @@ namespace PlanErfuellt
             ready = false;
             TestMove = null;
             TestInteract = null;
+            TestUse = null;
             TestSprint = null;
+            CursorLockedFrame = -1;
         }
 
         /// <summary>Nur für automatisierte Tests: ersetzt die Laufeingabe, solange gesetzt.</summary>
         public static Vector2? TestMove { get; set; }
-        /// <summary>Nur für automatisierte Tests: ersetzt „Leertaste gehalten“, solange gesetzt.</summary>
+        /// <summary>Nur für automatisierte Tests: ersetzt „F gehalten“, solange gesetzt.</summary>
         public static bool? TestInteract { get; set; }
+        /// <summary>Nur für automatisierte Tests: ersetzt „Linksklick gehalten“, solange gesetzt.</summary>
+        public static bool? TestUse { get; set; }
         /// <summary>Nur für automatisierte Tests: ersetzt „Shift gehalten“, solange gesetzt.</summary>
         public static bool? TestSprint { get; set; }
+        /// <summary>Frame, in dem der Mauszeiger gerade erst gefangen wurde (verhindert Fehlklick beim Reinklicken).</summary>
+        public static int CursorLockedFrame { get; set; } = -1;
 
         /// <summary>x = seitwärts, y = vorwärts.</summary>
         public static Vector2 Move { get { if (TestMove.HasValue) return TestMove.Value; Init(); return ready ? move.ReadValue<Vector2>() : Vector2.zero; } }
@@ -72,7 +78,19 @@ namespace PlanErfuellt
         /// <summary>Mausbewegung in Pixeln seit dem letzten Frame.</summary>
         public static Vector2 LookDelta { get { Init(); return ready ? look.ReadValue<Vector2>() : Vector2.zero; } }
 
+        /// <summary>Aufheben/Einsetzen (F gehalten).</summary>
         public static bool InteractHeld { get { if (TestInteract.HasValue) return TestInteract.Value; Init(); return ready && interact.IsPressed(); } }
+        /// <summary>Bedienen/Hebel/Knöpfe (Linksklick gehalten bei gefangenem Mauszeiger; in Tests fällt TestInteract als Fallback ein).</summary>
+        public static bool UseHeld
+        {
+            get
+            {
+                if (TestUse.HasValue) return TestUse.Value;
+                if (TestInteract.HasValue) return TestInteract.Value;
+                Init();
+                return ready && Cursor.lockState == CursorLockMode.Locked && Time.frameCount != CursorLockedFrame && capture.IsPressed();
+            }
+        }
         /// <summary>Sprinten (Shift gehalten).</summary>
         public static bool SprintHeld { get { if (TestSprint.HasValue) return TestSprint.Value; Init(); return ready && sprint.IsPressed(); } }
         /// <summary>Springen (Leertaste), sofern in den Einstellungen nicht abgeschaltet.</summary>

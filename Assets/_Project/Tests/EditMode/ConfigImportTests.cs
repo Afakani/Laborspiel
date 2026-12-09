@@ -71,10 +71,10 @@ namespace PlanErfuellt.Tests
         {
             var L = cfg.layout;
             Assert.AreEqual(3.1f, L.chamber.playerCollisionRadius, 0.0001f);
-            Assert.AreEqual(21, L.stations.Length, "15 Hallen-Stationen (ohne Mikroskop, D153) + 2 Tafeln (D157) + Kantine, Kittel, Bett, Schreibtisch");
+            Assert.AreEqual(17, L.stations.Length, "11 Hallen-Stationen (ohne tv/planBoard/angerScale/worldBoard, D175) + serumBoard + Kantine, Kittel, Bett, Schreibtisch");
             var pult = L.Station("pult");
             Assert.NotNull(pult);
-            Assert.AreEqual(new UnityEngine.Vector3(0f, 0f, -6.2f), pult.UnityPosition, "z wird gespiegelt");
+            Assert.AreEqual(new UnityEngine.Vector3(0f, 0f, -4.9f), pult.UnityPosition, "z wird gespiegelt");
             Assert.AreEqual(180f, L.Station("gramophone").facing);
             Assert.AreEqual(2.6f, L.pultZone.absXMax, 0.0001f);
         }

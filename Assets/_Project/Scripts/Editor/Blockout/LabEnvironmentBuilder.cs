@@ -23,7 +23,7 @@ namespace PlanErfuellt.EditorTools
             var ceil = BlockoutKit.Box(shell, "Ceiling", new Vector3(0f, h + 0.1f, zMid), new Vector3(2f * x + t, 0.2f, depth + t), M.Ceiling);
             BlockoutKit.CastShadows(ceil, false);
 
-            // Frontwand und Rückwand
+            // Geschlossene Frontwand (kein Tor und kein weißes Loch am Ende des Fließbands, D183)
             Wall(shell, "Wall_Front", new Vector3(0f, h * 0.5f, zFront + t * 0.5f), new Vector3(2f * x, h, t), new Vector3(0f, 0f, -1f));
             // Rückwand mit Türen zu den Nebenzimmern; der Anbau dahinter kommt aus LabWingBuilder
             LabWingBuilder.BuildHallBackWall(shell, L);
@@ -33,7 +33,7 @@ namespace PlanErfuellt.EditorTools
             BuildRightWallWithWindow(shell, L, x, t, h, zFront, zBack);
 
             BuildCeilingStructure(root, x, h, zFront, zBack);
-            BuildDecor(root, zFront, zBack);
+            BuildDecor(root, x, zFront, zBack);
             LabWingBuilder.Build(root, L);
         }
 
@@ -110,6 +110,21 @@ namespace PlanErfuellt.EditorTools
             return go;
         }
 
+        /// <summary>Frontwand mit echter offener Durchfahrt nach außen am Förderband-Ausgang (ohne Tor, D182).</summary>
+        static void BuildFrontWallWithBeltOpening(Transform parent, LayoutConfig L, float x, float t, float h, float zFront)
+        {
+            float ox = L.belt.xMax - L.belt.halfWidth;
+            float halfW = L.belt.halfWidth + 0.2f;
+            float openH = 2.6f;
+            float x0 = ox - halfW, x1 = ox + halfW;
+            float zc = zFront + t * 0.5f;
+            // Linkes Wandstück (-x .. x0), rechtes Wandstück (x1 .. +x), Sturz darüber (openH .. h)
+            Wall(parent, "Wall_Front_Left", new Vector3((-x + x0) * 0.5f, h * 0.5f, zc), new Vector3(x0 + x, h, t), Vector3.back);
+            Wall(parent, "Wall_Front_Right", new Vector3((x1 + x) * 0.5f, h * 0.5f, zc), new Vector3(x - x1, h, t), Vector3.back);
+            Retexture(BlockoutKit.Box(parent, "Wall_Front_Above", new Vector3(ox, (openH + h) * 0.5f, zc), new Vector3(x1 - x0, h - openH, t), M.WallUpper),
+                new Vector3(x1 - x0, h - openH, t), LookDevMaterials.WallConcrete);
+        }
+
         static void BuildRightWallWithWindow(Transform parent, LayoutConfig L, float x, float t, float h, float zFront, float zBack)
         {
             var win = L.window;
@@ -136,7 +151,7 @@ namespace PlanErfuellt.EditorTools
         {
             var c = BlockoutKit.Group(root, "CeilingStructure", Vector3.zero);
             float depth = zFront - zBack, zMid = (zFront + zBack) * 0.5f;
-            for (float bx = -16f; bx <= 16f; bx += 4f)
+            for (float bx = -x + 2f; bx <= x - 2f + 0.01f; bx += 4f)
             {
                 var beam = BlockoutKit.Box(c, "Beam", new Vector3(bx, h - 0.3f, zMid), new Vector3(0.3f, 0.45f, depth), M.SteelDark);
                 BlockoutKit.CastShadows(beam, false);
@@ -166,7 +181,7 @@ namespace PlanErfuellt.EditorTools
         /// <summary>Hintere Reihe Hängelampen (vor der Rückwand mit den Türen).</summary>
         public static float BackLampZ(float zBack) => zBack + 2.6f;
         /// <summary>x der hinteren Lampenreihe (vor den Türen der Nebenzimmer).</summary>
-        public static readonly float[] BackLampXs = { -12f, -6f, 0f, 6f, 12f };
+        public static readonly float[] BackLampXs = { -10.5f, -5.2f, 0f, 5.2f, 10.5f };
 
         static void HangingLamp(Transform parent, Vector3 pos, float h)
         {
@@ -176,17 +191,13 @@ namespace PlanErfuellt.EditorTools
             BlockoutKit.Sphere(g, "Bulb", new Vector3(0f, 7.32f, 0f), 0.12f, M.LampWarm);
         }
 
-        static void BuildDecor(Transform root, float zFront, float zBack)
+        static void BuildDecor(Transform root, float xWall, float zFront, float zBack)
         {
             var d = BlockoutKit.Group(root, "Decor", Vector3.zero);
 
-            // Frontwand (hinter der Kammer): Banner, Laufstege und Rohre kommen aus LookDevHall
-
-            // Rückwand: Banner, Parole und Lampen kommen aus LookDevHall
-
-            // Kisten stehen jetzt im Lager (LookDevRooms); in der Halle bleiben Fässer und eine Kiste in den hinteren Ecken
-            LookDevRooms.Crate(d, new Vector3(-16.1f, 0f, zBack + 2.2f), 1.0f, 14f);
-            foreach (var b in new[] { new Vector2(-16.2f, zBack + 0.65f), new Vector2(-15.2f, zBack + 0.6f), new Vector2(9.4f, zBack + 0.6f), new Vector2(10.3f, zBack + 0.8f) })
+            // Fässer und Kiste in den hinteren Ecken (relativ zur Seitenwand, D169)
+            LookDevRooms.Crate(d, new Vector3(-xWall + 0.9f, 0f, zBack + 1.6f), 1.0f, 14f);
+            foreach (var b in new[] { new Vector2(-xWall + 0.8f, zBack + 0.6f), new Vector2(-xWall + 1.8f, zBack + 0.6f), new Vector2(xWall - 4.2f, zBack + 0.6f), new Vector2(xWall - 3.3f, zBack + 0.8f) })
                 LookDevRooms.Barrel(d, new Vector3(b.x, 0f, b.y), LookDevMaterials.RedPaint);
         }
 

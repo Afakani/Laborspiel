@@ -272,7 +272,8 @@ CLASSES = [
         F("float", "heroMinPop"), F("int", "heroMaxFailedDays"), F("float", "deadBelowPop"),
         F("int", "siberiaFailStreak", "So viele verfehlte Pläne in Folge: ab nach Sibirien (D162)")]),
     ("SiberiaConfig", "Zwischensequenz Sibirien (D162): Rolltor, zwei Stasi-Männer, Kamera, Ablauf in s.", [
-        F("float", "gateX", "Tor in der Vorderwand (Proto-x)"), F("float", "gateZ", "Wand (Proto-z)"),
+        F("float", "gateX", "Tor in der Wand (Proto-x)"), F("float", "gateZ", "Wand (Proto-z)"),
+        F("float", "gateYaw", "Drehung des Tors um Y in Unity-Grad (0 = Frontwand nach -Z, -90 = linke Wand nach +X)"),
         F("float", "gateWidth"), F("float", "gateHeight"),
         F("float", "camX", "Kamera (Proto)"), F("float", "camZ"), F("float", "camHeight"), F("float", "camLookHeight"),
         F("float", "camFov"), F("float", "dolly", "Kamerafahrt nach vorn in m"),

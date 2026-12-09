@@ -8,6 +8,9 @@ namespace PlanErfuellt
         /// <summary>Eindeutiger Schlüssel; wechselt er, beginnt der Haltebalken von vorn.</summary>
         string Key { get; }
 
+        /// <summary>Eingabeart: Linksklick (Bedienen) oder F (Aufheben/Einsetzen).</summary>
+        InteractAction Action { get; }
+
         /// <summary>Ist der Spieler in Reichweite? Kleinere Wertung gewinnt.</summary>
         bool TryGetScore(Vector2 playerProtoXZ, out float score);
 

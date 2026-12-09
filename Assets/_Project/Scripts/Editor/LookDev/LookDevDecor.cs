@@ -21,33 +21,21 @@ namespace PlanErfuellt.EditorTools
             float xWall = r.sideWallX, zBack = -r.backWallZ, zFront = -r.frontWallZ;
             var d = BlockoutKit.Group(root, "LookDevDecor", Vector3.zero);
 
-            // Plakate: linke Wand (Blick nach +x) und rechte Wand hinter dem Fenster (Blick nach -x);
-            // die Rückwand ist wegen der Türen zu den Nebenzimmern frei
-            Poster(d, 0, new Vector3(-xWall + 0.02f, 4.5f, -2.6f), -90f, "#D01A1A", "#F4EFE3");
-            Poster(d, 1, new Vector3(-xWall + 0.02f, 4.5f, -5.6f), -90f, "#2A2622", "#FFD24A");
-            Poster(d, 2, new Vector3(-xWall + 0.02f, 4.5f, -8.4f), -90f, "#B3121B", "#F4EFE3");
-            Poster(d, 3, new Vector3(-xWall + 0.02f, 4.5f, -11.6f), -90f, "#1D3A8A", "#F4EFE3");
-            Poster(d, 4, new Vector3(xWall - 0.02f, 4.5f, -13.2f), 90f, "#E9E1CC", "#2A2622");
+            // Plakate: linke Wand sauber ÜBER dem gelben Seiten-Laufsteg (y = 5.65, kein Geländer-Clipping, D176)
+            Poster(d, 0, new Vector3(-xWall + 0.02f, 5.65f, -2.5f), -90f, "#D01A1A", "#F4EFE3");
+            Poster(d, 1, new Vector3(-xWall + 0.02f, 5.65f, -5.2f), -90f, "#2A2622", "#FFD24A");
+            Poster(d, 2, new Vector3(-xWall + 0.02f, 5.65f, -7.6f), -90f, "#B3121B", "#F4EFE3");
+            Poster(d, 3, new Vector3(7.2f, 5.4f, zFront - 0.03f), 0f, "#1D3A8A", "#F4EFE3");
+            Poster(d, 4, new Vector3(xWall - 0.02f, 4.5f, -13.4f), 90f, "#E9E1CC", "#2A2622");
 
-            // Warnschilder neben der Mischstation und hinter der Zentrifuge (Prototyp warnSign; neben statt hinter den Tanks, sonst verdeckt)
-            // (Warnschild neben der Mischstation entfernt, Entwurf Mischpult 2026-12-09)
-            WarnSign(d, new Vector3(12.6f, 3.3f, -0.2f), new Vector2(1.0f, 0.5f));
+            // Ein Glasregal an der linken Wand (Torbereich z=-13.5..-9.5 bleibt komplett frei, D169)
+            JarShelf(d, new Vector3(-xWall + 0.4f, 0f, -5.2f), 3);
 
-            // Regale mit Gläsern an der linken Wand
-            foreach (var z in new[] { -3.4f, -7.0f })
-                JarShelf(d, new Vector3(-xWall + 0.4f, 0f, z), z < -5f ? 7 : 3);
+            // Verlorener Schreibtisch/Teppich/Aktenschränke unter dem rechten Fenster entfernt (D169)
 
-            // Spinde stehen jetzt in der Umkleide (LookDevRooms)
-
-            // Büroecke unter dem Fenster mit Teppich und Aktenschränken
-            Desk(d, new Vector3(xWall - 0.52f, 0f, -9.6f));
-            Carpet(d, new Vector3(13.6f, 0f, -9.3f), new Vector2(2.4f, 3.4f));
-            foreach (var z in new[] { -6.9f, -7.72f })
-                FileCabinet(d, new Vector3(xWall - 0.37f, 0f, z));
-
-            Extinguisher(d, new Vector3(-xWall + 0.15f, 0f, -0.9f));
+            Extinguisher(d, new Vector3(-xWall + 0.15f, 0f, -1.6f));
             Plant(d, new Vector3(xWall - 0.7f, 0f, zBack + 0.6f));
-            Clock(d, new Vector3(0f, 6.6f, zBack + 0.03f));
+            Clock(d, new Vector3(0.75f, 6.6f, zBack + 0.03f));
 
             // Rohre an den Seitenwänden (Messing und Stahl)
             float len = zFront - zBack, zMid = (zFront + zBack) * 0.5f;

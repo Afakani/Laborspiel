@@ -27,7 +27,7 @@ namespace PlanErfuellt
         int labelHash;
         bool labelBuilt;
         AnimalVisuals model;
-        float x, drop, pop = 1f, sink, destroyTimer;
+        float x, exitZ, drop, pop = 1f, sink, destroyTimer;
 
         GameManager GM => GameManager.Instance;
         GameState S => GM.State;
@@ -113,16 +113,33 @@ namespace PlanErfuellt
             switch (State)
             {
                 case AnimalState.Enter:
-                    drop = Mathf.Max(0f, drop - dt * a.enterDropSpeed);
-                    x = HoldAtDoor(x, Mathf.Min(CenterX, x + dt * a.enterSpeed), LeftDoorX, doors == null || doors.LeftOpen >= 1f);
+                    if (drop > 0f)
+                    {
+                        // Phase 1: Materialisierung in der Klonröhre (weiches Absenken + Aufpoppen bevor das Band startet, D188)
+                        float speed = a.enterDropSpeed * Mathf.Lerp(0.55f, 1.35f, 1f - Mathf.Clamp01(drop / Mathf.Max(0.1f, a.enterDropHeight)));
+                        drop = Mathf.Max(0f, drop - dt * speed);
+                    }
+                    else
+                    {
+                        // Phase 2: Sobald auf dem Band gelandet, fährt das Tier flüssig in Kammer B-12
+                        x = HoldAtDoor(x, Mathf.Min(CenterX, x + dt * a.enterSpeed), LeftDoorX, doors == null || doors.LeftOpen >= 1f);
+                    }
                     if (x >= CenterX && drop <= 0f) SetState(AnimalState.Ok);
                     break;
                 case AnimalState.Exit:
-                    x = HoldAtDoor(x, x + dt * a.exitSpeed, RightDoorX, doors == null || doors.RightOpen >= 1f);
-                    if (x >= ProcX - a.procStopBefore)
+                    if (x < ProcX)
                     {
-                        pop = Mathf.Max(0f, pop - dt * a.popOutSpeed);
-                        if (pop <= 0.03f) { FinishProcessing(); return; }
+                        x = HoldAtDoor(x, Mathf.Min(ProcX, x + dt * a.exitSpeed), RightDoorX, doors == null || doors.RightOpen >= 1f);
+                    }
+                    else
+                    {
+                        float targetZ = -Cfg.layout.room.frontWallZ - 0.4f;
+                        exitZ = Mathf.Min(targetZ, exitZ + dt * a.exitSpeed);
+                        if (exitZ >= targetZ - 0.5f)
+                        {
+                            pop = Mathf.Max(0f, pop - dt * a.popOutSpeed);
+                            if (pop <= 0.03f) { FinishProcessing(); return; }
+                        }
                     }
                     break;
                 case AnimalState.Destroy:
@@ -265,7 +282,7 @@ namespace PlanErfuellt
 
             float bob = stats.floatHeight > v.floatBobFrom ? v.floatBobAmp * Mathf.Sin(t * v.floatBobFreq) : 0f;
             float y = a.standY + stats.floatHeight + bob + (State == AnimalState.Enter ? drop : 0f) - (State == AnimalState.Destroy ? sink : 0f);
-            model.transform.localPosition = new Vector3(x - CenterX, y, 0f);
+            model.transform.localPosition = new Vector3(x - CenterX, y, exitZ);
 
             glowLight.color = model.GlowColor;
             glowLight.intensity = model.Glow * v.lightFactor * model.Pulse * model.GlowBoost;
@@ -352,6 +369,7 @@ namespace PlanErfuellt
             henModel.gameObject.SetActive(kind == AnimalKind.Hen);
             model.ResetLook();
             x = CloneX;
+            exitZ = 0f;
             pop = 0f;
             drop = Cfg.animal.enterDropHeight;
             sink = 0f;
@@ -366,19 +384,42 @@ namespace PlanErfuellt
             return Feedback.Ok;
         }
 
-        /// <summary>Serum aus dem Regal sprühen; auto = Auto-Sprüher aus dem Baumodus (eigene Meldung).</summary>
+        /// <summary>Am Pult eingesetzten Serum-Tank versprühen (D172).</summary>
+        public Feedback SprayPultTank()
+        {
+            if (S.pultTank == null) return Feedback.Error("ui.errors.noSerum");
+            var check = CanSprayNow();
+            if (!check.IsOk) return check;
+            var serum = S.pultTank;
+            S.pultTank = null;
+            return ApplySprayedSerum(serum, false);
+        }
+
+        /// <summary>Serum aus dem Regal/Inventar sprühen; auto = Auto-Sprüher.</summary>
         public Feedback Spray(int serumIndex, bool auto = false)
         {
             if (serumIndex < 0 || serumIndex >= S.serums.Count) return Feedback.Error("ui.errors.noSerum");
+            var check = CanSprayNow();
+            if (!check.IsOk) return check;
+
+            var serum = S.serums[serumIndex];
+            S.serums.RemoveAt(serumIndex);
+            S.selectedSerum = Mathf.Min(S.selectedSerum, Mathf.Max(0, S.serums.Count - 1));
+            return ApplySprayedSerum(serum, auto);
+        }
+
+        Feedback CanSprayNow()
+        {
             if (State != AnimalState.Ok) return Feedback.Error("ui.errors.noAnimalReady");
             if (doors != null && !doors.BothClosed) return Feedback.Error("ui.errors.doorsMoving");
             if (S.chamberCovered) return Feedback.Error("ui.errors.covered");
             if (S.blackoutTimer > 0f) return Feedback.Error("ui.errors.blackoutSpray");
             if (IsUltimate) return Feedback.Error("ui.errors.alreadyUltimate");
+            return Feedback.Ok;
+        }
 
-            var serum = S.serums[serumIndex];
-            S.serums.RemoveAt(serumIndex);
-            S.selectedSerum = Mathf.Min(S.selectedSerum, Mathf.Max(0, S.serums.Count - 1));
+        Feedback ApplySprayedSerum(Serum serum, bool auto)
+        {
             S.lastSprayed = serum;
             EventBus.RaiseLeverPulled(0);
             EventBus.RaiseSerumSprayed(SerumTexts.Color(serum, Cfg));

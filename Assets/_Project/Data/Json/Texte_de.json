@@ -127,20 +127,20 @@
     ],
     "tutorial": [
       {
-        "step": "Links zur MISCHSTATION gehen und ein Serum mischen (z. B. 1× Laktation).",
+        "step": "Links zur MISCHSTATION gehen, Hebel mit Linksklick ziehen, mischen und Tank mit F aufnehmen.",
         "say": "Genosse, das da links ist ein Hebel. Hebel gut. Explosion schlecht. Verstanden?"
       },
       {
-        "step": "Zum PULT in der Mitte: KLON · Kuh.",
+        "step": "Links an der KLON-STATION den KUH-Knopf drücken (Linksklick).",
         "say": "Jetzt eine Kuh. Kühe geben Milch. Das ist Wissenschaft."
       },
       {
-        "step": "Am Pult das Serum im Regal wählen und den GAS-HEBEL ziehen.",
+        "step": "Am PULT den Tank mit F einsetzen und mit Linksklick den GAS-HEBEL ziehen.",
         "say": "Sprühen Sie, Genosse! Für das Volk!"
       },
       {
-        "step": "Milch läuft. Für Fleisch: FÖRDERBAND · Verarbeitung.",
-        "say": "Fleisch gibt es nur aus der Verarbeitung. Das Volk fragt nicht, woher."
+        "step": "Milch läuft. Mit TAB schaust du auf dein Checkboard. Für Fleisch (ab Plan 3): WEITER-Hebel.",
+        "say": "Schau auf dein Checkboard, Genosse! Der Plan wartet nicht."
       },
       {
         "step": "(Abschluss)",
@@ -420,16 +420,16 @@
       "infectedHasAntidote": "Infiziert: G drücken und Gegenmittel spritzen.",
       "infectedNoAntidote": "Infiziert und kein Gegenmittel: in der nächsten Bestellung kaufen!",
       "cryoReady": "Kryokammer fertig – Serum herausnehmen, bevor es zu Eis wird!",
-      "centrifugeSpin": "Zentrifuge dreht hoch – bei GRÜN bremsen (F)!",
-      "inspectRack": "Kommissar! Verdächtige Seren im Regal – an der Mischstation abdecken.",
-      "inspectCloth": "Kommissar! Seitlich an die Kammer und das Laken überwerfen.",
-      "beltBroken": "Förderband gerissen: zum Bandmotor links, F halten.",
-      "contaminated": "Kammer verseucht: am Pult reinigen.",
-      "emptyChamber": "Am Pult eine Kuh (Milch) oder ein Huhn (Eier) klonen.",
-      "spraySerum": "Am Pult ein Serum aus dem Regal wählen und den GAS-HEBEL ziehen.",
-      "mixSerum": "An der Mischstation (links) ein Serum mischen.",
-      "meatOnlyProc": "Fleisch gibt es nur über das Förderband zur Verarbeitung.",
-      "buildPump": "B drücken: Melkpumpe bauen – sauber, aber teuer.",
+      "centrifugeSpin": "Zentrifuge dreht hoch – bei GRÜN mit Linksklick bremsen!",
+      "inspectRack": "Kommissar! Verdächtige Seren – an der Mischstation abdecken (Linksklick).",
+      "inspectCloth": "Kommissar! Seitlich an die Kammer und das Laken überwerfen (Linksklick).",
+      "beltBroken": "Förderband gerissen: zum Bandmotor ganz links, Linksklick halten.",
+      "contaminated": "Kammer verseucht: am Pult reinigen (Linksklick).",
+      "emptyChamber": "Links an der Klon-Station eine Kuh (Milch) oder ab Plan 2 ein Huhn (Eier) klonen.",
+      "spraySerum": "Am Pult den Serum-Tank mit F einsetzen und den GAS-HEBEL ziehen (Linksklick).",
+      "mixSerum": "An der Mischstation (links) ein Serum mischen und den Tank mit F aufnehmen.",
+      "meatOnlyProc": "Fleisch gibt es über den WEITER-Hebel am Pult zur Verarbeitung.",
+      "buildPump": "TAB drücken: Checkboard hochhalten, um den aktuellen Plan zu prüfen.",
       "default": "Mehr Stoff = mehr Ertrag, aber weniger Stabilität. C-04 stabilisiert."
     },
     "prompts": {
@@ -484,7 +484,26 @@
       "desk": "Kaviar persönlich abgeben ({n}): Wut −{anger}, {pct} % Brüll-Gefahr",
       "deskNone": "Ohne Kaviar lieber nicht stören",
       "keyHint": "[{key}] {text}",
-      "key": "F"
+      "key": "F",
+      "lmb": "LMB",
+      "cloneCow": "Kuh klonen ({cost} SM)",
+      "cloneHen": "Huhn klonen ({cost} SM)",
+      "cloneHenLocked": "Hühner erst ab Plan 2 freigeschaltet",
+      "cloneBusy": "Kammer ist bereits besetzt",
+      "cloneNoMoney": "Zu wenig SM ({cost} SM nötig)",
+      "chamberContaminated": "Kammer verseucht – erst am Pult reinigen",
+      "pultStop": "VERNICHTUNG · Not-Stopp auslösen",
+      "pultStopEmpty": "Kein Tier in der Kammer",
+      "pultClean": "Kammer reinigen",
+      "pultGas": "Serum starten · {name}",
+      "pultGasNoAnimal": "Kein Tier in der Kammer",
+      "pultGasNoSerum": "Kein Tank eingesetzt – mit F am Pult einsetzen",
+      "pultTankInsert": "Tank einsetzen · {name}",
+      "pultTankRemove": "Tank entnehmen · {name}",
+      "pultTankEmpty": "Kein Serum gewählt – erst mischen und mit F aufnehmen",
+      "pultTankInvFull": "Inventar voll (6/6) – {name} bleibt im Pult",
+      "pultAdvance": "WEITER · Tier zur Verarbeitung",
+      "pultAdvanceDisabled": "Kein Tier bereit für Verarbeitung"
     },
     "toasts": {
       "dayStart": "Tag {day} · Plan {plan}/{max}: {text}",
@@ -658,6 +677,7 @@
       "clean": "Kammer reinigen",
       "cleaning": "Reinigung … {sec} s",
       "notStop": "VERNICHTUNG",
+      "pultTankSlot": "SERUM-TANK",
       "vialDoses": "A{a} B{b} C{c}",
       "vialRaw": " · brodelt",
       "animalHeader": "TIER"
@@ -870,6 +890,7 @@
     },
     "menu": {
       "newGame": "Neues Spiel",
+      "creativeMode": "Kreativ-Modus (∞ Geld & Stoffe)",
       "back": "Zurück",
       "footer": "VEB Forschungskombinat Plan erfüllt · Gespeichert wird automatisch zu Beginn jeder Schicht"
     },
@@ -951,9 +972,13 @@
       "tankB": "LAKTATION\nB-08",
       "tankC": "STABILITÄT\nC-04",
       "notStop": "VERNICHTUNG",
+      "pultTankSlot": "SERUM-TANK",
       "leverGas": "GAS",
       "leverClone": "KLON",
       "leverBelt": "FÖRDERBAND",
+      "leverAdvance": "WEITER",
+      "cloneCow": "KUH",
+      "cloneHen": "HUHN",
       "tvSlogan": "MEHR\nNAHRUNG\nSTÄRKERE\nMENSCHEN\nHELLERE\nZUKUNFT",
       "bannerGenetics": "PLAN\nGENETIK\nERNÄHRT\nDAS VOLK",
       "bannerScienceTall": "WISSEN-\nSCHAFT\nDIENT\nDEM\nVOLK",
@@ -998,19 +1023,19 @@
       "distance": "{m} m",
       "steps": [
         {
-          "text": "Lauf zur MISCHSTATION. W A S D laufen, Shift sprinten, Leertaste springen, F halten zum Benutzen.",
+          "text": "Lauf zur MISCHSTATION links. W A S D laufen, Shift sprinten, Linksklick zum Bedienen, F zum Aufheben und Einsetzen, TAB für dein Checkboard.",
           "say": "Genosse, dort steht die Mischstation. Laufen Sie! Die Partei sieht zu."
         },
         {
-          "text": "Mische das Serum der Einführung: Hebel A-17 (Wachstum) genau {a}× und Hebel B-08 (Laktation) genau {b}× ziehen, C-04 {c}× – dann den Knopf MISCHEN halten. Andere Mischungen gehen in der Einführung nicht.",
+          "text": "Mische das Serum: Hebel A-17 genau {a}×, B-08 genau {b}×, C-04 {c}× per Linksklick ziehen – dann MISCHEN drücken und den fertigen Tank mit F aufnehmen.",
           "say": "Genosse, das da ist ein Hebel. Hebel gut. Explosion schlecht. Verstanden?"
         },
         {
-          "text": "Geh zum PULT in der Mitte und zieh den KLON-HEBEL „Kuh“ (der wackelnde Hebel). Klonen kostet Stalinmünzen.",
+          "text": "Geh links zur KLON-STATION am Band und drücke den großen KUH-Knopf (Linksklick). Die Kuh fährt auf dem Band in die Kammer.",
           "say": "Jetzt eine Kuh. Kühe geben Milch. Das ist Wissenschaft."
         },
         {
-          "text": "Am PULT: das Serum im Regal anklicken, dann links den GAS-HEBEL ziehen (der wackelnde Hebel). Das Gas sprüht das Serum in die Kammer.",
+          "text": "Am PULT: Tank mit F in den SERUM-TANK-Steckplatz einsetzen, dann rechts den grünen GAS-HEBEL ziehen (Linksklick).",
           "say": "Sprühen Sie, Genosse! Für das Volk!"
         },
         {
@@ -1036,18 +1061,18 @@
       ],
       "hintTitle": "HINWEIS",
       "hints": {
-        "inspection": "KONTROLLE! Der Kommissar kommt. Sofort zur KAMMER, seitlich hinstellen und mit F ein LAKEN überwerfen. Ist er weg, das Laken wieder abnehmen.",
-        "unstable": "Das Tier ist INSTABIL! Schnell zum PULT und VERNICHTUNG drücken – sonst explodiert es.",
-        "belt": "Das FÖRDERBAND ist gerissen – das Tier war zu schwer (viel A-17). Zum BANDMOTOR links an der Kammer und F halten.",
-        "contaminated": "Die Kammer ist VERSEUCHT. Am PULT „Kammer reinigen“ drücken, erst dann kann wieder geklont werden.",
+        "inspection": "KONTROLLE! Der Kommissar kommt. Sofort seitlich an die KAMMER und mit Linksklick ein LAKEN überwerfen. Ist er weg, das Laken wieder abnehmen.",
+        "unstable": "Das Tier ist INSTABIL! Schnell zum PULT und VERNICHTUNG drücken (Linksklick) – sonst explodiert es.",
+        "belt": "Das FÖRDERBAND ist gerissen – das Tier war zu schwer (viel A-17). Zum BANDMOTOR ganz links und Linksklick halten.",
+        "contaminated": "Die Kammer ist VERSEUCHT. Am PULT reinigen (Linksklick), erst dann kann wieder geklont werden.",
         "infected": "Sie sind INFIZIERT! Mit G ein Gegenmittel spritzen (eins im Lager nötig). Sonst ist nach der Frist Schluss.",
         "noCloth": "Keine LAKEN mehr! Ohne Laken sieht der Kommissar jede Mutation. Im LAGER am Terminal für morgen bestellen.",
-        "anger": "Der Direktor kocht! Bei 100 % sind Sie entlassen. Kaviar per ROHRPOST schicken oder persönlich im Büro abgeben.",
-        "centrifuge": "Tipp: Die ZENTRIFUGE verstärkt Seren. Serum laden und bei GRÜN mit F bremsen: Wirkung +50 %.",
-        "cryo": "Tipp: Die KRYOKAMMER ist frei. Eingefrorene Seren bringen +20 Stabilität – im Zeitfenster herausnehmen!",
+        "anger": "Der Direktor oben am Geländer läuft schon knallrot an! Kaviar per ROHRPOST schicken, bevor er dich feuert.",
+        "centrifuge": "Tipp: Die ZENTRIFUGE verstärkt Seren. Tank mit F einlegen und bei GRÜN mit Linksklick bremsen: Wirkung +50 %.",
+        "cryo": "Tipp: Die KRYOKAMMER ist frei. Tank mit F einlegen (+20 Stabilität) – im Zeitfenster mit F herausnehmen!",
         "ultimate": "Goldene Seren: 2-3-5 oder 4-1-4 mischen, in der Zentrifuge bei GRÜN bremsen, dann in der Kryokammer einfrieren.",
-        "rooms": "Tipp: Hinten liegen Nebenzimmer – Kantine (Seren stärker), Umkleide (Schutzkittel), Schlafraum (früher Feierabend), Büro (Kaviar).",
-        "inspectionSoon": "Gleich kommt der KOMMISSAR! Er betritt die Halle RECHTS (Pfeil) und läuft zur Kammer. Stell dich seitlich an die KAMMER und wirf mit F ein LAKEN über, sobald er auftaucht."
+        "rooms": "Tipp: Hinten liegen Nebenzimmer – Lager (Bestellen), Kantine (Seren stärker), Umkleide (Schutzkittel), Schlafraum.",
+        "inspectionSoon": "Gleich kommt der KOMMISSAR! Er betritt die Halle RECHTS und läuft zur Kammer. Stell dich seitlich an die KAMMER und wirf mit Linksklick ein LAKEN über."
       }
     },
     "rooms": {

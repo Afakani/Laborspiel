@@ -21,7 +21,7 @@ namespace PlanErfuellt.EditorTools
             cc.radius = P.radius;
             cc.height = P.height;
             cc.center = new Vector3(0f, P.height * 0.5f, 0f);
-            cc.stepOffset = 0.2f;
+            cc.stepOffset = 0.35f;
             cc.skinWidth = 0.02f;
 
             var rig = new GameObject("CameraRig").transform;
@@ -60,21 +60,20 @@ namespace PlanErfuellt.EditorTools
             var right = BlockoutKit.Group(vm, "RightHand", new Vector3(0.3f, -0.3f, 0.5f));
             right.localEulerAngles = new Vector3(-5.7f, 4.6f, 0f);
             BlockoutKit.Cyl(right, "Sleeve", new Vector3(0f, 0f, -0.3f), 0.064f, 0.75f, sleeve, false, new Vector3(90f, 0f, 0f));
-            var hand = BlockoutKit.Sphere(right, "Hand", new Vector3(0f, 0.005f, 0.1f), 0.062f, skin, false);
-            hand.transform.localScale = new Vector3(0.124f, 0.105f, 0.167f);
-            BlockoutKit.Sphere(right, "Thumb", new Vector3(0.05f, 0.03f, 0.17f), 0.03f, skin, false);
-
-            // Keine Spritze mehr in der Hand (D165): Gegenmittel nur als Stoßbewegung der Hand
+            BuildFist(right, skin, 1f);
+            var carriedTank = BuildCarriedTank(right, out var carriedLiquid);
 
             var left = BlockoutKit.Group(vm, "LeftHand", new Vector3(-0.3f, -0.34f, 0.5f));
             left.localEulerAngles = new Vector3(-6.9f, -5.7f, 0f);
             BlockoutKit.Cyl(left, "Sleeve", new Vector3(0f, 0f, -0.3f), 0.064f, 0.75f, sleeve, false, new Vector3(90f, 0f, 0f));
-            var hand2 = BlockoutKit.Sphere(left, "Hand", new Vector3(0f, 0.005f, 0.09f), 0.062f, skin, false);
-            hand2.transform.localScale = new Vector3(0.124f, 0.105f, 0.167f);
+            BuildFist(left, skin, -1f);
             BlockoutKit.Cyl(left, "Armband", new Vector3(0f, 0f, -0.1f), 0.066f, 0.05f, LabMaterials.PropRedBright, false, new Vector3(90f, 0f, 0f));
 
+            // Physisches Checkboard (Klemmbrett) für TAB (D177)
+            BuildClipboard(vm);
+
             // Hände werfen und empfangen keine Schatten, damit sie nicht flackern
-            foreach (var r in vm.GetComponentsInChildren<MeshRenderer>())
+            foreach (var r in vm.GetComponentsInChildren<MeshRenderer>(true))
             {
                 r.shadowCastingMode = ShadowCastingMode.Off;
                 r.receiveShadows = false;
@@ -85,6 +84,73 @@ namespace PlanErfuellt.EditorTools
             Set(hands, "interaction", interaction);
             Set(hands, "rightHand", right);
             Set(hands, "leftHand", left);
+            Set(hands, "carriedTank", carriedTank);
+            Set(hands, "carriedLiquid", carriedLiquid);
+        }
+
+        /// <summary>Einfache Blockout-Faust (D170): Handballen, eingerollte Finger und angelegter Daumen. side = +1 rechts, -1 links.</summary>
+        static void BuildFist(Transform parent, Material skin, float side)
+        {
+            var fist = BlockoutKit.Group(parent, "Fist", new Vector3(0f, 0.005f, 0.1f));
+            // Handrücken / Handfläche
+            BlockoutKit.Box(fist, "Palm", new Vector3(0f, 0f, 0.01f), new Vector3(0.095f, 0.085f, 0.105f), skin, false);
+            // Eingerollte Finger (4 einfache Segmente leicht nach unten/hinten gebogen)
+            for (int i = 0; i < 4; i++)
+            {
+                float x = (-0.033f + i * 0.022f) * side;
+                BlockoutKit.Box(fist, "Finger_" + i, new Vector3(x, -0.012f, 0.072f), new Vector3(0.019f, 0.068f, 0.042f), skin, false, new Vector3(22f, 0f, 0f));
+                BlockoutKit.Box(fist, "Knuckle_" + i, new Vector3(x, 0.03f, 0.064f), new Vector3(0.018f, 0.024f, 0.024f), skin, false);
+            }
+            // Angelegter Daumen an der Innenseite
+            BlockoutKit.Box(fist, "ThumbBase", new Vector3(-0.052f * side, 0.012f, 0.032f), new Vector3(0.032f, 0.038f, 0.068f), skin, false, new Vector3(-8f, 18f * side, 0f));
+            BlockoutKit.Box(fist, "ThumbTip", new Vector3(-0.032f * side, 0.018f, 0.078f), new Vector3(0.042f, 0.03f, 0.03f), skin, false, new Vector3(0f, -15f * side, 0f));
+        }
+
+        /// <summary>Kompakter Serum-Tank in der rechten Hand (sichtbar, wenn ein belegter Inventar-Slot aktiv ist, D177).</summary>
+        static GameObject BuildCarriedTank(Transform rightHand, out Renderer liquidRenderer)
+        {
+            var g = BlockoutKit.Group(rightHand, "CarriedTank", new Vector3(-0.02f, 0.06f, 0.16f));
+            g.localEulerAngles = new Vector3(12f, 0f, -10f);
+            BlockoutKit.Cyl(g, "Base", new Vector3(0f, -0.07f, 0f), 0.052f, 0.028f, LookDevMaterials.SteelDark, false);
+            var liq = BlockoutKit.Cyl(g, "Liquid", new Vector3(0f, 0f, 0f), 0.044f, 0.12f, LabMaterials.LiquidA, false);
+            BlockoutKit.Cyl(g, "Glass", new Vector3(0f, 0f, 0f), 0.05f, 0.135f, LookDevMaterials.GlassTank, false);
+            BlockoutKit.Cyl(g, "Cap", new Vector3(0f, 0.075f, 0f), 0.054f, 0.028f, LookDevMaterials.Brass, false);
+            liquidRenderer = liq.GetComponent<Renderer>();
+            g.gameObject.SetActive(false);
+            return g.gameObject;
+        }
+
+        /// <summary>Physisches Checkboard (Klemmbrett) mit 3D-Text für TAB (D177).</summary>
+        static void BuildClipboard(Transform vm)
+        {
+            var board = BlockoutKit.Group(vm, "Clipboard", new Vector3(-0.14f, -0.06f, 0.44f));
+            BlockoutKit.Box(board, "Wood", Vector3.zero, new Vector3(0.24f, 0.31f, 0.012f), LookDevMaterials.Wood, false);
+            BlockoutKit.Box(board, "Paper", new Vector3(0f, -0.008f, -0.008f), new Vector3(0.21f, 0.27f, 0.004f), LookDevMaterials.CreamPlate, false);
+            BlockoutKit.Box(board, "Clip", new Vector3(0f, 0.135f, -0.014f), new Vector3(0.085f, 0.028f, 0.014f), LookDevMaterials.Brass, false);
+
+            var font = FontAssetCreator.Ensure($"{BlockoutKit.FontDir}/Oswald/Oswald-Bold.ttf", $"{BlockoutKit.FontDir}/Oswald/Oswald-Bold SDF.asset");
+            TMPro.TextMeshPro MakeText(string name, Vector3 pos, Vector2 size, float fontSize, Color col, TMPro.TextAlignmentOptions align)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(board, false);
+                go.transform.localPosition = pos;
+                var t = go.AddComponent<TMPro.TextMeshPro>();
+                t.font = font;
+                t.fontSize = fontSize;
+                t.color = col;
+                t.alignment = align;
+                t.textWrappingMode = TMPro.TextWrappingModes.Normal;
+                t.rectTransform.sizeDelta = size;
+                go.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+                return t;
+            }
+
+            var header = MakeText("Header", new Vector3(0f, 0.095f, -0.012f), new Vector2(0.19f, 0.04f), 0.22f, new Color(0.62f, 0.1f, 0.08f), TMPro.TextAlignmentOptions.Center);
+            var body = MakeText("Body", new Vector3(0f, -0.025f, -0.012f), new Vector2(0.19f, 0.19f), 0.165f, new Color(0.1f, 0.09f, 0.08f), TMPro.TextAlignmentOptions.TopLeft);
+            header.text = "PLAN 1/5";
+            body.text = "[ ] MILCH: 0 / 300 t";
+
+            vm.gameObject.AddComponent<ClipboardView>().Setup(board, header, body);
         }
 
         /// <summary>Privates Serialisierungsfeld setzen.</summary>

@@ -15,8 +15,8 @@ namespace PlanErfuellt.Tests
         public void RoomsAreConfigured()
         {
             var L = cfg.layout;
-            Assert.AreEqual(5, L.rooms.Length);
-            CollectionAssert.AreEquivalent(new[] { "storage", "locker", "bedroom", "canteen", "director" }, System.Array.ConvertAll(L.rooms, r => r.id));
+            Assert.AreEqual(4, L.rooms.Length);
+            CollectionAssert.AreEquivalent(new[] { "storage", "locker", "bedroom", "canteen" }, System.Array.ConvertAll(L.rooms, r => r.id));
             foreach (var r in L.rooms)
             {
                 Assert.Less(r.xMin, r.doorX - L.wing.doorWidth * 0.5f, r.id);
@@ -44,7 +44,8 @@ namespace PlanErfuellt.Tests
             var L = cfg.layout;
             // Mitten in der Rückwand zwischen zwei Türen: zurück in die Halle oder ins Zimmer, nicht in der Wand
             float wallZ = L.room.backWallZ + L.room.wallThickness * 0.5f;
-            var q = WalkArea.Clamp(L, new Vector2(-9.5f, wallZ));
+            float midX = (L.rooms[0].doorX + L.rooms[1].doorX) * 0.5f;
+            var q = WalkArea.Clamp(L, new Vector2(midX, wallZ));
             Assert.IsTrue(q.y <= L.playerArea.zMax + 0.001f || q.y >= L.WingZMin, q.ToString());
         }
 

@@ -8,8 +8,8 @@ namespace PlanErfuellt
     /// </summary>
     public static class MixingLogic
     {
-        /// <summary>Höchste einstellbare Dosis für Stoff i: Lagerbestand, höchstens sliderMax.</summary>
-        public static int MaxDose(GameState s, GameConfig cfg, int i) => Mathf.Min(cfg.mixing.sliderMax, s.substances[i]);
+        /// <summary>Höchste einstellbare Dosis für Stoff i: Lagerbestand, höchstens sliderMax (im Kreativ-Modus immer sliderMax).</summary>
+        public static int MaxDose(GameState s, GameConfig cfg, int i) => s.creativeMode ? cfg.mixing.sliderMax : Mathf.Min(cfg.mixing.sliderMax, s.substances[i]);
 
         /// <summary>Regler setzen (begrenzt durch Lager).</summary>
         public static void SetDose(GameState s, GameConfig cfg, int i, int value)
@@ -23,7 +23,7 @@ namespace PlanErfuellt
         public static Feedback TryAddDose(GameState s, GameConfig cfg, int i)
         {
             if (s.mix[i] >= cfg.mixing.sliderMax) return Feedback.Error("ui.errors.leverMax", ("max", cfg.mixing.sliderMax));
-            if (s.mix[i] >= s.substances[i]) return Feedback.Error("ui.errors.leverEmpty", ("code", cfg.substances[i].code));
+            if (!s.creativeMode && s.mix[i] >= s.substances[i]) return Feedback.Error("ui.errors.leverEmpty", ("code", cfg.substances[i].code));
             SetDose(s, cfg, i, s.mix[i] + 1);
             return Feedback.Ok;
         }
@@ -56,10 +56,13 @@ namespace PlanErfuellt
             if (need.HasValue && m.Key != need.Value.Key)
                 return Feedback.Error("ui.errors.tutorialMix", ("a", need.Value.A), ("b", need.Value.B), ("c", need.Value.C));
             if (s.serums.Count >= cfg.mixing.rackSize) return Feedback.Error("ui.errors.rackFull", ("n", cfg.mixing.rackSize));
-            for (int i = 0; i < 3; i++)
-                if (s.substances[i] < m[i]) return Feedback.Error("ui.errors.notEnough", ("code", cfg.substances[i].code));
+            if (!s.creativeMode)
+            {
+                for (int i = 0; i < 3; i++)
+                    if (s.substances[i] < m[i]) return Feedback.Error("ui.errors.notEnough", ("code", cfg.substances[i].code));
 
-            for (int i = 0; i < 3; i++) s.substances[i] -= m[i];
+                for (int i = 0; i < 3; i++) s.substances[i] -= m[i];
+            }
             s.mixPending = m;
             s.mixTimer = cfg.mixing.mixTimeSec;
             s.mix = Dose.Zero;

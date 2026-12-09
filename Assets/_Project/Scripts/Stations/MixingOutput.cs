@@ -10,6 +10,7 @@ namespace PlanErfuellt
     public class MixingOutput : Interactable
     {
         public override string Key => "mixing.output";
+        public override InteractAction Action => InteractAction.Carry;
 
         public override bool TryGetScore(Vector2 p, out float score)
         {

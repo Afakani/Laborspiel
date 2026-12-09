@@ -16,7 +16,8 @@ namespace PlanErfuellt
         {
             timers = new float[levers.Length];
             baseRot = new Quaternion[levers.Length];
-            for (int i = 0; i < levers.Length; i++) baseRot[i] = levers[i].localRotation;
+            for (int i = 0; i < levers.Length; i++)
+                if (levers[i] != null) baseRot[i] = levers[i].localRotation;
         }
 
         void OnEnable() => EventBus.LeverPulled += Pull;
@@ -36,7 +37,7 @@ namespace PlanErfuellt
             float dt = gm.Clock.DeltaTime;
             for (int i = 0; i < levers.Length; i++)
             {
-                if (timers[i] <= 0f) continue;
+                if (levers[i] == null || timers[i] <= 0f) continue;
                 timers[i] = Mathf.Max(0f, timers[i] - dt);
                 // Halbe Sinuswelle: nach vorn (zum Spieler, −X-Drehung) und zurück
                 float a = timers[i] > 0f ? p.leverPullDeg * Mathf.Sin(timers[i] / p.leverPullSec * Mathf.PI) : 0f;

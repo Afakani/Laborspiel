@@ -8,6 +8,8 @@ namespace PlanErfuellt
     /// </summary>
     public class TastingMachine : Interactable
     {
+        public override InteractAction Action => InteractAction.Carry;
+
         Chamber chamber;
 
         Chamber Chamber => chamber != null ? chamber : chamber = FindAnyObjectByType<Chamber>();

@@ -56,8 +56,10 @@ namespace PlanErfuellt
         public CryoJob cryo;
         /// <summary>Restzeit der Ultimativ-Zwischensequenz (GDD 10).</summary>
         public float cinematicLeft;
-        /// <summary>Am Pult gewähltes Serum im Regal.</summary>
+        /// <summary>Am Pult gewähltes Serum im Inventar (0..5).</summary>
         public int selectedSerum;
+        /// <summary>Aktuell am Pult eingesetzter Serum-Tank (D172, max. 1 gleichzeitig), sonst null.</summary>
+        public Serum pultTank;
         /// <summary>Zuletzt gesprühtes Serum (für den Auto-Sprüher, GDD 6.10).</summary>
         public Serum lastSprayed;
 
@@ -84,6 +86,8 @@ namespace PlanErfuellt
         // ---------- Level-Modus (5 Level à ca. 1 Minute, ohne Schichtuhr) ----------
         /// <summary>Level-Modus aktiv (statt Schichten mit Uhr). Wird nicht gespeichert.</summary>
         public bool levelMode;
+        /// <summary>Kreativ-Modus aktiv (unendlich Geld und Mixstoffe, D174). Wird nicht gespeichert.</summary>
+        public bool creativeMode;
         /// <summary>Gebrauchte Zeit je abgeschlossenem Level in Sekunden (Index = Level).</summary>
         public readonly float[] levelTimes = new float[16];
 
@@ -191,9 +195,10 @@ namespace PlanErfuellt
             EventBus.RaiseMoneyChanged(Money);
         }
 
-        /// <summary>Zieht Geld ab, wenn genug da ist.</summary>
+        /// <summary>Zieht Geld ab, wenn genug da ist (im Kreativ-Modus unendlich).</summary>
         public bool TrySpend(float amount)
         {
+            if (creativeMode) return true;
             if (Money < amount) return false;
             AddMoney(-amount);
             return true;
@@ -208,6 +213,7 @@ namespace PlanErfuellt
         /// <summary>Grundstoff ändern (Index 0..2), nie unter 0.</summary>
         public void AddSubstance(int index, int amount)
         {
+            if (creativeMode && amount < 0) return;
             substances[index] = Mathf.Max(0, substances[index] + amount);
             EventBus.RaiseInventoryChanged();
         }

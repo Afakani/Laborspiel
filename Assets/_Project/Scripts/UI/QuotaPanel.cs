@@ -40,6 +40,13 @@ namespace PlanErfuellt
 
         void LateUpdate()
         {
+            // Plan-Fenster oben links entfällt zugunsten des physischen Checkboards in der Hand (TAB, D177)
+            if (root != null && root.activeSelf) root.SetActive(false);
+            return;
+        }
+
+        void UnusedLegacyUpdate()
+        {
             var gm = GameManager.Instance;
             if (gm == null) return;
             var s = gm.State;

@@ -15,6 +15,8 @@ namespace PlanErfuellt
 
         /// <summary>Aktuelles Ziel oder null.</summary>
         public IInteractable Current => current;
+        /// <summary>Eingabeart des aktuellen Ziels (Linksklick oder F).</summary>
+        public InteractAction CurrentAction => current != null ? current.Action : InteractAction.Use;
         public string PromptText { get; private set; }
         public bool CanUse { get; private set; }
         /// <summary>Fortschritt des Haltebalkens 0..1.</summary>
@@ -44,8 +46,9 @@ namespace PlanErfuellt
                 PromptText = text;
                 CanUse = ok;
 
-                // Halten wie im Prototyp (act.down): gilt bis zum Loslassen; nach einer Aktion erst wieder nach Loslassen
-                if (InputReader.InteractHeld) holding = true;
+                // Eingabe je nach Aktionstyp: Linksklick (Bedienen) oder F (Aufheben/Einsetzen)
+                bool pressed = current.Action == InteractAction.Carry ? InputReader.InteractHeld : InputReader.UseHeld;
+                if (pressed) holding = true;
                 else
                 {
                     holding = false;

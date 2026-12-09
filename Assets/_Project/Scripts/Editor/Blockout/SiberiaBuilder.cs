@@ -21,8 +21,8 @@ namespace PlanErfuellt.EditorTools
             var root = new GameObject("Siberia").transform;
             root.SetParent(systems, false);
 
-            // Nische: Rückwand, Seiten und Decke dunkel, vorn Stahlrahmen mit Rollkasten
-            var gate = BlockoutKit.Group(root, "Gate", LayoutConfig.ToUnity(c.gateX, 0f, c.gateZ + 0.12f));
+            // Nische: Rückwand, Seiten und Decke dunkel, vorn Stahlrahmen mit Rollkasten (drehbar über gateYaw)
+            var gate = BlockoutKit.Group(root, "Gate", LayoutConfig.ToUnity(c.gateX, 0f, c.gateZ), c.gateYaw);
             float w = c.gateWidth, h = c.gateHeight;
             var dark = BlockoutKit.Mat("LD_GateDark", LabMaterials.Hex("#0B0C0E"), 0f, 0.1f);
             var steel = LookDevMaterials.SteelFrame;

@@ -211,6 +211,7 @@ namespace PlanErfuellt
             {
                 Cursor.lockState = CursorLockMode.Locked;
                 Cursor.visible = false;
+                if (!releasedByGame) InputReader.CursorLockedFrame = Time.frameCount;
             }
             releasedByGame = false;
         }

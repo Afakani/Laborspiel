@@ -25,14 +25,40 @@ namespace PlanErfuellt.EditorTools
             sun.transform.rotation = Quaternion.LookRotation(-new Vector3(6f, 14f, -10f).normalized);
             sun.shadows = LightShadows.Soft;
 
-            // Gebackene Lampen unter den Hängelampen
+            // Gebackene Lampen mit 3-Stufen-Lichthierarchie (D173): Fokus vorn/Pult hell, Mitte gedämpft, Rückwand dunkel (außer Lager)
             float zBackLamps = LabEnvironmentBuilder.BackLampZ(-L.room.backWallZ);
-            foreach (var p in new[] { new Vector3(-9f, 6.9f, -1.4f), new Vector3(-3f, 6.9f, -1.4f), new Vector3(3f, 6.9f, -1.4f),
-                         new Vector3(9f, 6.9f, -1.4f), new Vector3(-6f, 6.9f, -8.5f), new Vector3(6f, 6.9f, -8.5f) }
-                     .Concat(LabEnvironmentBuilder.BackLampXs.Select(x => new Vector3(x, 6.9f, zBackLamps))))
+            foreach (var p in new[] { new Vector3(-9f, 6.9f, -1.4f), new Vector3(-3f, 6.9f, -1.4f), new Vector3(3f, 6.9f, -1.4f), new Vector3(9f, 6.9f, -1.4f) })
             {
-                var l = NewLight(lights, "Lamp_Baked", LightType.Point, LightmapBakeType.Baked, LabMaterials.Hex("#FFD08A"), 22f, 16f);
+                var l = NewLight(lights, "Lamp_Front", LightType.Point, LightmapBakeType.Baked, LabMaterials.Hex("#FFD494"), 24f, 15f);
                 l.transform.position = p;
+                l.shadows = LightShadows.Soft;
+            }
+            // Arbeits-Fokuslicht über Pult, Mischstation und 60°-Klon-Konsole (D175)
+            var work = NewLight(lights, "Lamp_WorkFocus", LightType.Point, LightmapBakeType.Baked, LabMaterials.Hex("#FFE2AE"), 17f, 11f);
+            work.transform.position = new Vector3(-2.6f, 5.4f, -4.6f);
+            work.shadows = LightShadows.Soft;
+
+            var cloneSpot = NewLight(lights, "Lamp_CloneDesk", LightType.Point, LightmapBakeType.Baked, LabMaterials.Hex("#FFE5B8"), 11f, 6.5f);
+            cloneSpot.transform.position = new Vector3(-11.4f, 3.1f, -2.0f);
+            cloneSpot.shadows = LightShadows.None;
+
+            // Dezentes Fülllicht in der linken hinteren Ecke (TOR 3 & Regal)
+            var leftFill = NewLight(lights, "Lamp_LeftGateFill", LightType.Point, LightmapBakeType.Baked, LabMaterials.Hex("#E8BD86"), 11f, 10f);
+            leftFill.transform.position = new Vector3(-11.2f, 4.4f, -10.5f);
+            leftFill.shadows = LightShadows.None;
+
+            foreach (var p in new[] { new Vector3(-6f, 6.9f, -8.5f), new Vector3(6f, 6.9f, -8.5f) })
+            {
+                var l = NewLight(lights, "Lamp_Mid", LightType.Point, LightmapBakeType.Baked, LabMaterials.Hex("#FFCA82"), 13f, 13f);
+                l.transform.position = p;
+                l.shadows = LightShadows.Soft;
+            }
+            foreach (var bx in LabEnvironmentBuilder.BackLampXs)
+            {
+                bool isStorage = bx < -8f;
+                var l = NewLight(lights, isStorage ? "Lamp_BackStorage" : "Lamp_Back", LightType.Point, LightmapBakeType.Baked,
+                    LabMaterials.Hex(isStorage ? "#FFD28E" : "#E8B67A"), isStorage ? 16f : 9.5f, isStorage ? 12f : 10.5f);
+                l.transform.position = new Vector3(bx, 6.9f, zBackLamps);
                 l.shadows = LightShadows.Soft;
             }
 
@@ -66,8 +92,9 @@ namespace PlanErfuellt.EditorTools
             go.transform.SetParent(root, false);
             var group = go.AddComponent<LightProbeGroup>();
             var pts = new List<Vector3>();
+            float xLim = Mathf.Max(2f, L.room.sideWallX - 1f);
             float zFront = -L.room.frontWallZ - 0.5f, zBack = -L.room.backWallZ + 0.5f;
-            for (float x = -15f; x <= 15f; x += 3f)
+            for (float x = -xLim; x <= xLim + 0.01f; x += 3f)
             for (float z = zBack; z <= zFront; z += 2.5f)
             foreach (var y in new[] { 0.6f, 2.5f, 5.5f })
                 pts.Add(new Vector3(x, y, z));

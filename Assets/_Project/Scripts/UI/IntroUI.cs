@@ -22,6 +22,7 @@ namespace PlanErfuellt
         [SerializeField] Button cont;
         [SerializeField] Button newGame;
         Button levelMode;
+        Button creativeMode;
         [SerializeField] Button settings;
         [SerializeField] Button quit;
 
@@ -57,6 +58,12 @@ namespace PlanErfuellt
             levelMode.onClick.RemoveAllListeners();
             levelMode.transform.SetSiblingIndex(newGame.transform.GetSiblingIndex());
             levelMode.onClick.AddListener(() => DayCycle.Instance.StartLevelMode());
+            // Kreativ-Modus: eigener Knopf direkt darunter (D174)
+            creativeMode = Instantiate(newGame, newGame.transform.parent);
+            creativeMode.name = "CreativeMode";
+            creativeMode.onClick.RemoveAllListeners();
+            creativeMode.transform.SetSiblingIndex(newGame.transform.GetSiblingIndex());
+            creativeMode.onClick.AddListener(() => DayCycle.Instance.StartCreativeMode());
             newGame.onClick.AddListener(() => ShowBriefing(true));
             cont.onClick.AddListener(() =>
             {
@@ -123,6 +130,7 @@ namespace PlanErfuellt
             footer.text = t.Get("ui.menu.footer");
             Label(newGame, t.Get("ui.menu.newGame"));
             Label(levelMode, t.Get("ui.levels.menuButton"));
+            Label(creativeMode, t.Get("ui.menu.creativeMode"));
             Label(settings, t.Get("ui.intro.settings"));
             Label(quit, t.Get("ui.intro.quit"));
             // Weiterspielen nur mit gültigem Spielstand, mit Tag und Plan

@@ -42,11 +42,11 @@ namespace PlanErfuellt.EditorTools
             var env = Root("--- Environment");
             var chamberRoot = Root("--- Chamber");
             var stationRoot = Root("--- Stations");
-            var gridRoot = Root("--- BuildGrid");
+            var oldGrid = GameObject.Find("--- BuildGrid");
+            if (oldGrid != null) Object.DestroyImmediate(oldGrid);
             Clear(env);
             Clear(chamberRoot);
             Clear(stationRoot);
-            Clear(gridRoot);
             var oldSun = GameObject.Find("Directional Light");
             if (oldSun != null) Object.DestroyImmediate(oldSun);
 
@@ -77,11 +77,7 @@ namespace PlanErfuellt.EditorTools
                 go.transform.SetPositionAndRotation(s.UnityPosition, s.UnityRotation);
             }
 
-            // Baugitter (Gizmo) und Baumodus
-            var grid = new GameObject("BuildGrid");
-            grid.transform.SetParent(gridRoot, false);
-            grid.AddComponent<BuildGridGizmo>().SetConfig(cfg);
-            BuildModeBuilder.Build(gridRoot, env, cfg);
+            // Baumodus deaktiviert (D169): kein BuildGrid / BuildModeBuilder mehr
 
             SetupPlayerAndHud(cfg, rebuildPrefabs);
             NewsStudioBuilder.Build();
@@ -162,6 +158,7 @@ namespace PlanErfuellt.EditorTools
             var oldInspector = systems.Find("Inspector");
             if (oldInspector != null) Object.DestroyImmediate(oldInspector.gameObject);
             LookDevInspector.Build(systems);
+            LookDevUpperDirector.Build(systems);
             AudioBuilder.Build(systems, cfg);
             Debug.Log("Performance-Pass: " + PerformancePass.Apply(Root("--- Environment"), Root("--- Stations"), Root("--- Chamber")));
             PlayerBuilder.Set(hud.GetComponentInChildren<QuotaPanel>(true), "chamber", chamber);

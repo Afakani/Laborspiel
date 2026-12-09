@@ -18,6 +18,7 @@ namespace PlanErfuellt
         StationLayout layout;
 
         public virtual string Key => stationId;
+        public virtual InteractAction Action => InteractAction.Use;
 
         protected GameManager GM => GameManager.Instance;
         protected GameConfig Cfg => GM.Config;

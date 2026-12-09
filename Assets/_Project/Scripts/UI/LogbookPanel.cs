@@ -47,8 +47,15 @@ namespace PlanErfuellt
         protected override void OnOpened()
         {
             var t = GM.Texts;
+            var s = GM.State;
             title.text = t.Get("ui.logbook.title");
-            intro.text = t.Get("ui.logbook.intro");
+            string controls = "Steuerung: [LMB] Hebel/Knöpfe · [F] Tank aufnehmen & einsetzen · [1–6/Rad] Inventar · [TAB] Checkboard";
+            if (s != null && s.quota != null)
+            {
+                var q = s.quota;
+                intro.text = $"{controls}\nAktueller Plan {s.planIdx + 1}: Milch {Mathf.FloorToInt(s.totals.m)}/{Mathf.RoundToInt(q.target.m)} t · Eier {Mathf.FloorToInt(s.totals.e)}/{Mathf.RoundToInt(q.target.e)} t · Fleisch {Mathf.FloorToInt(s.totals.f)}/{Mathf.RoundToInt(q.target.f)} t";
+            }
+            else intro.text = $"{t.Get("ui.logbook.intro")}\n{controls}";
             closeLabel.text = t.Get("ui.logbook.close");
         }
 

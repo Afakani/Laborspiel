@@ -144,10 +144,14 @@ namespace PlanErfuellt
             float fadeOut = Mathf.Clamp01((time - c.fadeOutStartSec) / Mathf.Max(0.01f, c.endSec - c.fadeOutStartSec));
             fade.color = new Color(0f, 0f, 0f, Mathf.Max(fadeIn, fadeOut));
 
-            // Kamera fährt langsam auf das Tor zu
+            // Kamera fährt langsam auf das Tor zu (unabhängig von der Wandausrichtung)
             float k = Smooth(Mathf.Clamp01(time / c.endSec));
-            var from = LayoutConfig.ToUnity(c.camX, c.camHeight, c.camZ - c.dolly * k);
+            var fromBase = LayoutConfig.ToUnity(c.camX, c.camHeight, c.camZ);
             var look = LayoutConfig.ToUnity(c.gateX, c.camLookHeight, c.gateZ);
+            var dir = look - fromBase;
+            dir.y = 0f;
+            dir = dir.sqrMagnitude > 0.001f ? dir.normalized : Vector3.forward;
+            var from = fromBase + dir * (-c.dolly * k);
             cam.transform.position = from;
             cam.transform.rotation = Quaternion.LookRotation(look - from);
 

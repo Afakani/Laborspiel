@@ -5,19 +5,19 @@
     "dayLengthSec": 300,
     "targets": [
       {
-        "m": 300,
-        "e": 90,
-        "f": 45
+        "m": 260,
+        "e": 0,
+        "f": 0
       },
       {
-        "m": 405,
-        "e": 120,
-        "f": 65
+        "m": 360,
+        "e": 110,
+        "f": 0
       },
       {
-        "m": 540,
-        "e": 160,
-        "f": 85
+        "m": 480,
+        "e": 150,
+        "f": 75
       },
       {
         "m": 705,
@@ -291,8 +291,8 @@
   },
   "inspector": {
     "_doc": "Prototyp: inspG läuft bei z 3.0 von x 16 nach x -16; Wodka-Ziel im Umkreis 2.4 (Wertung Abstand − 0.6); Oberkommissar ×1.25; Schwanken ±0.12 rad mit 3/s; Wackeln 0.2 beim Eintreffen. stepFreq/legSwingDeg eigene Werte.",
-    "startX": 16,
-    "endX": -16,
+    "startX": 13,
+    "endX": -13,
     "pathZ": 3.0,
     "vodkaReach": 2.4,
     "vodkaScoreOffset": 0.6,
@@ -669,13 +669,14 @@
     "siberiaFailStreak": 3
   },
   "siberia": {
-    "_doc": "Spielende Sibirien (D162): nach endings.siberiaFailStreak verfehlten Plänen in Folge geht das Rolltor rechts unter dem Laufsteg hoch, zwei Stasi-Männer kommen herein, der Direktor verleugnet den Spieler, dann Endbildschirm.",
-    "gateX": 13.8,
-    "gateZ": -3.0,
+    "_doc": "Spielende Sibirien (D162/D169): Rolltor/Liefergate an der linken Seitenwand hinten (freie Sichtachse), zwei Stasi-Männer darin.",
+    "gateX": -13.95,
+    "gateZ": 11.5,
+    "gateYaw": -90,
     "gateWidth": 4.0,
     "gateHeight": 3.2,
-    "camX": 13.8,
-    "camZ": 1.0,
+    "camX": -9.5,
+    "camZ": 11.5,
     "camHeight": 1.2,
     "camLookHeight": 1.9,
     "camFov": 62,
@@ -703,21 +704,21 @@
   "layout": {
     "_doc": "Prototyp-Koordinaten (GDD 3): x bleibt, z_unity = -z. facing = Drehung um Y in Unity-Grad, Vorderseite der Station zeigt bei 0 Grad zum Spieler (-Z). size = Kollider [Breite, Hoehe, Tiefe].",
     "room": {
-      "sideWallX": 17,
-      "frontWallZ": -3,
+      "sideWallX": 14,
+      "frontWallZ": -5,
       "backWallZ": 15.9,
       "wallThickness": 0.5,
       "height": 8.7
     },
     "playerArea": {
-      "xMin": -16,
-      "xMax": 16,
-      "zMin": -2.2,
+      "xMin": -13.4,
+      "xMax": 13.4,
+      "zMin": -4.6,
       "zMax": 15.4
     },
     "playerStart": {
       "x": 0,
-      "z": 7.2,
+      "z": 6.1,
       "eyeHeight": 1.7
     },
     "chamber": {
@@ -729,16 +730,16 @@
       "playerCollisionRadius": 3.1
     },
     "belt": {
-      "xMin": -10.4,
-      "xMax": 10.4,
+      "xMin": -14.0,
+      "xMax": 7.4,
       "halfWidth": 1.15,
       "height": 0.35
     },
     "pultZone": {
       "absXMin": 0,
       "absXMax": 2.6,
-      "zMin": 5.0,
-      "zMax": 8.4
+      "zMin": 3.7,
+      "zMax": 7.0
     },
     "clothZone": {
       "absXMin": 1.9,
@@ -747,16 +748,16 @@
       "zMax": 4.7
     },
     "window": {
-      "x": 16.7,
+      "x": 13.7,
       "y": 4.1,
-      "z": 5.2,
-      "width": 9,
+      "z": 7.2,
+      "width": 8.5,
       "height": 4.5
     },
     "stations": [
       {
         "id": "clone",
-        "x": -8.5,
+        "x": -11.4,
         "y": 0,
         "z": 0,
         "facing": 0,
@@ -771,29 +772,29 @@
       },
       {
         "id": "processing",
-        "x": 9.2,
+        "x": 6.25,
         "y": 0,
-        "z": 0,
+        "z": -4.9,
         "facing": 0,
         "size": [
-          2.3,
-          2.6,
-          2.6
+          2.4,
+          2.4,
+          0.4
         ],
         "signKey": "ui.signs.processing",
-        "signHeight": 3.5,
+        "signHeight": 2.95,
         "reach": 0
       },
       {
         "id": "pult",
         "x": 0,
         "y": 0,
-        "z": 6.2,
+        "z": 4.9,
         "facing": 0,
         "size": [
-          4.8,
+          3.2,
           1.3,
-          1.3
+          1.15
         ],
         "signKey": "",
         "signHeight": 0,
@@ -801,7 +802,7 @@
       },
       {
         "id": "beltMotor",
-        "x": -6.6,
+        "x": -13.2,
         "y": 0,
         "z": 1.7,
         "facing": 0,
@@ -811,14 +812,14 @@
           0.7
         ],
         "signKey": "ui.signs.beltMotor",
-        "signHeight": 1.7,
+        "signHeight": 1.6,
         "reach": 2.4
       },
       {
         "id": "mixing",
-        "x": -5.7,
+        "x": -7.5,
         "y": 0,
-        "z": 4.0,
+        "z": 3.2,
         "facing": 0,
         "size": [
           3.0,
@@ -831,9 +832,9 @@
       },
       {
         "id": "centrifuge",
-        "x": 12.2,
+        "x": 9.6,
         "y": 0,
-        "z": 1.6,
+        "z": 5.8,
         "facing": 0,
         "size": [
           1.7,
@@ -841,29 +842,29 @@
           1.7
         ],
         "signKey": "ui.signs.centrifuge",
-        "signHeight": 2.5,
+        "signHeight": 2.3,
         "reach": 2.3
       },
       {
         "id": "cryo",
-        "x": 15.1,
+        "x": 12.2,
         "y": 0,
-        "z": 2.6,
-        "facing": 0,
+        "z": 9.6,
+        "facing": 90,
         "size": [
           1.3,
           1.9,
           1.1
         ],
         "signKey": "ui.signs.cryo",
-        "signHeight": 3.2,
+        "signHeight": 2.6,
         "reach": 2.3
       },
       {
         "id": "tasting",
-        "x": 6.0,
+        "x": 5.8,
         "y": 0,
-        "z": 2.8,
+        "z": 4.2,
         "facing": 0,
         "size": [
           0.9,
@@ -871,12 +872,12 @@
           0.7
         ],
         "signKey": "ui.signs.tasting",
-        "signHeight": 2.5,
+        "signHeight": 2.15,
         "reach": 2.1
       },
       {
         "id": "gramophone",
-        "x": 4.6,
+        "x": 3.6,
         "y": 0,
         "z": 15.0,
         "facing": 180,
@@ -886,12 +887,12 @@
           0.8
         ],
         "signKey": "ui.signs.gramophone",
-        "signHeight": 2.7,
+        "signHeight": 2.3,
         "reach": 2.3
       },
       {
         "id": "rohrpost",
-        "x": -3.4,
+        "x": -1.8,
         "y": 0,
         "z": 15.25,
         "facing": 180,
@@ -901,14 +902,14 @@
           0.5
         ],
         "signKey": "ui.signs.rohrpost",
-        "signHeight": 2.3,
+        "signHeight": 2.1,
         "reach": 2.3
       },
       {
         "id": "terminal",
-        "x": -12.5,
+        "x": -10.5,
         "y": 0,
-        "z": 22.6,
+        "z": 24.0,
         "facing": 180,
         "size": [
           1.5,
@@ -921,9 +922,9 @@
       },
       {
         "id": "storage",
-        "x": -9.1,
+        "x": -7.6,
         "y": 0,
-        "z": 20.2,
+        "z": 21.0,
         "facing": 90,
         "size": [
           2.6,
@@ -935,70 +936,10 @@
         "reach": 3.4
       },
       {
-        "id": "tv",
-        "x": 7.4,
-        "y": 5.9,
-        "z": -2.75,
-        "facing": 0,
-        "size": [
-          5.7,
-          3.6,
-          0.5
-        ],
-        "signKey": "",
-        "signHeight": 7.1,
-        "reach": 0
-      },
-      {
-        "id": "angerScale",
-        "x": 11.0,
-        "y": 5.9,
-        "z": -2.2,
-        "facing": 0,
-        "size": [
-          0.62,
-          2.5,
-          0.1
-        ],
-        "signKey": "ui.signs.angerScale",
-        "signHeight": 7.5,
-        "reach": 0
-      },
-      {
-        "id": "planBoard",
-        "x": 7.4,
-        "y": 3.35,
-        "z": -2.75,
-        "facing": 0,
-        "size": [
-          5.2,
-          1.6,
-          0.3
-        ],
-        "signKey": "",
-        "signHeight": 7.1,
-        "reach": 0
-      },
-      {
-        "id": "worldBoard",
-        "x": 15.0,
-        "y": 4.7,
-        "z": -1.55,
-        "facing": 0,
-        "size": [
-          2.9,
-          2.4,
-          0.3
-        ],
-        "signKey": "",
-        "signHeight": 0,
-        "reach": 0
-      },
-      {
         "id": "serumBoard",
-        "x": -15.0,
+        "x": -12.2,
         "y": 1.9,
-        "z": 23.2,
+        "z": 24.7,
         "facing": 180,
         "size": [
           2.1,
@@ -1011,9 +952,9 @@
       },
       {
         "id": "canteen",
-        "x": 7.5,
+        "x": 10.25,
         "y": 0,
-        "z": 22.6,
+        "z": 24.0,
         "facing": 0,
         "size": [
           0.1,
@@ -1026,9 +967,9 @@
       },
       {
         "id": "coat",
-        "x": -5.5,
+        "x": -3.5,
         "y": 0,
-        "z": 22.8,
+        "z": 24.2,
         "facing": 0,
         "size": [
           0.1,
@@ -1041,9 +982,9 @@
       },
       {
         "id": "bed",
-        "x": 0.5,
+        "x": 3.0,
         "y": 0,
-        "z": 20.4,
+        "z": 21.8,
         "facing": 0,
         "size": [
           0.1,
@@ -1056,9 +997,9 @@
       },
       {
         "id": "desk",
-        "x": 14.075,
-        "y": 0,
-        "z": 21.2,
+        "x": -11.8,
+        "y": 3.67,
+        "z": 14.3,
         "facing": 0,
         "size": [
           0.1,
@@ -1067,12 +1008,12 @@
         ],
         "signKey": "",
         "signHeight": 0,
-        "reach": 2.4
+        "reach": 2.8
       }
     ],
-    "_docWing": "Anbau hinter der Rückwand (D107): Zimmer von backWallZ+wallThickness bis +depth, Türen in der Rückwand der Halle. Begehbar sind Halle, Durchgänge und Zimmer (WalkArea).",
+    "_docWing": "Anbau hinter der Rückwand (D107/D169): Zimmer von backWallZ+wallThickness bis +depth (8.5 m für volle Zimmerfläche bei schmalerer Halle), Türen in der Rückwand der Halle.",
     "wing": {
-      "depth": 7,
+      "depth": 8.5,
       "height": 4.2,
       "partition": 0.3,
       "doorWidth": 2.4,
@@ -1082,33 +1023,27 @@
     "rooms": [
       {
         "id": "storage",
-        "xMin": -17,
-        "xMax": -8,
-        "doorX": -12.5
+        "xMin": -14,
+        "xMax": -6.5,
+        "doorX": -8.2
       },
       {
         "id": "locker",
-        "xMin": -8,
-        "xMax": -3,
-        "doorX": -5.5
+        "xMin": -6.5,
+        "xMax": -0.5,
+        "doorX": -3.5
       },
       {
         "id": "bedroom",
-        "xMin": -3,
-        "xMax": 4,
-        "doorX": 0
+        "xMin": -0.5,
+        "xMax": 6.5,
+        "doorX": 3.0
       },
       {
         "id": "canteen",
-        "xMin": 4,
-        "xMax": 11,
-        "doorX": 7.5
-      },
-      {
-        "id": "director",
-        "xMin": 11,
-        "xMax": 17,
-        "doorX": 14
+        "xMin": 6.5,
+        "xMax": 14.0,
+        "doorX": 10.25
       }
     ]
   },
@@ -1157,10 +1092,10 @@
     "clothScore": 0.5,
     "disabledHoldSec": 1,
     "mixingZone": {
-      "xMin": -8.0,
-      "xMax": -1.9,
-      "zMin": 4.6,
-      "zMax": 6.9
+      "xMin": -9.8,
+      "xMax": -3.6,
+      "zMin": 3.8,
+      "zMax": 6.2
     },
     "hold": {
       "pult": 0.12,

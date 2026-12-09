@@ -17,7 +17,15 @@ namespace PlanErfuellt.EditorTools
             switch (s.id)
             {
                 case "clone": CloneLook(v); break;
-                case "processing": LookDevMachines.Processing(v); break;
+                case "processing":
+                    LookDevMachines.Processing(v);
+                    var steamPs = LookDevChamberFx.Emitter(v, "ProcSteam", new Vector3(0.85f, 4.35f, 0.8f), LookDevMaterials.Steam,
+                        new Color(0.82f, 0.85f, 0.8f, 0.55f), 1.6f, 2.4f, 0.8f, 1.5f, 0.22f, 0.55f, 0.2f, ParticleSystemShapeType.Cone, new Vector3(0.15f, 0.15f, 0.15f), 2f);
+                    var bulbTf = v.Find("Lamp/Bulb");
+                    v.gameObject.AddComponent<ProcessingFx>().Setup(
+                        v.Find("RollerTop"), v.Find("RollerBot"), v.Find("Flywheel"), v.Find("FlapsPivot"),
+                        v.Find("Body"), bulbTf != null ? bulbTf.GetComponent<Renderer>() : null, steamPs);
+                    break;
                 case "pult": Pult(v, s.z); break;
                 case "beltMotor":
                     LookDevMachines.BeltMotor(v);
@@ -61,9 +69,13 @@ namespace PlanErfuellt.EditorTools
 
             AddInteraction(root, s.id);
 
-            // Die Mischstation hat kein Schild mehr (Entwurf Mischpult, 2026-12-09)
+            // Schilder ausdünnen (D169): groß nur für Hauptstationen, kompakt für Nebenstationen
             if (!string.IsNullOrEmpty(s.signKey) && s.id != "mixing")
-                BlockoutKit.Sign(root.transform, "Sign", s.signKey, new Vector3(0f, s.signHeight - s.y, SignOffsetZ(s.id)), 3.2f, SignColor(s.id), M.SignPlate, true);
+            {
+                bool major = s.id == "clone" || s.id == "processing" || s.id == "angerScale" || s.id == "terminal" || s.id == "storage";
+                float fontSize = major ? 3.0f : 1.9f;
+                BlockoutKit.Sign(root.transform, "Sign", s.signKey, new Vector3(0f, s.signHeight - s.y, SignOffsetZ(s.id)), fontSize, SignColor(s.id), M.SignPlate, true);
+            }
             return root;
         }
 
@@ -73,7 +85,33 @@ namespace PlanErfuellt.EditorTools
             Interactable c;
             switch (id)
             {
-                case "pult": c = root.AddComponent<ControlPanel>(); break;
+                case "clone":
+                    AddCloneButton(root, id, AnimalKind.Cow, "Visual/CloneConsole/DeskSlope/CowButton/Cap");
+                    AddCloneButton(root, id, AnimalKind.Hen, "Visual/CloneConsole/DeskSlope/HenButton/Cap");
+                    return;
+                case "pult":
+                    var slot = root.AddComponent<PultTankSlot>();
+                    slot.SetStationId(id);
+                    var liqPivotTf = root.transform.Find("Visual/Console/Tanks/TankSlot/LiquidPivot");
+                    var liqTf = root.transform.Find("Visual/Console/Tanks/TankSlot/LiquidPivot/Liquid");
+                    var capTf = root.transform.Find("Visual/Console/Tanks/TankSlot/TankCap");
+                    var ringTf = root.transform.Find("Visual/Console/Tanks/TankSlot/StatusRing");
+                    var screenTf = root.transform.Find("Visual/Console/SprayPC/TerminalText");
+                    var ledTf = root.transform.Find("Visual/Console/SprayPC/PcLed");
+                    var kbTf = root.transform.Find("Visual/Console/SprayPC/PcKeyboard");
+                    slot.SetupVisuals(
+                        liqTf != null ? liqTf.GetComponent<Renderer>() : null,
+                        liqPivotTf,
+                        capTf,
+                        ringTf != null ? ringTf.GetComponent<Renderer>() : null,
+                        screenTf != null ? screenTf.GetComponent<TMPro.TextMeshPro>() : null,
+                        ledTf != null ? ledTf.GetComponent<Renderer>() : null,
+                        kbTf);
+                    var stopCapTf = root.transform.Find("Visual/Console/EmergencyStop/ButtonCap");
+                    AddPultControl(root, id, PultControl.Kind.Stop, stopCapTf);
+                    AddPultControl(root, id, PultControl.Kind.Gas, null);
+                    AddPultControl(root, id, PultControl.Kind.Advance, null);
+                    return;
                 case "mixing":
                     c = root.AddComponent<MixingStation>();
                     // 3 Hebel, MISCHEN-Knopf, Reset
@@ -194,6 +232,7 @@ namespace PlanErfuellt.EditorTools
             if (!any) return;
             // Nur der Teil hinter dem Pult (lokal +z); der Pult selbst hat seinen eigenen Kollider
             float zStart = 0.65f, zEnd = b.max.z + 0.1f;
+            if (zEnd <= zStart + 0.05f) return;
             var col = v.gameObject.AddComponent<BoxCollider>();
             col.center = new Vector3(b.center.x, 0.5f, (zStart + zEnd) * 0.5f);
             col.size = new Vector3(b.size.x + 0.2f, 1f, zEnd - zStart);
@@ -627,7 +666,7 @@ namespace PlanErfuellt.EditorTools
 
         static Material FillMat() => BlockoutKit.Emissive("LD_GaugeFill", M.Hex("#FFFFFF"), 1.2f, false);
 
-        /// <summary>Klonanlage im Look-Material (Stahl, Messing, roter Lack).</summary>
+        /// <summary>Klonanlage im Look-Material (Stahl, Messing, roter Lack) + physische Kuh-/Huhn-Knöpfe (D171).</summary>
         static void CloneLook(Transform v)
         {
             LookDevKit.Cyl(v, "Machine", new Vector3(0f, 7.4f, 0f), 1.05f, 1.7f, LookDevMaterials.SteelPanel, null, true, 32);
@@ -638,8 +677,85 @@ namespace PlanErfuellt.EditorTools
             foreach (var y in new[] { 0.5f, 6.3f })
                 BlockoutKit.MeshObj(v, "BrassRing", MeshFactory.Torus(0.64f, 0.05f), new Vector3(0f, y, 0f), LookDevMaterials.Brass);
             LookDevKit.Cyl(v, "TopPipe", new Vector3(0f, 8.4f, 0f), 0.12f, 0.6f, LookDevMaterials.SteelDark);
-            BlockoutKit.Sphere(v, "Lamp", new Vector3(0f, 6.5f, -1.13f), 0.13f, M.LampGreen, false);
+            var lampGo = BlockoutKit.Sphere(v, "Lamp", new Vector3(0f, 6.5f, -1.13f), 0.13f, M.LampGreen, false);
             BlockoutKit.Sign(v, "Plate", "ui.signs.cloneUnit", new Vector3(0f, 7.6f, -1.1f), 1.6f, M.CreamText, M.SignPlate, false);
+
+            // Animierter Klon-Energiestrahl, 3 Scan-Ringe, Klon-Licht & Dampfstoß (D188)
+            var beamMat = LookDevKit.Glass("LD_CloneBeam", new Color(0.24f, 0.96f, 0.78f, 0.14f), 0.85f);
+            beamMat.EnableKeyword("_EMISSION");
+            beamMat.SetColor("_EmissionColor", M.Hex("#3DF5C7") * 0.45f);
+            var beamGo = BlockoutKit.Cyl(v, "CloneBeam", new Vector3(0f, 3.4f, 0f), 0.44f, 5.8f, beamMat, false);
+            BlockoutKit.CastShadows(beamGo, false);
+            var ringMat = BlockoutKit.Emissive("LD_CloneRing", M.Hex("#52FFE0"), 2.0f, false);
+            var scanRings = new Transform[3];
+            for (int i = 0; i < 3; i++)
+            {
+                var ring = BlockoutKit.MeshObj(v, "EnergyRing_" + i, MeshFactory.Torus(0.54f, 0.035f), new Vector3(0f, 1.5f + i * 2.0f, 0f), ringMat, false);
+                BlockoutKit.CastShadows(ring, false);
+                scanRings[i] = ring.transform;
+            }
+            var cLightGo = new GameObject("CloneLight");
+            cLightGo.transform.SetParent(v, false);
+            cLightGo.transform.localPosition = new Vector3(0f, 2.4f, -0.5f);
+            var cLight = cLightGo.AddComponent<Light>();
+            cLight.type = LightType.Point;
+            cLight.color = M.Hex("#3DF5C7");
+            cLight.intensity = 0f;
+            cLight.range = 8.5f;
+            cLight.shadows = LightShadows.None;
+            cLight.enabled = false;
+            var burst = LookDevChamberFx.Emitter(v, "CloneBurst", new Vector3(0f, 0.75f, 0f), LookDevMaterials.Steam,
+                new Color(0.55f, 1f, 0.9f, 0.78f), 0.7f, 1.2f, 1.4f, 3.2f, 0.22f, 0.65f, -0.1f,
+                ParticleSystemShapeType.Sphere, new Vector3(0.65f, 0.15f, 0.65f), 2.1f);
+            v.gameObject.AddComponent<CloneFx>().Setup(
+                beamGo.GetComponent<Renderer>(), beamGo.transform, scanRings, lampGo.GetComponent<Renderer>(), cLight, burst);
+
+            // Physisches Klon-Bedienpult vor dem Förderband (z = -1.55) mit um 60° nach vorn gekippter Knopfplatte (D175)
+            var con = BlockoutKit.Group(v, "CloneConsole", new Vector3(0f, 0f, -1.55f));
+            LookDevKit.Box(con, "Pedestal", new Vector3(0f, 0.45f, 0.08f), new Vector3(1.55f, 0.9f, 0.56f), LookDevMaterials.SteelPanel);
+            LookDevKit.Box(con, "Kick", new Vector3(0f, 0.06f, -0.205f), new Vector3(1.55f, 0.12f, 0.02f), LookDevMaterials.Hazard);
+
+            // Um 60° nach vorn zum Spieler geneigte Bedienplatte (direkt lesbare Kuh-/Huhn-Knöpfe)
+            var slope = BlockoutKit.Group(con, "DeskSlope", new Vector3(0f, 1.04f, -0.14f));
+            slope.localEulerAngles = new Vector3(-60f, 0f, 0f);
+            LookDevKit.Box(slope, "TopPlate", new Vector3(0f, 0f, 0f), new Vector3(1.64f, 0.07f, 0.72f), LookDevMaterials.SteelDark);
+
+            // Linker Knopf: Kuh (einfaches, nicht detailliertes Kuh-Symbol)
+            var cowG = BlockoutKit.Group(slope, "CowButton", new Vector3(CloneButton.CowLocalX, 0.035f, 0.04f));
+            LookDevKit.Box(cowG, "Rim", new Vector3(0f, 0.03f, 0f), new Vector3(0.48f, 0.06f, 0.44f), LookDevMaterials.SteelFrame);
+            var cowCap = BlockoutKit.Group(cowG, "Cap", new Vector3(0f, 0.09f, 0f));
+            LookDevKit.Box(cowCap, "Pad", Vector3.zero, new Vector3(0.4f, 0.07f, 0.36f), LookDevMaterials.GreenPaint, null, false);
+            LookDevKit.Box(cowCap, "IconBody", new Vector3(-0.02f, 0.042f, -0.01f), new Vector3(0.18f, 0.014f, 0.11f), LookDevMaterials.WhitePaint, null, false);
+            LookDevKit.Box(cowCap, "IconSpot", new Vector3(-0.04f, 0.046f, 0.0f), new Vector3(0.065f, 0.01f, 0.06f), LookDevMaterials.Rubber, null, false);
+            LookDevKit.Box(cowCap, "IconHead", new Vector3(0.1f, 0.042f, 0.02f), new Vector3(0.08f, 0.014f, 0.08f), LookDevMaterials.WhitePaint, null, false);
+            LookDevKit.Box(cowCap, "IconHornL", new Vector3(0.11f, 0.042f, 0.075f), new Vector3(0.02f, 0.012f, 0.04f), LookDevMaterials.Brass, null, false);
+            LookDevKit.Box(cowCap, "IconHornR", new Vector3(0.07f, 0.042f, 0.075f), new Vector3(0.02f, 0.012f, 0.04f), LookDevMaterials.Brass, null, false);
+            LookDevKit.Label(slope, "CowLabel", "ui.signs.cloneCow", new Vector3(CloneButton.CowLocalX, 0.045f, -0.25f), 1.15f, M.CreamText, new Vector3(90f, 0f, 0f));
+
+            // Rechter Knopf: Huhn (einfaches, nicht detailliertes Huhn-Symbol)
+            var henG = BlockoutKit.Group(slope, "HenButton", new Vector3(CloneButton.HenLocalX, 0.035f, 0.04f));
+            LookDevKit.Box(henG, "Rim", new Vector3(0f, 0.03f, 0f), new Vector3(0.48f, 0.06f, 0.44f), LookDevMaterials.SteelFrame);
+            var henCap = BlockoutKit.Group(henG, "Cap", new Vector3(0f, 0.09f, 0f));
+            LookDevKit.Box(henCap, "Pad", Vector3.zero, new Vector3(0.4f, 0.07f, 0.36f), LookDevMaterials.Brass, null, false);
+            LookDevKit.Box(henCap, "IconBody", new Vector3(-0.02f, 0.042f, -0.02f), new Vector3(0.15f, 0.014f, 0.11f), LookDevMaterials.WhitePaint, null, false);
+            LookDevKit.Box(henCap, "IconHead", new Vector3(0.075f, 0.042f, 0.035f), new Vector3(0.07f, 0.014f, 0.07f), LookDevMaterials.WhitePaint, null, false);
+            LookDevKit.Box(henCap, "IconComb", new Vector3(0.07f, 0.042f, 0.082f), new Vector3(0.05f, 0.014f, 0.03f), LookDevMaterials.RedPaint, null, false);
+            LookDevKit.Box(henCap, "IconBeak", new Vector3(0.125f, 0.042f, 0.035f), new Vector3(0.04f, 0.012f, 0.025f), LookDevMaterials.RailYellow, null, false);
+            LookDevKit.Label(slope, "HenLabel", "ui.signs.cloneHen", new Vector3(CloneButton.HenLocalX, 0.045f, -0.25f), 1.15f, M.CreamText, new Vector3(90f, 0f, 0f));
+        }
+
+        static void AddCloneButton(GameObject root, string id, AnimalKind kind, string capPath)
+        {
+            var c = root.AddComponent<CloneButton>();
+            c.SetStationId(id);
+            c.Setup(kind, root.transform.Find(capPath));
+        }
+
+        static void AddPultControl(GameObject root, string id, PultControl.Kind kind, Transform cap = null)
+        {
+            var c = root.AddComponent<PultControl>();
+            c.SetStationId(id);
+            c.Setup(kind, cap);
         }
     }
 }

@@ -13,10 +13,14 @@ namespace PlanErfuellt
         [SerializeField] Transform rightHand;
         [SerializeField] Transform leftHand;
         [SerializeField] Transform plunger;
+        [SerializeField] GameObject carriedTank;
+        [SerializeField] Renderer carriedLiquid;
 
         Vector3 rightBase, leftBase, plungerBase;
         Vector3 rightEulerBase;
         float hold, thrust;
+        Serum lastCarried;
+        Material carriedMat;
 
         /// <summary>Spritzbewegung auslösen (Dauer in Sekunden).</summary>
         public void Thrust(float seconds) => thrust = Mathf.Max(thrust, seconds);
@@ -57,6 +61,23 @@ namespace PlanErfuellt
             leftHand.localPosition = Vector3.Lerp(leftHand.localPosition, lTarget, k);
 
             if (plunger != null) plunger.localPosition = Vector3.Lerp(plunger.localPosition, plungerBase + new Vector3(0f, 0f, th * h.thrustZ * 0.27f), k);
+
+            // Getragener Serum-Tank sichtbar in der rechten Faust, sobald ein belegter Inventar-Slot gewählt ist (D177)
+            if (carriedTank != null && gm.State != null)
+            {
+                var sel = PultTankLogic.SelectedSerum(gm.State);
+                bool has = sel != null;
+                if (carriedTank.activeSelf != has) carriedTank.SetActive(has);
+                if (has && !ReferenceEquals(sel, lastCarried) && carriedLiquid != null)
+                {
+                    lastCarried = sel;
+                    if (carriedMat == null) carriedMat = new Material(carriedLiquid.sharedMaterial);
+                    var col = SerumTexts.Color(sel, gm.Config);
+                    if (carriedMat.HasProperty("_BaseColor")) carriedMat.SetColor("_BaseColor", col);
+                    if (carriedMat.HasProperty("_EmissionColor")) carriedMat.SetColor("_EmissionColor", col * 1.1f);
+                    carriedLiquid.sharedMaterial = carriedMat;
+                }
+            }
         }
     }
 }

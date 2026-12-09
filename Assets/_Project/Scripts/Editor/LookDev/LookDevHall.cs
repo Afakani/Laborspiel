@@ -19,17 +19,20 @@ namespace PlanErfuellt.EditorTools
             var hall = BlockoutKit.Group(root, "LookDevHall", Vector3.zero);
 
             // Laufstege links und rechts der Kammer (Kammer und TV bleiben frei)
-            Catwalk(hall, -xMax + 0.3f, -6.7f, 3.6f, zWall);
-            Catwalk(hall, 10.7f, xMax - 0.3f, 3.6f, zWall);
+            Catwalk(hall, -xMax + 0.1f, xMax - 0.1f, 3.6f, zWall, 1.85f, -xMax + 1.85f, xMax - 2.15f);
+            // (Front-Laufsteg ist jetzt durchgehend hinter der Kammer, D180)
+            // (Brücke entfällt, da Front-Laufsteg durchgehend 1,85 m breit ist)
+            BuildLeftCatwalkAndOffice(hall, xMax, 3.6f, zWall, -r.backWallZ);
+            BuildCatwalkStairs(hall, xMax, 3.6f, zWall);
 
             BuildPipes(hall, xMax, h, zWall);
 
             // Hohe Banner mit Emblem
             // (Banner hinter der Mischstation entfernt, Entwurf Mischpult 2026-12-09)
-            TallBanner(hall, new Vector3(12.3f, 4.7f, zWall - 0.12f), "ui.signs.bannerScienceTall");
+            TallBanner(hall, new Vector3(-xMax + 2.4f, 5.2f, zWall - 0.12f), "ui.signs.bannerScienceTall");
 
             // Aufgemaltes Schild zwischen Kammer und Planungstafel
-            var stable = BlockoutKit.Group(hall, "WallStable", new Vector3(3.7f, 2.9f, zWall - 0.03f));
+            var stable = BlockoutKit.Group(hall, "WallStable", new Vector3(3.3f, 2.9f, zWall - 0.03f));
             LookDevKit.Box(stable, "Plate", new Vector3(0f, 0f, 0.01f), new Vector3(1.55f, 1.1f, 0.03f), L.WallPanel);
             LookDevKit.Label(stable, "Text", "ui.signs.wallStable", new Vector3(0f, 0f, -0.01f), 1.7f, new Color(0.78f, 0.74f, 0.64f));
             LookDevKit.Bolts(stable, new Vector3(-0.7f, 0.48f, -0.006f), new Vector3(0.7f, 0.48f, -0.006f), 2, Vector3.back, L.Brass, 0.014f);
@@ -38,29 +41,56 @@ namespace PlanErfuellt.EditorTools
             // Warme Wandlampen über den Laufstegen und an der Wand
             BuildHaze(hall, xMax, zWall);
 
-            foreach (var x in new[] { -14f, -10.5f, -7.4f, 12.2f, 15.2f })
+            foreach (var x in new[] { -xMax + 2.2f, -9.2f, -6.4f, 10.6f, xMax - 1.4f })
                 WallLamp(hall, new Vector3(x, 5.6f, zWall), true);
-            foreach (var x in new[] { -12.2f, -8.6f, 13.6f })
+            foreach (var x in new[] { -11.0f, -7.8f, 11.4f })
                 WallLamp(hall, new Vector3(x, 2.6f, zWall), false);
 
-            BuildBackWall(hall, -r.backWallZ, h);
+            BuildBackWall(hall, xMax, -r.backWallZ, h);
+            BuildFloorGuides(hall, -r.backWallZ);
         }
 
         /// <summary>Rückwand hinter dem Spieler: hohe Banner zwischen den Türen, Parolentafel über der Mitteltür, Wandlampen, Rohre.
         /// Türrahmen und Zimmerschilder kommen aus LabWingBuilder.</summary>
-        static void BuildBackWall(Transform parent, float zBack, float h)
+        static void BuildFloorGuides(Transform parent, float zBack)
+        {
+            var g = BlockoutKit.Group(parent, "FloorGuides", Vector3.zero);
+            var workMat = BlockoutKit.Mat("LD_GuideWork", LabMaterials.Hex("#8E7332"), 0f, 0.25f);
+            var storMat = BlockoutKit.Mat("LD_GuideStorage", LabMaterials.Hex("#4B5F6B"), 0f, 0.25f);
+
+            void Strip(string name, Vector3 a, Vector3 b, Material mat, float width = 0.14f)
+            {
+                var d = b - a;
+                float len = d.magnitude;
+                if (len < 0.05f) return;
+                float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+                var box = BlockoutKit.Box(g, name, (a + b) * 0.5f + Vector3.up * 0.006f, new Vector3(width, 0.01f, len), mat, false, new Vector3(0f, yaw, 0f));
+                BlockoutKit.CastShadows(box, false);
+            }
+
+            // Arbeitslinie: Klon-Konsole (-11.4) -> Mischstation (-7.5, -3.2) -> Pult (0, -4.9)
+            Strip("Work_CloneToMix", new Vector3(-11.4f, 0f, -2.5f), new Vector3(-7.5f, 0f, -4.6f), workMat);
+            Strip("Work_MixToPult", new Vector3(-7.5f, 0f, -4.6f), new Vector3(-1.75f, 0f, -6.3f), workMat);
+            Strip("Work_PultFront", new Vector3(-1.75f, 0f, -6.3f), new Vector3(2.15f, 0f, -6.3f), workMat);
+
+            // Weg zum Lager (gedecktes Blau-Grau)
+            Strip("Storage_PathA", new Vector3(-1.75f, 0f, -6.5f), new Vector3(-8.2f, 0f, -10.4f), storMat, 0.11f);
+            Strip("Storage_PathB", new Vector3(-8.2f, 0f, -10.4f), new Vector3(-8.2f, 0f, zBack + 0.35f), storMat, 0.11f);
+        }
+
+        static void BuildBackWall(Transform parent, float xMax, float zBack, float h)
         {
             var g = BlockoutKit.Group(parent, "BackWall", Vector3.zero);
             float z = zBack + 0.12f;
-            TallBanner(g, new Vector3(-9.0f, 4.6f, z), "ui.signs.bannerGenetics", 180f);
-            TallBanner(g, new Vector3(10.75f, 4.6f, z), "ui.signs.bannerScienceTall", 180f);
-            var plate = BlockoutKit.Group(g, "Slogan", new Vector3(0f, 5.3f, zBack + 0.04f), 180f);
-            LookDevKit.Box(plate, "Plate", new Vector3(0f, 0f, 0.01f), new Vector3(7.4f, 0.9f, 0.04f), L.RedPaint);
-            LookDevKit.Label(plate, "Text", "ui.signs.wallSlogan", new Vector3(0f, 0f, -0.02f), 5f, LabMaterials.CreamText);
-            LookDevKit.Bolts(plate, new Vector3(-3.6f, 0.36f, -0.01f), new Vector3(3.6f, 0.36f, -0.01f), 10, Vector3.back, L.Brass, 0.02f);
-            LookDevKit.Bolts(plate, new Vector3(-3.6f, -0.36f, -0.01f), new Vector3(3.6f, -0.36f, -0.01f), 10, Vector3.back, L.Brass, 0.02f);
-            LookDevKit.Cyl(g, "Pipe", new Vector3(0f, h - 1.3f, zBack + 0.35f), 0.18f, 34f, L.SteelDark, new Vector3(0f, 0f, 90f), true, 16);
-            foreach (var x in new[] { -15.4f, -2.9f, 2.9f, 16.1f })
+            TallBanner(g, new Vector3(-5.8f, 4.6f, z), "ui.signs.bannerGenetics", 180f);
+            TallBanner(g, new Vector3(8.85f, 4.6f, z), "ui.signs.bannerScienceTall", 180f);
+            var plate = BlockoutKit.Group(g, "Slogan", new Vector3(0.75f, 5.3f, zBack + 0.04f), 180f);
+            LookDevKit.Box(plate, "Plate", new Vector3(0f, 0f, 0.01f), new Vector3(3.9f, 0.78f, 0.04f), L.RedPaint);
+            LookDevKit.Label(plate, "Text", "ui.signs.wallSlogan", new Vector3(0f, 0f, -0.02f), 3.0f, LabMaterials.CreamText);
+            LookDevKit.Bolts(plate, new Vector3(-1.85f, 0.3f, -0.01f), new Vector3(1.85f, 0.3f, -0.01f), 6, Vector3.back, L.Brass, 0.02f);
+            LookDevKit.Bolts(plate, new Vector3(-1.85f, -0.3f, -0.01f), new Vector3(1.85f, -0.3f, -0.01f), 6, Vector3.back, L.Brass, 0.02f);
+            LookDevKit.Cyl(g, "Pipe", new Vector3(0f, h - 1.3f, zBack + 0.35f), 0.18f, 2f * xMax, L.SteelDark, new Vector3(0f, 0f, 90f), true, 16);
+            foreach (var x in new[] { -xMax + 1.4f, -1.8f, 3.6f, xMax - 1.4f })
                 WallLamp(g, new Vector3(x, 3.4f, zBack), true, 180f);
         }
 
@@ -99,12 +129,132 @@ namespace PlanErfuellt.EditorTools
         }
 
         /// <summary>Laufsteg an der Wand: Gitterrost, Randträger, Stützen, gelbes Geländer.</summary>
-        static void Catwalk(Transform parent, float x0, float x1, float y, float zWall)
+        /// <summary>Seiten-Laufsteg an der linken Wand + erhöhtes Direktor-Büro (Glaskanzel) über TOR 3 (D175).</summary>
+        static void BuildLeftCatwalkAndOffice(Transform parent, float xMax, float y, float zWall, float zBack)
         {
-            const float depth = 1.3f;
+            var g = BlockoutKit.Group(parent, "DirectorUpperOffice", Vector3.zero);
+            const float catW = 1.85f;
+            float zStart = zWall - 1.85f, zOfficeFront = -8.0f, zOfficeBack = zBack;
+            float catLen = zStart - zOfficeFront;
+            float xCat = -xMax + catW * 0.5f;
+
+            // Seiten-Laufsteg entlang der linken Wand (verbindet Front-Laufsteg mit dem Büro oben links)
+            var grate = LookDevKit.Box(g, "SideGrate", new Vector3(xCat, y, (zStart + zOfficeFront) * 0.5f), new Vector3(catW, 0.06f, catLen), L.Grate);
+            grate.AddComponent<BoxCollider>().size = new Vector3(catW, 0.06f, catLen);
+            LookDevKit.Box(g, "SideBeam", new Vector3(-xMax + catW - 0.06f, y - 0.12f, (zStart + zOfficeFront) * 0.5f), new Vector3(0.12f, 0.24f, catLen), L.SteelFrame);
+            // Gelbes Geländer zur Halle hin
+            float xRail = -xMax + catW - 0.06f;
+            foreach (float ry in new[] { 1.05f, 0.55f })
+                LookDevKit.Cyl(g, "SideRail", new Vector3(xRail, y + ry, (zStart + zOfficeFront) * 0.5f), 0.035f, catLen, L.RailYellow, new Vector3(90f, 0f, 0f), true, 10);
+            // Fester Zaun-Kollider entlang des Seiten-Geländers (D180)
+            var sideFence = new GameObject("SideRailCollider");
+            sideFence.transform.SetParent(g, false);
+            sideFence.transform.localPosition = new Vector3(xRail, y + 0.6f, (zStart + zOfficeFront) * 0.5f);
+            sideFence.AddComponent<BoxCollider>().size = new Vector3(0.14f, 1.2f, catLen);
+            int posts = Mathf.Max(2, Mathf.RoundToInt(catLen / 1.8f) + 1);
+            for (int i = 0; i < posts; i++)
+                LookDevKit.Cyl(g, "SidePost", new Vector3(xRail, y + 0.53f, Mathf.Lerp(zOfficeFront + 0.15f, zStart - 0.15f, i / (float)(posts - 1))), 0.028f, 1.06f, L.RailYellow, null, true, 10);
+
+            // Erweitertes Direktor-Büro (Glaskanzel) über TOR 3 bis bündig an die Rückwand (D187: 4,2 × 8,0 m)
+            const float ow = 4.2f, oh = 3.0f;
+            float od = zOfficeFront - zOfficeBack;
+            float ox = -xMax + ow * 0.5f, oz = (zOfficeFront + zOfficeBack) * 0.5f;
+            var floor = LookDevKit.Box(g, "OfficeFloor", new Vector3(ox, y, oz), new Vector3(ow, 0.14f, od), L.SteelPanel);
+            floor.AddComponent<BoxCollider>().size = new Vector3(ow, 0.14f, od);
+            LookDevKit.Box(g, "OfficeRoof", new Vector3(ox, y + oh, oz), new Vector3(ow + 0.12f, 0.14f, od + 0.12f), L.SteelDark);
+            // Rückwand der Kanzel bündig an der Hallen-Rückwand
+            LookDevKit.Box(g, "OfficeBack", new Vector3(ox, y + oh * 0.5f, zOfficeBack + 0.07f), new Vector3(ow, oh, 0.14f), L.WallPanel);
+            // Hallenseitige Brüstung + große Beobachtungsscheibe zur Halle (+X)
+            float xFront = -xMax + ow;
+            LookDevKit.Box(g, "OfficeSill", new Vector3(xFront, y + 0.52f, oz), new Vector3(0.14f, 1.04f, od), L.SteelPanel);
+            LookDevKit.Box(g, "OfficeHeader", new Vector3(xFront, y + oh - 0.25f, oz), new Vector3(0.14f, 0.5f, od), L.SteelDark);
+            var officeGlass = LookDevKit.Box(g, "OfficeGlass", new Vector3(xFront, y + 1.72f, oz), new Vector3(0.03f, 1.48f, od - 0.2f), L.GlassClear, null, true);
+            BlockoutKit.CastShadows(officeGlass, false);
+            foreach (float dz in new[] { -od * 0.5f + 0.08f, -od * 0.17f, od * 0.17f, od * 0.5f - 0.08f })
+                LookDevKit.Box(g, "OfficePost", new Vector3(xFront, y + oh * 0.5f, oz + dz), new Vector3(0.16f, oh, 0.14f), L.SteelFrame);
+            // Zugangs-Kante vorn (+Z): halbhohe Brüstung rechts neben dem Laufsteg-Eingang (damit man nicht abstürzt)
+            float frontWallW = ow - catW;
+            if (frontWallW > 0.2f)
+            {
+                float fwX = -xMax + catW + frontWallW * 0.5f;
+                var fw = LookDevKit.Box(g, "OfficeFrontRailWall", new Vector3(fwX, y + 0.52f, zOfficeFront), new Vector3(frontWallW, 1.04f, 0.14f), L.SteelPanel);
+                fw.AddComponent<BoxCollider>().size = new Vector3(frontWallW, 1.2f, 0.16f);
+                var fg = LookDevKit.Box(g, "OfficeFrontGlass", new Vector3(fwX, y + 1.72f, zOfficeFront), new Vector3(frontWallW - 0.12f, 1.48f, 0.03f), L.GlassClear, null, true);
+                BlockoutKit.CastShadows(fg, false);
+                LookDevKit.Box(g, "OfficeFrontHeader", new Vector3(fwX, y + oh - 0.25f, zOfficeFront), new Vector3(frontWallW, 0.5f, 0.14f), L.SteelDark);
+            }
+            // 2 massive Stahl-Tragesäulen bis zum Boden (seitlich von TOR 3, lassen das Tor komplett frei, D187)
+            foreach (float cz in new[] { zOfficeFront - 0.22f, zOfficeBack + 0.22f })
+            {
+                float cxCol = xFront - 0.16f;
+                var col = LookDevKit.Box(g, "OfficeSupportColumn", new Vector3(cxCol, (y - 0.07f) * 0.5f, cz), new Vector3(0.26f, y - 0.07f, 0.26f), L.SteelFrame);
+                col.AddComponent<BoxCollider>().size = new Vector3(0.26f, y - 0.07f, 0.26f);
+                LookDevKit.Box(g, "ColumnPlinth", new Vector3(cxCol, 0.12f, cz), new Vector3(0.40f, 0.24f, 0.40f), L.SteelDark);
+                LookDevKit.Box(g, "ColumnHazard", new Vector3(cxCol, 0.25f, cz), new Vector3(0.32f, 0.12f, 0.32f), L.Hazard);
+                LookDevKit.Box(g, "ColumnBrace", new Vector3(cxCol - 0.48f, y - 0.52f, cz), new Vector3(1.1f, 0.12f, 0.12f), L.SteelDark, new Vector3(0f, 0f, 36f));
+            }
+            // Komplette Direktorbüro-Einrichtung oben am Geländer (D184/D187)
+            LookDevRooms.BuildUpperDirectorOffice(g, ox, y + 0.07f, oz, ow, od);
+            foreach (float lz in new[] { oz - 1.8f, oz + 1.8f })
+                LookDevKit.Cyl(g, "OfficeLamp", new Vector3(ox, y + oh - 0.22f, lz), 0.16f, 0.12f, L.LampBulb, null, false, 10);
+            var oLightGo = new GameObject("OfficeLight");
+            oLightGo.transform.SetParent(g, false);
+            oLightGo.transform.localPosition = new Vector3(ox, y + oh - 0.5f, oz);
+            var oLight = oLightGo.AddComponent<Light>();
+            oLight.type = LightType.Point; oLight.color = new Color(1f, 0.86f, 0.65f); oLight.intensity = 6.5f; oLight.range = 9.5f;
+            LookDevKit.Box(g, "OfficeBanner", new Vector3(xFront + 0.09f, y + 0.52f, oz), new Vector3(0.02f, 0.58f, 3.6f), L.RedPaint);
+            LookDevKit.Label(g, "OfficeSign", "ui.rooms.director", new Vector3(xFront + 0.11f, y + 0.52f, oz), 2.4f, LabMaterials.CreamText, new Vector3(0f, -90f, 0f));
+        }
+
+        /// <summary>Begehbare, breite Industrie-Treppe rechts an der Wand hoch zum Laufsteg (D175/D179).</summary>
+        static void BuildCatwalkStairs(Transform parent, float xMax, float yTop, float zWall)
+        {
+            var g = BlockoutKit.Group(parent, "CatwalkStairs", Vector3.zero);
+            const float w = 1.9f, run = 5.4f;
+            float x = xMax - w * 0.5f - 0.12f;
+            float zTop = zWall - 1.85f, zBot = zTop - run;
+            const int steps = 16;
+            float stepH = yTop / steps, stepD = run / steps;
+            for (int i = 0; i < steps; i++)
+            {
+                float sy = (i + 0.5f) * stepH;
+                float sz = zBot + (i + 0.5f) * stepD;
+                LookDevKit.Box(g, "Step_" + i, new Vector3(x, sy, sz), new Vector3(w, stepH, stepD + 0.05f), L.Grate);
+            }
+            // Seitenwangen und gelbes Geländer (links frei begehbar bis zum offenen Laufsteg-Durchgang)
+            float slopeLen = Mathf.Sqrt(run * run + yTop * yTop);
+            float pitch = -Mathf.Atan2(yTop, run) * Mathf.Rad2Deg;
+            // Durchgehende, unsichtbare Rampen-Kollision für absolut flüssiges Hoch- und Runterlaufen (D184)
+            var ramp = new GameObject("StairRampCollider");
+            ramp.transform.SetParent(g, false);
+            ramp.transform.localPosition = new Vector3(x, yTop * 0.5f + 0.02f, (zBot + zTop) * 0.5f);
+            ramp.transform.localEulerAngles = new Vector3(pitch, 0f, 0f);
+            ramp.AddComponent<BoxCollider>().size = new Vector3(w, 0.12f, slopeLen + 0.25f);
+            foreach (float side in new[] { -1f, 1f })
+                LookDevKit.Box(g, "Stringer", new Vector3(x + side * (w * 0.5f + 0.04f), yTop * 0.5f - 0.1f, (zBot + zTop) * 0.5f),
+                    new Vector3(0.08f, 0.26f, slopeLen), L.SteelFrame, new Vector3(pitch, 0f, 0f));
+            LookDevKit.Cyl(g, "Handrail", new Vector3(x - w * 0.5f - 0.04f, yTop * 0.5f + 0.95f, (zBot + zTop) * 0.5f),
+                0.036f, slopeLen, L.RailYellow, new Vector3(90f + pitch, 0f, 0f), true, 10);
+            // Fester Zaun-Kollider entlang des Treppen-Geländers (D180)
+            var stairFence = new GameObject("StairRailCollider");
+            stairFence.transform.SetParent(g, false);
+            stairFence.transform.localPosition = new Vector3(x - w * 0.5f - 0.04f, yTop * 0.5f + 0.55f, (zBot + zTop) * 0.5f);
+            stairFence.transform.localEulerAngles = new Vector3(pitch, 0f, 0f);
+            stairFence.AddComponent<BoxCollider>().size = new Vector3(0.14f, 1.15f, slopeLen);
+            for (int i = 0; i <= 4; i++)
+            {
+                float t = i / 4f;
+                LookDevKit.Cyl(g, "RailPost", new Vector3(x - w * 0.5f - 0.04f, t * yTop + 0.48f, Mathf.Lerp(zBot, zTop, t)), 0.03f, 0.98f, L.RailYellow, null, true, 10);
+            }
+        }
+
+        static void Catwalk(Transform parent, float x0, float x1, float y, float zWall, float depth = 1.85f, float railStartX = float.NegativeInfinity, float railEndX = float.PositiveInfinity)
+        {
+            // depth kommt aus Parameter
             float len = x1 - x0, cx = (x0 + x1) * 0.5f, zc = zWall - depth * 0.5f, zEdge = zWall - depth;
             var c = BlockoutKit.Group(parent, "Catwalk", Vector3.zero);
-            LookDevKit.Box(c, "Grate", new Vector3(cx, y, zc), new Vector3(len, 0.06f, depth), L.Grate);
+            var grate = LookDevKit.Box(c, "Grate", new Vector3(cx, y, zc), new Vector3(len, 0.06f, depth), L.Grate);
+            grate.AddComponent<BoxCollider>().size = new Vector3(len, 0.06f, depth);
             LookDevKit.Box(c, "EdgeBeam", new Vector3(cx, y - 0.12f, zEdge + 0.06f), new Vector3(len, 0.24f, 0.12f), L.SteelFrame);
             LookDevKit.Box(c, "WallBeam", new Vector3(cx, y - 0.12f, zWall - 0.06f), new Vector3(len, 0.24f, 0.12f), L.SteelFrame);
 
@@ -113,6 +263,7 @@ namespace PlanErfuellt.EditorTools
             for (int i = 0; i < columns; i++)
             {
                 float x = Mathf.Lerp(x0 + 0.3f, x1 - 0.3f, i / (float)(columns - 1));
+                if (x > 4.6f && x < 7.9f) continue;
                 var column = LookDevKit.Box(c, "Column", new Vector3(x, (y - 0.24f) * 0.5f, zEdge + 0.1f), new Vector3(0.16f, y - 0.24f, 0.16f), L.SteelFrame);
                 column.AddComponent<BoxCollider>().size = new Vector3(0.16f, y - 0.24f, 0.16f);
                 LookDevKit.Box(c, "Brace", new Vector3(x, y - 0.55f, zc + 0.05f), new Vector3(0.08f, 0.08f, 1.25f), L.SteelDark, new Vector3(-28f, 0f, 0f));
@@ -120,15 +271,21 @@ namespace PlanErfuellt.EditorTools
             }
 
             // Geländer: Pfosten, Hand- und Knieleiste
-            int posts = Mathf.Max(2, Mathf.RoundToInt(len / 1.5f) + 1);
+            float rx0 = Mathf.Max(x0, railStartX); float rx1 = Mathf.Min(x1, railEndX); float rLen = rx1 - rx0; float rCx = (rx0 + rx1) * 0.5f;
+            int posts = Mathf.Max(2, Mathf.RoundToInt(rLen / 1.5f) + 1);
             for (int i = 0; i < posts; i++)
             {
-                float x = Mathf.Lerp(x0 + 0.1f, x1 - 0.1f, i / (float)(posts - 1));
+                float x = Mathf.Lerp(rx0 + 0.1f, rx1 - 0.1f, i / (float)(posts - 1));
                 LookDevKit.Cyl(c, "RailPost", new Vector3(x, y + 0.53f, zEdge + 0.08f), 0.028f, 1.06f, L.RailYellow, null, true, 10);
             }
             foreach (var ry in new[] { 1.05f, 0.55f })
-                LookDevKit.Cyl(c, "Rail", new Vector3(cx, y + ry, zEdge + 0.08f), 0.032f, len, L.RailYellow, new Vector3(0f, 0f, 90f), true, 10);
-            LookDevKit.Box(c, "ToeBoard", new Vector3(cx, y + 0.08f, zEdge + 0.08f), new Vector3(len, 0.12f, 0.02f), L.Hazard);
+                LookDevKit.Cyl(c, "Rail", new Vector3(rCx, y + ry, zEdge + 0.08f), 0.035f, rLen, L.RailYellow, new Vector3(0f, 0f, 90f), true, 10);
+            LookDevKit.Box(c, "ToeBoard", new Vector3(rCx, y + 0.08f, zEdge + 0.08f), new Vector3(rLen, 0.12f, 0.02f), L.Hazard);
+            // Fester Zaun-Kollider entlang des Front-Geländers (D180)
+            var frontFence = new GameObject("RailCollider");
+            frontFence.transform.SetParent(c, false);
+            frontFence.transform.localPosition = new Vector3(rCx, y + 0.6f, zEdge + 0.08f);
+            frontFence.AddComponent<BoxCollider>().size = new Vector3(rLen, 1.2f, 0.14f);
         }
 
         /// <summary>Rohrbündel unter der Decke und senkrechte Fallrohre an der Wand, mit Flanschen.</summary>

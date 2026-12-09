@@ -28,6 +28,7 @@ namespace PlanErfuellt
 
         string shownText;
         bool shownUse;
+        InteractAction shownAction;
 
         public void SetSource(InteractionSystem s) => source = s;
 
@@ -65,13 +66,15 @@ namespace PlanErfuellt
             if (root.activeSelf != visible) root.SetActive(visible);
             if (!visible) return;
 
-            if (text != shownText || source.CanUse != shownUse)
+            if (text != shownText || source.CanUse != shownUse || source.CurrentAction != shownAction)
             {
                 shownText = text;
                 shownUse = source.CanUse;
-                // Taste vor dem Text, nur wenn man die Aktion ausführen kann: „[F] Pult benutzen“
+                shownAction = source.CurrentAction;
+                // Taste vor dem Text: [LMB] zum Bedienen oder [F] zum Aufheben/Einsetzen (D170)
                 var t = GameManager.Instance.Texts;
-                label.text = shownUse ? t.Format("ui.prompts.keyHint", ("key", KeyBindings.Display("Player/Interact")), ("text", text)) : text;
+                string key = shownAction == InteractAction.Carry ? KeyBindings.Display("Player/Interact") : t.Get("ui.prompts.lmb");
+                label.text = shownUse ? t.Format("ui.prompts.keyHint", ("key", key), ("text", text)) : text;
                 label.color = shownUse ? activeText : disabledText;
                 frame.color = shownUse ? activeFrame : disabledFrame;
             }

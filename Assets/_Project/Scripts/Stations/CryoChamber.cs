@@ -8,6 +8,8 @@ namespace PlanErfuellt
     /// </summary>
     public class CryoChamber : Interactable
     {
+        public override InteractAction Action => InteractAction.Carry;
+
         public override void GetPrompt(out string text, out bool canUse, out float holdTime)
         {
             var c = Cfg.machinesFixed.cryo;

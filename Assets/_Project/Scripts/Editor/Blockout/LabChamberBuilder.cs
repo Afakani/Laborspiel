@@ -18,15 +18,40 @@ namespace PlanErfuellt.EditorTools
             var parts = LookDevChamber.Build(root.transform, c, doorsCfg);
             var rings = parts.nozzleRings;
 
-            // Gas als leicht leuchtender Zylinder (wird später animiert)
+            // Gas-Zylinder + 3 Druck-Sprühstrahlen aus den Deckendüsen + wirbelnde Serum-Wolke (D188)
             var gas = BlockoutKit.Cyl(root.transform, "GasVFX", new Vector3(0f, y0 + H * 0.5f, 0f), R - 0.06f, H - 0.2f, M.Gas, false);
             BlockoutKit.CastShadows(gas, false);
+            float headY = y0 + H - 0.65f;
+            var nozzlePos = new[] { new Vector3(-1.1f, headY, -0.6f), new Vector3(0f, headY, 0.9f), new Vector3(1.1f, headY, -0.6f) };
+            var sprayJets = new ParticleSystem[3];
+            for (int i = 0; i < 3; i++)
+            {
+                var jet = LookDevChamberFx.Emitter(root.transform, "SprayJet_" + i, nozzlePos[i], LookDevMaterials.Steam,
+                    new Color(0.43f, 1f, 0.29f, 0.8f), 0.55f, 0.85f, 3.6f, 5.2f, 0.14f, 0.42f, 0.4f,
+                    ParticleSystemShapeType.Cone, new Vector3(0.18f, 0.18f, 0.18f), 2.2f);
+                jet.transform.localEulerAngles = new Vector3(90f, 0f, 0f);
+                sprayJets[i] = jet;
+            }
+            var sprayCloud = LookDevChamberFx.Emitter(root.transform, "SprayCloud", new Vector3(0f, y0 + 1.4f, 0f), LookDevMaterials.Steam,
+                new Color(0.43f, 1f, 0.29f, 0.5f), 0.9f, 1.5f, 0.6f, 1.8f, 0.45f, 1.15f, -0.15f,
+                ParticleSystemShapeType.Sphere, new Vector3(1.2f, 0.7f, 1.2f), 1.8f);
+
             var gasFx = gas.AddComponent<ChamberGas>();
             var gso = new UnityEditor.SerializedObject(gasFx);
             gso.FindProperty("gas").objectReferenceValue = gas.GetComponent<Renderer>();
             var rp = gso.FindProperty("nozzleRings");
             rp.arraySize = rings.Count;
             for (int i = 0; i < rings.Count; i++) rp.GetArrayElementAtIndex(i).objectReferenceValue = rings[i];
+            var cp = gso.FindProperty("nozzleCones");
+            cp.arraySize = parts.nozzleCones.Count;
+            for (int i = 0; i < parts.nozzleCones.Count; i++) cp.GetArrayElementAtIndex(i).objectReferenceValue = parts.nozzleCones[i];
+            var lp = gso.FindProperty("nozzleLights");
+            lp.arraySize = parts.nozzleLights.Count;
+            for (int i = 0; i < parts.nozzleLights.Count; i++) lp.GetArrayElementAtIndex(i).objectReferenceValue = parts.nozzleLights[i];
+            var jp = gso.FindProperty("sprayJets");
+            jp.arraySize = sprayJets.Length;
+            for (int i = 0; i < sprayJets.Length; i++) jp.GetArrayElementAtIndex(i).objectReferenceValue = sprayJets[i];
+            gso.FindProperty("sprayCloud").objectReferenceValue = sprayCloud;
             gso.ApplyModifiedPropertiesWithoutUndo();
 
             // Kammerlicht (Echtzeit, ohne Schatten)
@@ -41,19 +66,66 @@ namespace PlanErfuellt.EditorTools
             light.shadows = LightShadows.None;
             light.lightmapBakeType = LightmapBakeType.Realtime;
 
-            // Förderband quer durch die Kammer
+            // Förderband quer durch die Kammer bis vor die abgerundete 90°-Kurve (D182)
             var b = L.belt;
-            var belt = LookDevKit.Box(root.transform, "Belt", new Vector3((b.xMin + b.xMax) * 0.5f, b.height * 0.5f, 0f),
-                new Vector3(b.xMax - b.xMin, b.height, b.halfWidth * 2f), LookDevMaterials.Rubber);
+            float bendX = b.xMax - b.halfWidth;
+            float straightEnd = bendX - b.halfWidth;
+            float straightLen = straightEnd - b.xMin;
+            float straightMid = (b.xMin + straightEnd) * 0.5f;
+            var belt = LookDevKit.Box(root.transform, "Belt", new Vector3(straightMid, b.height * 0.5f, 0f),
+                new Vector3(straightLen, b.height, b.halfWidth * 2f), LookDevMaterials.Rubber);
             foreach (float side in new[] { -1f, 1f })
-                LookDevKit.Box(root.transform, "BeltRail", new Vector3((b.xMin + b.xMax) * 0.5f, b.height * 0.5f + 0.05f, side * (b.halfWidth + 0.06f)),
-                    new Vector3(b.xMax - b.xMin, b.height + 0.1f, 0.12f), LookDevMaterials.SteelFrame);
-            // Kollider über Band und Schienen: man kann hinter das Band laufen und darüberspringen
+                LookDevKit.Box(root.transform, "BeltRail", new Vector3(straightMid, b.height * 0.5f + 0.05f, side * (b.halfWidth + 0.06f)),
+                    new Vector3(straightLen, b.height + 0.1f, 0.12f), LookDevMaterials.SteelFrame);
             var beltCol = belt.AddComponent<BoxCollider>();
             beltCol.center = new Vector3(0f, 0.05f, 0f);
-            beltCol.size = new Vector3(b.xMax - b.xMin, b.height + 0.1f, b.halfWidth * 2f + 0.24f);
-            for (float x = b.xMin + 0.5f; x < b.xMax; x += 1f)
+            beltCol.size = new Vector3(straightLen, b.height + 0.1f, b.halfWidth * 2f + 0.24f);
+            for (float x = b.xMin + 0.5f; x < straightEnd - 0.15f; x += 1f)
                 BlockoutKit.Box(belt.transform.parent, "BeltChevron", new Vector3(x, b.height + 0.005f, 0f), new Vector3(0.12f, 0.01f, b.halfWidth * 1.4f), M.Hazard, true, new Vector3(0f, 30f, 0f));
+
+            // Abgerundete 90°-Kurve ohne trennende Querschiene (Drehpunkt innen bei (straightEnd, +halfWidth))
+            var pivot = new Vector3(straightEnd, 0f, b.halfWidth);
+            const int segs = 10;
+            float midR = b.halfWidth;
+            float outR = b.halfWidth * 2f + 0.06f;
+            float segArc = (Mathf.PI * 0.5f) / segs;
+            float segLenMid = midR * segArc * 1.28f;
+            float segLenOut = outR * segArc * 1.15f;
+            for (int i = 0; i < segs; i++)
+            {
+                float ang = (i + 0.5f) * segArc; // 0 = -Z (Gerade), PI/2 = +X (Auslauf nach +Z)
+                float deg = -ang * Mathf.Rad2Deg;
+                var dir = new Vector3(Mathf.Sin(ang), 0f, -Mathf.Cos(ang));
+                var posMid = pivot + dir * midR;
+                LookDevKit.Box(root.transform, "BeltCurve_" + i, new Vector3(posMid.x, b.height * 0.5f, posMid.z),
+                    new Vector3(segLenMid, b.height, b.halfWidth * 2f), LookDevMaterials.Rubber, new Vector3(0f, deg, 0f));
+                var posOut = pivot + dir * outR;
+                LookDevKit.Box(root.transform, "BeltCurveRail_" + i, new Vector3(posOut.x, b.height * 0.5f + 0.05f, posOut.z),
+                    new Vector3(segLenOut, b.height + 0.1f, 0.12f), LookDevMaterials.SteelFrame, new Vector3(0f, deg, 0f));
+                if (i % 2 == 1)
+                    BlockoutKit.Box(root.transform, "BeltCurveChevron_" + i, new Vector3(posMid.x, b.height + 0.005f, posMid.z),
+                        new Vector3(0.12f, 0.01f, b.halfWidth * 1.35f), M.Hazard, true, new Vector3(0f, deg + 20f, 0f));
+            }
+            // Runder Innenpfosten an der Innenkante der Kurve
+            LookDevKit.Cyl(root.transform, "BeltCurveInnerPost", new Vector3(pivot.x, b.height * 0.5f + 0.05f, pivot.z), 0.08f, b.height + 0.1f, LookDevMaterials.SteelFrame, null, true, 12);
+
+            // Auslauf-Bandstück nach hinten (+Z) bündig bis an die geschlossene Frontwand (kein Tor, kein Loch, D183)
+            float zWall = -L.room.frontWallZ;
+            float zOut = zWall - 0.05f;
+            float spurStart = b.halfWidth;
+            float spurLen = Mathf.Max(0.5f, zOut - spurStart);
+            float spurMid = (spurStart + zOut) * 0.5f;
+            var spur = LookDevKit.Box(root.transform, "BeltSpur", new Vector3(bendX, b.height * 0.5f, spurMid),
+                new Vector3(b.halfWidth * 2f, b.height, spurLen), LookDevMaterials.Rubber);
+            foreach (float side in new[] { -1f, 1f })
+                LookDevKit.Box(root.transform, "BeltSpurRail", new Vector3(bendX + side * (b.halfWidth + 0.06f), b.height * 0.5f + 0.05f, spurMid),
+                    new Vector3(0.12f, b.height + 0.1f, spurLen), LookDevMaterials.SteelFrame);
+            var spurCol = spur.AddComponent<BoxCollider>();
+            spurCol.center = new Vector3(0f, 0.05f, 0f);
+            spurCol.size = new Vector3(b.halfWidth * 2f + 0.24f, b.height + 0.1f, spurLen);
+            for (float z = spurStart + 0.5f; z < zOut - 0.3f; z += 0.9f)
+                BlockoutKit.Box(root.transform, "BeltSpurChevron", new Vector3(bendX, b.height + 0.005f, z),
+                    new Vector3(b.halfWidth * 1.4f, 0.01f, 0.12f), M.Hazard, true, new Vector3(0f, 30f, 0f));
 
             // Laken (abgedeckter Zustand, standardmäßig aus): Leinen mit Falten über Glas und Kopfring, Drehpunkt oben
             float clothH = y0 + H + 0.9f;

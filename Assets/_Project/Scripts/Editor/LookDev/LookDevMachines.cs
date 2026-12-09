@@ -16,38 +16,7 @@ namespace PlanErfuellt.EditorTools
 
         public static void Processing(Transform v)
         {
-            // Gehäuse mit Rippen, Einlass zum Band (−X)
-            LookDevKit.Box(v, "Body", new Vector3(0.1f, 1.25f, 0f), new Vector3(2.1f, 2.5f, 2.5f), L.SteelPanel);
-            LookDevKit.Box(v, "Plinth", new Vector3(0.1f, 0.08f, 0f), new Vector3(2.3f, 0.16f, 2.6f), L.SteelDark);
-            foreach (float z in new[] { -1.26f, 1.26f })
-            for (int i = 0; i < 4; i++)
-                LookDevKit.Box(v, "Rib", new Vector3(-0.75f + i * 0.55f, 1.3f, z), new Vector3(0.1f, 2.3f, 0.06f), L.SteelDark);
-            LookDevKit.Bolts(v, new Vector3(-0.9f, 2.45f, -1.27f), new Vector3(1.1f, 2.45f, -1.27f), 12, Vector3.back, L.Brass, 0.018f);
-            LookDevKit.Bolts(v, new Vector3(-0.9f, 0.25f, -1.27f), new Vector3(1.1f, 0.25f, -1.27f), 12, Vector3.back, L.Brass, 0.018f);
-
-            // Einlass mit Warnrahmen und Gummilamellen
-            var hole = BlockoutKit.Quad(v, "Hole", new Vector3(-0.96f, 1.0f, 0f), new Vector2(1.7f, 1.4f), M.Hole, true, new Vector3(0f, 90f, 0f));
-            hole.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
-            LookDevKit.Box(v, "FrameTop", new Vector3(-1.0f, 1.8f, 0f), new Vector3(0.12f, 0.2f, 2.0f), L.Hazard);
-            foreach (float z in new[] { -0.95f, 0.95f })
-                LookDevKit.Box(v, "FrameSide", new Vector3(-1.0f, 0.95f, z), new Vector3(0.12f, 1.7f, 0.12f), L.Hazard);
-            for (int i = 0; i < 7; i++)
-                LookDevKit.Box(v, "Flap", new Vector3(-1.02f, 1.3f, -0.75f + i * 0.25f), new Vector3(0.02f, 0.9f, 0.22f), L.Rubber, null, false);
-
-            // Trichter mit grünem Bad oben
-            LookDevKit.Obj(v, "Hopper", LookDevKit.Lathe("ProcHopper", new[] { new Vector2(0.45f, 0f), new Vector2(0.85f, 0.45f), new Vector2(0.9f, 0.6f) }, 32, true),
-                new Vector3(0.2f, 2.5f, 0.1f), L.SteelDark);
-            LookDevKit.Cyl(v, "Vat", new Vector3(0.2f, 2.95f, 0.1f), 0.82f, 0.12f, M.VatGreen, null, false, 32);
-            BlockoutKit.MeshObj(v, "VatRim", MeshFactory.Torus(0.88f, 0.05f), new Vector3(0.2f, 3.1f, 0.1f), L.Brass);
-
-            // Abgasrohr, Leitungen, Anzeige, Lampe, Schild
-            LookDevKit.Cyl(v, "Stack", new Vector3(0.85f, 3.4f, 0.8f), 0.16f, 1.8f, L.SteelDark, null, true, 16);
-            LookDevKit.Cyl(v, "StackCap", new Vector3(0.85f, 4.32f, 0.8f), 0.22f, 0.06f, L.SteelFrame, null, true, 16);
-            LookDevKit.Obj(v, "Pipe", LookDevKit.Tube("ProcPipe", new Vector3(1.15f, 2.0f, -0.6f), new Vector3(1.6f, 2.0f, -0.6f), new Vector3(1.6f, 0.4f, -0.6f), new Vector3(1.2f, 0.3f, -0.6f), 0.07f), Vector3.zero, L.GreenPaint);
-            Dial(v, new Vector3(0.6f, 1.9f, -1.29f), 0.16f);
-            Dial(v, new Vector3(0.95f, 1.9f, -1.29f), 0.12f);
-            WarnLamp(v, new Vector3(-0.6f, 2.6f, -1.15f), M.LampAmber);
-            LookDevKit.Box(v, "HazardBand", new Vector3(0.1f, 0.35f, -1.26f), new Vector3(2.1f, 0.2f, 0.02f), L.Hazard);
+            // Kein Tor und kein Rahmen (D182): das Förderband führt durch die offene Wand-Durchfahrt nach außen.
         }
 
         // ---------- Bandmotor (0,9 × 0,8 × 0,7) ----------

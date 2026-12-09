@@ -85,7 +85,8 @@ namespace PlanErfuellt.EditorTools
                 for (int k = 0; k < lamps; k++)
                 {
                     float lx = lamps == 1 ? cx : Mathf.Lerp(room.xMin, room.xMax, (k + 1f) / 3f);
-                    CeilingLamp(rg, new Vector3(lx, hw, zMid), room.id == "director" ? 16f : 20f);
+                    float intensity = room.id == "storage" ? 18f : 12f;
+                    CeilingLamp(rg, new Vector3(lx, hw, zMid), intensity);
                 }
                 for (float px = room.xMin + 1f; px < room.xMax - 0.5f; px += 2.2f)
                 for (float pz = z0 - 1f; pz > z1 + 0.5f; pz -= 2.2f)
@@ -116,7 +117,9 @@ namespace PlanErfuellt.EditorTools
             // Rahmen ragt 3 cm in die Öffnung, damit keine Fläche mit der Wand zusammenfällt (kein Flackern)
             const float lip = 0.03f;
             LookDevKit.Box(g, "Header", new Vector3(0f, dh + 0.12f - lip, 0f), new Vector3(dw + 0.5f, 0.24f, t + 0.14f), D.SteelFrame);
-            LookDevKit.Box(g, "HeaderStripe", new Vector3(0f, dh + 0.12f - lip, t * 0.5f + 0.075f), new Vector3(dw + 0.5f, 0.2f, 0.01f), D.Hazard);
+            // Warnstreifen nur noch am spielrelevanten Lager (D169)
+            if (room.id == "storage")
+                LookDevKit.Box(g, "HeaderStripe", new Vector3(0f, dh + 0.12f - lip, t * 0.5f + 0.075f), new Vector3(dw + 0.5f, 0.2f, 0.01f), D.Hazard);
             foreach (float s in new[] { -1f, 1f })
                 LookDevKit.Box(g, "Post", new Vector3(s * (dw * 0.5f + 0.11f - lip), (dh - lip) * 0.5f, 0f), new Vector3(0.22f, dh - lip, t + 0.14f), D.SteelFrame);
             var threshold = LookDevKit.Box(g, "Threshold", new Vector3(0f, 0.01f, 0f), new Vector3(dw, 0.02f, t + 0.1f), D.FloorPlate);

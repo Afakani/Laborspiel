@@ -57,7 +57,7 @@ namespace PlanErfuellt
                 {
                     var sub = cfg.substances[index];
                     int n = s.mix[index];
-                    canUse = n < cfg.mixing.sliderMax && n < s.substances[index];
+                    canUse = n < MixingLogic.MaxDose(s, cfg, index);
                     text = Texts.Format(canUse ? "ui.prompts.lever" : "ui.prompts.leverFull",
                         ("name", sub.displayName.ToUpperInvariant()), ("code", sub.code), ("n", n), ("max", MixingLogic.MaxDose(s, cfg, index)));
                     holdTime = canUse ? hold.lever : DisabledHold;

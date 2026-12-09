@@ -401,6 +401,99 @@ namespace PlanErfuellt.EditorTools
             signGo.transform.localPosition = new Vector3(0f, 0f, -0.005f);
         }
 
+        /// <summary>Komplette Einrichtung des Direktorbüros oben in der Glaskanzel am Geländer (D184).</summary>
+        public static void BuildUpperDirectorOffice(Transform parent, float ox, float y, float oz, float ow, float od)
+        {
+            var g = BlockoutKit.Group(parent, "UpperDirectorFurniture", new Vector3(ox, y, oz));
+            float zBack = -od * 0.5f + 0.14f;
+            float zFront = od * 0.5f;
+            float xLeft = -ow * 0.5f + 0.12f;
+            float xRight = ow * 0.5f - 0.14f;
+
+            // Roter Sowjet-Teppich
+            LookDevDecor.Carpet(g, new Vector3(0f, 0.005f, 0.25f), new Vector2(ow - 0.6f, od - 1.2f));
+
+            // Großer Direktor-Schreibtisch (Vorderseite zum Eingang +Z)
+            var d = BlockoutKit.Group(g, "DirectorDesk", new Vector3(0.1f, 0f, zBack + 1.55f), 180f);
+            const float top = 0.8f;
+            LookDevKit.Box(d, "Top", new Vector3(0f, top - 0.03f, 0f), new Vector3(2.1f, 0.06f, 0.95f), L.Wood);
+            LookDevKit.Box(d, "Inlay", new Vector3(0f, top + 0.001f, 0.04f), new Vector3(1.15f, 0.002f, 0.52f), L.GreenPaint);
+            foreach (var sx in new[] { -1f, 1f })
+            {
+                LookDevKit.Box(d, "Pedestal", new Vector3(sx * 0.76f, (top - 0.06f) * 0.5f, 0f), new Vector3(0.52f, top - 0.06f, 0.86f), L.Wood);
+                for (int k = 0; k < 3; k++)
+                    LookDevKit.Box(d, "Pull", new Vector3(sx * 0.76f, 0.6f - k * 0.22f, 0.44f), new Vector3(0.12f, 0.025f, 0.02f), L.Brass);
+            }
+            LookDevKit.Box(d, "ModestyPanel", new Vector3(0f, 0.45f, -0.38f), new Vector3(1.05f, 0.6f, 0.04f), L.Wood);
+            Phone(d, new Vector3(-0.72f, top, 0.12f), L.BlackPaint);
+            Phone(d, new Vector3(-0.42f, top, 0.2f), L.RedPaint);
+            var lamp = BlockoutKit.Group(d, "Lamp", new Vector3(0.74f, top, 0.2f));
+            LookDevKit.Cyl(lamp, "Base", new Vector3(0f, 0.02f, 0f), 0.08f, 0.04f, L.Brass, null, true, 14);
+            LookDevKit.Cyl(lamp, "Rod", new Vector3(0f, 0.18f, 0f), 0.012f, 0.32f, L.Brass, null, true, 8);
+            LookDevKit.Box(lamp, "Shade", new Vector3(0f, 0.36f, -0.05f), new Vector3(0.32f, 0.07f, 0.14f), BlockoutKit.Mat("LD_BankerGreen", M.Hex("#1E5A34"), 0.2f, 0.7f), new Vector3(-10f, 0f, 0f));
+            LookDevKit.Plane(d, "Files", new Vector3(0.18f, top + 0.003f, 0.08f), new Vector2(0.28f, 0.36f), L.Paper, new Vector3(90f, 8f, 0f));
+            LookDevKit.Plane(d, "Plan", new Vector3(-0.12f, top + 0.004f, 0.0f), new Vector2(0.28f, 0.36f), L.Checklist, new Vector3(90f, -12f, 0f));
+            LookDevKit.Box(d, "Inkwell", new Vector3(0.45f, top + 0.04f, 0.24f), new Vector3(0.09f, 0.08f, 0.09f), L.BlackPaint);
+            var plate = BlockoutKit.Group(d, "NamePlate", new Vector3(0f, top + 0.06f, -0.38f));
+            LookDevKit.Box(plate, "Plate", Vector3.zero, new Vector3(0.55f, 0.1f, 0.04f), L.Brass, new Vector3(-15f, 0f, 0f));
+            LookDevKit.Label(plate, "Text", "ui.rooms.director", new Vector3(0f, 0f, -0.03f), 0.75f, M.Hex("#2A2119"), new Vector3(-15f, 0f, 0f));
+            LookDevDecor.Solid(d, "Collider", new Vector3(0f, 0.42f, 0f), new Vector3(2.1f, 0.84f, 0.95f));
+
+            // Ledersessel hinter dem Tisch
+            var chair = BlockoutKit.Group(g, "Armchair", new Vector3(0.1f, 0f, zBack + 0.65f));
+            var leather = BlockoutKit.Mat("LD_Leather", M.Hex("#5A2018"), 0.1f, 0.55f);
+            LookDevKit.Box(chair, "Seat", new Vector3(0f, 0.48f, 0f), new Vector3(0.7f, 0.16f, 0.6f), leather);
+            LookDevKit.Box(chair, "Back", new Vector3(0f, 1.02f, -0.28f), new Vector3(0.7f, 1.0f, 0.13f), leather, new Vector3(6f, 0f, 0f));
+            foreach (var sx in new[] { -1f, 1f })
+                LookDevKit.Box(chair, "Arm", new Vector3(sx * 0.38f, 0.66f, 0f), new Vector3(0.09f, 0.22f, 0.6f), leather);
+            LookDevKit.Box(chair, "Foot", new Vector3(0f, 0.2f, 0f), new Vector3(0.55f, 0.4f, 0.5f), L.Wood);
+            LookDevDecor.Solid(chair, "Collider", new Vector3(0f, 0.68f, -0.05f), new Vector3(0.85f, 1.35f, 0.7f));
+
+            // Porträt des Direktors mit Goldrahmen an der Rückwand
+            var portrait = BlockoutKit.Group(g, "Portrait", new Vector3(0.05f, 1.95f, zBack + 0.04f), 180f);
+            LookDevKit.Box(portrait, "Frame", new Vector3(0f, 0f, 0.01f), new Vector3(1.15f, 1.4f, 0.06f), L.Brass);
+            LookDevKit.Plane(portrait, "Picture", new Vector3(0f, 0f, -0.025f), new Vector2(0.98f, 1.24f), L.DirectorCrop);
+
+            // Fahne hinten links & Globus hinten rechts
+            var flag = BlockoutKit.Group(g, "Flag", new Vector3(xLeft + 0.32f, 0f, zBack + 0.38f));
+            LookDevKit.Cyl(flag, "Foot", new Vector3(0f, 0.05f, 0f), 0.16f, 0.1f, L.SteelDark, null, true, 14);
+            LookDevKit.Cyl(flag, "Pole", new Vector3(0f, 1.25f, 0f), 0.022f, 2.4f, L.Brass, null, true, 8);
+            BlockoutKit.Sphere(flag, "Tip", new Vector3(0f, 2.48f, 0f), 0.055f, L.Brass);
+            LookDevKit.Box(flag, "Cloth", new Vector3(0.18f, 2.0f, 0.22f), new Vector3(0.02f, 0.68f, 0.45f), L.BannerRed, new Vector3(0f, 35f, -6f));
+            LookDevKit.Plane(flag, "Emblem", new Vector3(0.19f, 2.08f, 0.22f), new Vector2(0.2f, 0.2f), L.EmblemGold, new Vector3(0f, -55f, 0f));
+
+            var globe = BlockoutKit.Group(g, "Globe", new Vector3(xRight - 0.36f, 0f, zBack + 0.42f));
+            LookDevKit.Cyl(globe, "Stand", new Vector3(0f, 0.38f, 0f), 0.028f, 0.76f, L.Wood, null, true, 8);
+            LookDevKit.Cyl(globe, "Base", new Vector3(0f, 0.03f, 0f), 0.2f, 0.06f, L.Wood, null, true, 14);
+            BlockoutKit.Sphere(globe, "Ball", new Vector3(0f, 0.94f, 0f), 0.22f, BlockoutKit.Mat("LD_Globe", M.Hex("#3E6A8A"), 0f, 0.5f));
+            BlockoutKit.MeshObj(globe, "Ring", MeshFactory.Torus(0.25f, 0.011f), new Vector3(0f, 0.94f, 0f), L.Brass, true, new Vector3(90f, 0f, 20f));
+
+            // Bücherregal & Tresor links an der Außenwand
+            var shelf = BlockoutKit.Group(g, "Bookshelf", new Vector3(xLeft + 0.2f, 0f, 0.85f), -90f);
+            LookDevKit.Box(shelf, "Body", new Vector3(0f, 1.05f, 0.1f), new Vector3(1.6f, 2.1f, 0.04f), L.Wood);
+            foreach (var sy in new[] { 0.05f, 0.58f, 1.1f, 1.62f, 2.1f })
+                LookDevKit.Box(shelf, "Board", new Vector3(0f, sy, -0.05f), new Vector3(1.6f, 0.04f, 0.3f), L.Wood);
+            foreach (var sx in new[] { -0.78f, 0.78f })
+                LookDevKit.Box(shelf, "Side", new Vector3(sx, 1.05f, -0.05f), new Vector3(0.04f, 2.1f, 0.3f), L.Wood);
+            var bookCols = new[] { "#7A1A1C", "#1D3A8A", "#3A5A2A", "#5B3A22", "#A07A2A" };
+            for (int lvl = 0; lvl < 4; lvl++)
+                for (int k = 0; k < 10; k++)
+                {
+                    if ((k + lvl * 5) % 7 == 0) continue;
+                    var hex = bookCols[(k * 3 + lvl) % bookCols.Length];
+                    float bh = 0.32f + ((k * 7 + lvl) % 4) * 0.03f;
+                    LookDevKit.Box(shelf, "Book", new Vector3(-0.64f + k * 0.14f, 0.07f + lvl * 0.52f + bh * 0.5f, -0.05f), new Vector3(0.1f, bh, 0.24f),
+                        BlockoutKit.Mat("LD_Book_" + hex.TrimStart('#'), M.Hex(hex), 0f, 0.25f));
+                }
+            LookDevDecor.Solid(shelf, "Collider", new Vector3(0f, 1.05f, -0.05f), new Vector3(1.6f, 2.1f, 0.34f));
+
+            var safe = BlockoutKit.Group(g, "Safe", new Vector3(xLeft + 0.38f, 0f, zFront - 0.65f), -90f);
+            LookDevKit.Box(safe, "Body", new Vector3(0f, 0.42f, 0f), new Vector3(0.65f, 0.84f, 0.6f), L.GreenPaint);
+            LookDevKit.Cyl(safe, "Dial", new Vector3(0f, 0.52f, -0.31f), 0.075f, 0.03f, L.Chrome, new Vector3(90f, 0f, 0f), true, 14);
+            LookDevKit.Box(safe, "Handle", new Vector3(0.16f, 0.38f, -0.32f), new Vector3(0.03f, 0.16f, 0.03f), L.Chrome);
+            LookDevDecor.Solid(safe, "Collider", new Vector3(0f, 0.42f, 0f), new Vector3(0.65f, 0.84f, 0.6f));
+        }
+
         /// <summary>Saubere Wäsche (Kittel, Kissen, Handtuch) ohne Rosttextur.</summary>
         static Material Linen() => BlockoutKit.Mat("LD_Linen", M.Hex("#E8E4DA"), 0f, 0.15f);
 
