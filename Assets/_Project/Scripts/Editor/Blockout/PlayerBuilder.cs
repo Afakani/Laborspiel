@@ -7,7 +7,7 @@ namespace PlanErfuellt.EditorTools
 {
     /// <summary>
     /// Erzeugt das Player-Prefab: CharacterController, Ego-Steuerung, Interaktion, Kamera mit Post-Processing
-    /// und Ego-Hände mit Spritze (Maße wie im Prototyp, z gespiegelt).
+    /// und Ego-Hände (ohne Spritze) (Maße wie im Prototyp, z gespiegelt).
     /// </summary>
     public static class PlayerBuilder
     {
@@ -55,10 +55,6 @@ namespace PlanErfuellt.EditorTools
         {
             var sleeve = BlockoutKit.Mat("Sleeve", LabMaterials.Hex("#4F5238"), 0f, 0.05f);
             var skin = BlockoutKit.Mat("Skin", LabMaterials.Hex("#F2C9A0"), 0f, 0.35f);
-            var glass = BlockoutKit.Transparent("SyringeGlass", new Color(0.87f, 0.92f, 0.94f, 0.4f), 0.9f);
-            var liquid = BlockoutKit.Emissive("SyringeLiquid", LabMaterials.Hex("#6DFF4A"), 0.55f, false);
-            var white = BlockoutKit.Mat("SyringeParts", LabMaterials.Hex("#DDDDDD"), 0.2f, 0.5f);
-            var needle = BlockoutKit.Mat("Needle", LabMaterials.Hex("#BBBBBB"), 0.9f, 0.8f);
 
             var vm = BlockoutKit.Group(cam, "ViewModel", Vector3.zero);
             var right = BlockoutKit.Group(vm, "RightHand", new Vector3(0.3f, -0.3f, 0.5f));
@@ -68,13 +64,7 @@ namespace PlanErfuellt.EditorTools
             hand.transform.localScale = new Vector3(0.124f, 0.105f, 0.167f);
             BlockoutKit.Sphere(right, "Thumb", new Vector3(0.05f, 0.03f, 0.17f), 0.03f, skin, false);
 
-            var syringe = BlockoutKit.Group(right, "Syringe", new Vector3(0f, 0.055f, 0.16f));
-            BlockoutKit.Cyl(syringe, "Barrel", new Vector3(0f, 0f, 0.1f), 0.02f, 0.22f, glass, false, new Vector3(90f, 0f, 0f));
-            BlockoutKit.Cyl(syringe, "Liquid", new Vector3(0f, 0f, 0.1f), 0.015f, 0.16f, liquid, false, new Vector3(90f, 0f, 0f));
-            var plunger = BlockoutKit.Group(syringe, "Plunger", new Vector3(0f, 0f, -0.05f));
-            BlockoutKit.Cyl(plunger, "Rod", Vector3.zero, 0.008f, 0.12f, white, false, new Vector3(90f, 0f, 0f));
-            BlockoutKit.Box(plunger, "Grip", new Vector3(0f, 0f, -0.06f), new Vector3(0.07f, 0.012f, 0.012f), white, false);
-            BlockoutKit.Cyl(syringe, "Needle", new Vector3(0f, 0f, 0.29f), 0.003f, 0.14f, needle, false, new Vector3(90f, 0f, 0f));
+            // Keine Spritze mehr in der Hand (D165): Gegenmittel nur als Stoßbewegung der Hand
 
             var left = BlockoutKit.Group(vm, "LeftHand", new Vector3(-0.3f, -0.34f, 0.5f));
             left.localEulerAngles = new Vector3(-6.9f, -5.7f, 0f);
@@ -95,7 +85,6 @@ namespace PlanErfuellt.EditorTools
             Set(hands, "interaction", interaction);
             Set(hands, "rightHand", right);
             Set(hands, "leftHand", left);
-            Set(hands, "plunger", plunger);
         }
 
         /// <summary>Privates Serialisierungsfeld setzen.</summary>

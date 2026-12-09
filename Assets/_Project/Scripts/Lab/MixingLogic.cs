@@ -19,6 +19,18 @@ namespace PlanErfuellt
             s.mix = new Dose(i == 0 ? v : d.A, i == 1 ? v : d.B, i == 2 ? v : d.C);
         }
 
+        /// <summary>Hebel ziehen: Stoff i um 1 Dosis erhöhen (begrenzt durch Lager und sliderMax).</summary>
+        public static Feedback TryAddDose(GameState s, GameConfig cfg, int i)
+        {
+            if (s.mix[i] >= cfg.mixing.sliderMax) return Feedback.Error("ui.errors.leverMax", ("max", cfg.mixing.sliderMax));
+            if (s.mix[i] >= s.substances[i]) return Feedback.Error("ui.errors.leverEmpty", ("code", cfg.substances[i].code));
+            SetDose(s, cfg, i, s.mix[i] + 1);
+            return Feedback.Ok;
+        }
+
+        /// <summary>Alle Hebel zurück auf 0 (nichts wird verbraucht).</summary>
+        public static void ResetDoses(GameState s) => s.mix = Dose.Zero;
+
         /// <summary>Regler nachziehen, falls das Lager kleiner geworden ist.</summary>
         public static void ClampToStock(GameState s, GameConfig cfg)
         {

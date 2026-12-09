@@ -106,8 +106,8 @@ namespace PlanErfuellt.EditorTools
             // Quote, Spielwerte, Untertitel, Wutrand (Phase 6)
             HudDayBuilder.BuildHud(root.transform);
 
-            // Panels (Mischstation, Pult) unter dem Pause-Overlay
-            PanelUiBuilder.BuildMixing(root.transform);
+            // Infokarte der Mischstation (Hebel stehen im 3D-Raum) und Pult-Panel unter dem Pause-Overlay
+            PanelUiBuilder.BuildMixInfo(root.transform);
             PanelUiBuilder.BuildControl(root.transform);
             LogbookUiBuilder.Build(root.transform);
 

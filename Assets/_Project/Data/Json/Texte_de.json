@@ -128,7 +128,7 @@
     "tutorial": [
       {
         "step": "Links zur MISCHSTATION gehen und ein Serum mischen (z. B. 1× Laktation).",
-        "say": "Genosse, das da links ist ein Regler. Regler gut. Explosion schlecht. Verstanden?"
+        "say": "Genosse, das da links ist ein Hebel. Hebel gut. Explosion schlecht. Verstanden?"
       },
       {
         "step": "Zum PULT in der Mitte: KLON · Kuh.",
@@ -435,6 +435,11 @@
     "prompts": {
       "pult": "Pult benutzen · Kammer B-12",
       "mix": "Mischstation benutzen",
+      "lever": "{name} {code} ziehen · {n}/{max}",
+      "leverFull": "{name} {code} · voll ({n})",
+      "mixStart": "MISCHEN starten",
+      "mixStartEmpty": "MISCHEN · erst einen Hebel ziehen",
+      "mixReset": "Hebel zurücksetzen",
       "rackHide": "Serum-Regal abdecken!",
       "rackShow": "Serum-Regal wieder aufdecken",
       "clothOn": "Laken über die Kammer werfen ({n} im Lager)",
@@ -587,8 +592,10 @@
       "blackoutSpray": "Stromausfall – die Düsen haben keinen Druck.",
       "blackoutBelt": "Stromausfall – das Band steht.",
       "mixBusy": "Die Mischstation arbeitet noch.",
-      "mixEmpty": "Regler einstellen – die Mischung ist leer.",
-      "mixSetSliders": "Erst die Regler einstellen.",
+      "mixEmpty": "Erst einen Hebel ziehen – die Mischung ist leer.",
+      "mixSetSliders": "Erst Hebel ziehen.",
+      "leverMax": "Der Hebel ist am Anschlag ({max}).",
+      "leverEmpty": "Kein {code} mehr im Lager.",
       "rackFull": "Das Serum-Regal ist voll ({n}).",
       "rackFullShort": "Serum-Regal voll.",
       "notEnough": "Zu wenig {code} im Lager.",
@@ -615,7 +622,7 @@
       "noMoneyMeal": "Zu wenig Geld für dieses Essen",
       "coatAlready": "Der Kittel ist schon an",
       "bedNotMet": "Erst den Plan erfüllen, dann schlafen",
-      "tutorialMix": "Einführung: bitte genau {a}× A-17, {b}× B-08 und {c}× C-04 einstellen.",
+      "tutorialMix": "Einführung: bitte genau {a}× A-17, {b}× B-08 und {c}× C-04 ziehen.",
       "tutorialOrder": "Einführung: bitte genau das bestellen: {list}. Tipp: „Empfohlene Bestellung“ drücken."
     },
     "pult": {
@@ -656,8 +663,10 @@
       "dosing": "DOSIERUNG",
       "stock": "Lager {n}",
       "mix": "MISCHEN",
+      "doses": "A {a} · B {b} · C {c}",
+      "bowl": "MISCHSCHÜSSEL",
       "mixing": "Mischt … {sec} s",
-      "hintEmpty": "Regler einstellen. Jede Kombination hat Vor- und Nachteile.",
+      "hintEmpty": "Hebel ziehen. Jede Kombination hat Vor- und Nachteile.",
       "unknownTitle": "Unbekannte Mischung",
       "unknownText": "Erst an einem Tier testen – danach steht das Ergebnis im Logbuch.",
       "row": "{name} {code}"
@@ -923,6 +932,11 @@
       "planSlogan": "PLAN  >  PRODUKTION  >  WOHLSTAND",
       "statusTitle": "KAMMER B-12",
       "mixLabel": "MISCHUNG",
+      "leverA": "A-17",
+      "leverB": "B-08",
+      "leverC": "C-04",
+      "leverStart": "MISCHEN",
+      "leverReset": "RESET",
       "tankA": "WACHSTUM\nA-17",
       "tankB": "LAKTATION\nB-08",
       "tankC": "STABILITÄT\nC-04",
@@ -978,8 +992,8 @@
           "say": "Genosse, dort steht die Mischstation. Laufen Sie! Die Partei sieht zu."
         },
         {
-          "text": "Mische das Serum der Einführung: genau {a}× A-17 (Wachstum) und {b}× B-08 (Laktation) einstellen, C-04 auf {c} – dann MISCHEN drücken. Andere Mischungen gehen in der Einführung nicht.",
-          "say": "Genosse, das da ist ein Regler. Regler gut. Explosion schlecht. Verstanden?"
+          "text": "Mische das Serum der Einführung: Hebel A-17 (Wachstum) genau {a}× und Hebel B-08 (Laktation) genau {b}× ziehen, C-04 {c}× – dann den Knopf MISCHEN halten. Andere Mischungen gehen in der Einführung nicht.",
+          "say": "Genosse, das da ist ein Hebel. Hebel gut. Explosion schlecht. Verstanden?"
         },
         {
           "text": "Geh zum PULT in der Mitte und zieh den KLON-HEBEL „Kuh“ (der wackelnde Hebel). Klonen kostet Stalinmünzen.",

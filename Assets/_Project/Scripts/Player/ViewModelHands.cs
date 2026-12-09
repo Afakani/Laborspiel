@@ -3,7 +3,7 @@ using UnityEngine;
 namespace PlanErfuellt
 {
     /// <summary>
-    /// Ego-Hände mit Spritze (Prototyp animVM): wippen beim Laufen, atmen im Stand, beugen sich beim Halten
+    /// Ego-Hände (Prototyp animVM, Spritze optional): wippen beim Laufen, atmen im Stand, beugen sich beim Halten
     /// einer Aktion vor und stoßen beim Spritzen nach vorn (Thrust, ab Phase 5 für das Gegenmittel).
     /// </summary>
     public class ViewModelHands : MonoBehaviour
@@ -25,7 +25,7 @@ namespace PlanErfuellt
         {
             rightBase = rightHand.localPosition;
             leftBase = leftHand.localPosition;
-            plungerBase = plunger.localPosition;
+            if (plunger != null) plungerBase = plunger.localPosition;
             rightEulerBase = rightHand.localEulerAngles;
         }
 
@@ -56,7 +56,7 @@ namespace PlanErfuellt
             var lTarget = leftBase + new Vector3(-sway, -bob + Mathf.Sin(t * 1.2f + 1f) * h.idleAmp, 0f);
             leftHand.localPosition = Vector3.Lerp(leftHand.localPosition, lTarget, k);
 
-            plunger.localPosition = Vector3.Lerp(plunger.localPosition, plungerBase + new Vector3(0f, 0f, th * h.thrustZ * 0.27f), k);
+            if (plunger != null) plunger.localPosition = Vector3.Lerp(plunger.localPosition, plungerBase + new Vector3(0f, 0f, th * h.thrustZ * 0.27f), k);
         }
     }
 }

@@ -151,3 +151,12 @@ save(b, "siren_loop")
 # Zentrifuge: Sägezahn 400 Hz (Tonhöhe zur Laufzeit = 60 + rpm·700), 1 s = 400 Perioden
 b = [osc("sawtooth", 400 * i / SR) * 0.025 for i in range(SR)]
 save(b, "whir_loop")
+
+# ---------- Juice an der Mischstation ----------
+# Hebel rastet ein: kurzer Klick plus dumpfer Anschlag
+b = buf(0.22); tone(b, 1400, 0.03, "square", 0.05); tone(b, 180, 0.12, "sine", 0.3, 70, 0.015); noise(b, 0.05, 0.15, 900, "lowpass", 0.01); save(b, "latch")
+# Erfolg: heller Zweiklang mit Glitzern
+b = buf(0.9); tone(b, 1046, 0.35, "sine", 0.12); tone(b, 1568, 0.5, "sine", 0.1, None, 0.09); tone(b, 2093, 0.4, "triangle", 0.04, None, 0.16); noise(b, 0.25, 0.05, 6000, "highpass", 0.05); save(b, "ding")
+# Brummen beim Mischen: Schleife, 1 s = 55 Perioden der Grundschwingung (nahtlos)
+b = [(osc("sine", 55 * i / SR) * 0.6 + osc("triangle", 110 * i / SR) * 0.3 + osc("sine", 165 * i / SR) * 0.12) * 0.22 for i in range(SR)]
+save(b, "hum_loop")

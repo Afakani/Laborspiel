@@ -123,6 +123,12 @@ namespace PlanErfuellt
             else s.Play();
         }
 
+        /// <summary>Aktueller Effektpegel (für eigene Schleifen-Quellen, z. B. Brummen der Mischstation).</summary>
+        public float SfxLevel => GM != null ? Level(false) : 0f;
+
+        /// <summary>Ein Klang der Bank (zufällige Variante) oder null.</summary>
+        public AudioClip GetClip(string id) => Clip(id);
+
         /// <summary>Durchsage auf eigener Quelle (wird nicht von Effekten verdrängt). Gibt die Länge in s zurück.</summary>
         public float PlayAnnounce(string id, float volume)
         {

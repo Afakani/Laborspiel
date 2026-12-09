@@ -335,3 +335,8 @@ Stand der Umsetzung nach `09_Prompts.md`. Pro Phase ein Git-Commit „Phase N: �
 - Das Lab ist noch leer (Kamera an der Spielerstartposition, Licht, GameManager).
 - Leere Ordner aus der Architektur (z. B. `Audio/`, `Scripts/Player/`) werden erst angelegt, wenn Inhalt dazukommt, weil Git leere Ordner nicht speichert.
 - Play-Mode-Tests über die Unity-Verbindung laufen mit Einzelschritten (`EditorApplication.Step`), weil der Editor ohne Fokus keine Frames rechnet.
+
+### UI-Überarbeitung (Showcase-Lesbarkeit)
+- Mischstation ohne Panel (D164): 3 Hebel (+1 Dosis pro Zug), MISCHEN- und RESET-Knopf am 3D-Modell, Lampenreihe pro Hebel, kleine Infokarte am Bildrand statt Panel. 178 EditMode-Tests grün (2 neue für die Hebel-Logik), im Play Mode geprüft (Zielwahl nach Abstand, Hinweistexte, Infokarte, Hebelmodell). Noch nicht im Spiel durchgespielt: ein kompletter Misch-Durchgang mit gedrückter Taste, die Einführung Schritt 2 und der Regal-Modus bei der Kontrolle. Offen: Schriftgrößen in Kopfleiste, Planfenster, Pult, Einsatzbesprechung.
+- Pult ohne Deko-Feld „MISCHUNG“, Hände ohne Spritze, Misch-Hebel mit Zug- und Federanimation (D165). 178 EditMode-Tests grün, Hebelausschlag im Play Mode gemessen (Ruhe 25° → −63° → zurück auf 21° in rund 0,7 s). Noch nicht von Hand gespielt.
+- Juice an der Mischstation (D166): alle 6 Punkte eingebaut. 178 EditMode-Tests grün, im Play Mode ein guter und ein schlechter Mix durchgespielt ohne Fehler in der Konsole. Aussehen und Ton noch nicht mit eigenen Augen und Ohren bewertet.

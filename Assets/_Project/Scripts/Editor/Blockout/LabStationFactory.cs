@@ -67,7 +67,13 @@ namespace PlanErfuellt.EditorTools
             switch (id)
             {
                 case "pult": c = root.AddComponent<ControlPanel>(); break;
-                case "mixing": c = root.AddComponent<MixingStation>(); break;
+                case "mixing":
+                    c = root.AddComponent<MixingStation>();
+                    // 3 Hebel, MISCHEN-Knopf, Reset
+                    for (int i = 0; i < 3; i++) AddLever(root, id, MixingLever.Kind.Lever, i);
+                    AddLever(root, id, MixingLever.Kind.Start, 0);
+                    AddLever(root, id, MixingLever.Kind.Reset, 0);
+                    break;
                 case "gramophone": c = root.AddComponent<Gramophone>(); break;
                 case "tasting": c = root.AddComponent<TastingMachine>(); break;
                 case "rohrpost": c = root.AddComponent<Rohrpost>(); break;
@@ -83,6 +89,13 @@ namespace PlanErfuellt.EditorTools
                 default: return;
             }
             c.SetStationId(id);
+        }
+
+        static void AddLever(GameObject root, string id, MixingLever.Kind kind, int index)
+        {
+            var l = root.AddComponent<MixingLever>();
+            l.SetStationId(id);
+            l.Setup(kind, index);
         }
 
         /// <summary>Schild vor dem Rohr der Rohrpost, damit das Rohr es nicht durchschneidet.</summary>
@@ -243,8 +256,46 @@ namespace PlanErfuellt.EditorTools
             var cover = LookDevCloth.BuildRackCover(v, new Vector3(1.2f, 1.66f, -0.15f), new Vector3(0.62f, 0.68f, 1.08f));
             v.gameObject.AddComponent<RackCover>().Setup(cover);
 
+            // Bedienelemente: 3 Hebel (+1 Dosis), Knopf MISCHEN, Reset (ersetzen das frühere Panel)
+            var knobs = new[] { M.KnobA, M.KnobB, M.KnobC };
+            string[] leverKeys = { "ui.signs.leverA", "ui.signs.leverB", "ui.signs.leverC" };
+            var handles = new Transform[3];
+            var lamps = new Renderer[3 * MixingControls.LampsPerLever];
+            for (int i = 0; i < 3; i++)
+            {
+                float lx = MixingControls.LeverX[i];
+                LookDevKit.Box(v, "LeverBase_" + "ABC"[i], new Vector3(lx, 0.97f, -0.6f), new Vector3(0.3f, 0.08f, 0.16f), LookDevMaterials.SteelDark);
+                LookDevKit.Cyl(v, "LeverAxle_" + "ABC"[i], new Vector3(lx, 1.02f, -0.6f), 0.03f, 0.05f, LookDevMaterials.Brass, null, true, 16);
+                LookDevKit.Label(v, "LeverLabel_" + "ABC"[i], leverKeys[i], new Vector3(lx, 0.975f, -0.684f), 0.7f, M.Hex("#F2E6C0"));
+                var h = BlockoutKit.Group(v, "LeverHandle_" + "ABC"[i], new Vector3(lx, 1.03f, -0.6f));
+                LookDevKit.Cyl(h, "Stick", new Vector3(0f, 0.1f, 0f), 0.018f, 0.2f, LookDevMaterials.Chrome, null, false, 12);
+                BlockoutKit.Sphere(h, "Knob", new Vector3(0f, 0.22f, 0f), 0.05f, knobs[i], false);
+                h.localRotation = Quaternion.Euler(25f, 0f, 0f);
+                handles[i] = h;
+                // Lampenreihe auf der Tischfront (über den Klappen), eine Lampe je Dosis
+                for (int k = 0; k < MixingControls.LampsPerLever; k++)
+                {
+                    float lampX = lx + (k - (MixingControls.LampsPerLever - 1) * 0.5f) * 0.07f;
+                    var lamp = BlockoutKit.Box(v, "Lamp_" + "ABC"[i] + k, new Vector3(lampX, 0.855f, -0.712f), new Vector3(0.05f, 0.05f, 0.02f), M.LampGreen, false);
+                    lamps[i * MixingControls.LampsPerLever + k] = lamp.GetComponent<Renderer>();
+                }
+            }
+            LookDevKit.Box(v, "StartBase", new Vector3(MixingControls.StartX, 0.96f, -0.6f), new Vector3(0.3f, 0.06f, 0.2f), LookDevMaterials.SteelDark);
+            var startBtn = BlockoutKit.Cyl(v, "StartButton", new Vector3(MixingControls.StartX, 1.0f, -0.6f), 0.08f, 0.04f, M.LampGreen, false);
+            LookDevKit.Label(v, "StartLabel", "ui.signs.leverStart", new Vector3(MixingControls.StartX, 0.975f, -0.704f), 0.55f, M.Hex("#9DFF6A"));
+            LookDevKit.Box(v, "ResetBase", new Vector3(MixingControls.ResetX, 0.96f, -0.6f), new Vector3(0.22f, 0.06f, 0.2f), LookDevMaterials.SteelDark);
+            BlockoutKit.Cyl(v, "ResetButton", new Vector3(MixingControls.ResetX, 1.0f, -0.6f), 0.06f, 0.04f, M.StopButton, false);
+            LookDevKit.Label(v, "ResetLabel", "ui.signs.leverReset", new Vector3(MixingControls.ResetX, 0.975f, -0.704f), 0.45f, M.Hex("#FF8A80"));
+
             var vis = v.gameObject.AddComponent<MixingStationVisuals>();
             var so = new UnityEditor.SerializedObject(vis);
+            var hp = so.FindProperty("leverHandles");
+            hp.arraySize = 3;
+            for (int i = 0; i < 3; i++) hp.GetArrayElementAtIndex(i).objectReferenceValue = handles[i];
+            var lp = so.FindProperty("doseLamps");
+            lp.arraySize = lamps.Length;
+            for (int i = 0; i < lamps.Length; i++) lp.GetArrayElementAtIndex(i).objectReferenceValue = lamps[i];
+            so.FindProperty("startLamp").objectReferenceValue = startBtn.GetComponent<Renderer>();
             so.FindProperty("stirrer").objectReferenceValue = stirrer;
             so.FindProperty("bowlLiquid").objectReferenceValue = bowlLiquid.GetComponent<Renderer>();
             var tanks = so.FindProperty("tankLiquids");
@@ -254,6 +305,46 @@ namespace PlanErfuellt.EditorTools
             vp.arraySize = 6;
             for (int i = 0; i < 6; i++) vp.GetArrayElementAtIndex(i).objectReferenceValue = vials[i];
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            // Juice (MixingJuice): Blasen, Funken, Rauch, Lichter, rote Warnlampe auf dem Rührmotor
+            var bubbles = LookDevChamberFx.Emitter(v, "JuiceBubbles", new Vector3(0.55f, 1.2f, -0.35f), LookDevMaterials.Steam, new Color(1f, 1f, 1f, 0.85f),
+                0.5f, 0.9f, 0.15f, 0.35f, 0.03f, 0.07f, -0.05f, ParticleSystemShapeType.Sphere, Vector3.one * 0.2f, 1.2f);
+            var sparks = LookDevChamberFx.Emitter(v, "JuiceSparks", new Vector3(0.55f, 1.35f, -0.35f), LookDevMaterials.FireAdd, new Color(1f, 0.95f, 0.6f, 1f),
+                0.4f, 0.8f, 1.5f, 3.5f, 0.04f, 0.09f, 1f, ParticleSystemShapeType.Sphere, Vector3.one * 0.15f, 0.3f);
+            var smoke = LookDevChamberFx.Emitter(v, "JuiceSmoke", new Vector3(0.55f, 1.3f, -0.35f), LookDevMaterials.SmokeDark, new Color(1f, 1f, 1f, 0.7f),
+                1f, 1.6f, 0.3f, 0.8f, 0.15f, 0.3f, -0.1f, ParticleSystemShapeType.Sphere, Vector3.one * 0.2f, 2.5f);
+            var bowlLight = new GameObject("JuiceBowlLight").AddComponent<Light>();
+            bowlLight.transform.SetParent(v, false);
+            bowlLight.transform.localPosition = new Vector3(0.55f, 1.3f, -0.5f);
+            bowlLight.type = LightType.Point;
+            bowlLight.range = 2.5f;
+            bowlLight.shadows = LightShadows.None;
+            bowlLight.intensity = 0f;
+            bowlLight.lightmapBakeType = LightmapBakeType.Realtime;
+            var warnLamp = BlockoutKit.Cyl(v, "JuiceWarnLamp", new Vector3(0.55f, 2.22f, -0.35f), 0.08f, 0.1f, M.StopButton, false);
+            var warnLight = new GameObject("JuiceWarnLight").AddComponent<Light>();
+            warnLight.transform.SetParent(v, false);
+            warnLight.transform.localPosition = new Vector3(0.55f, 2.4f, -0.5f);
+            warnLight.type = LightType.Point;
+            warnLight.color = new Color(1f, 0.15f, 0.1f);
+            warnLight.range = 5f;
+            warnLight.shadows = LightShadows.None;
+            warnLight.intensity = 0f;
+            warnLight.lightmapBakeType = LightmapBakeType.Realtime;
+
+            var juice = v.gameObject.AddComponent<MixingJuice>();
+            var jso = new UnityEditor.SerializedObject(juice);
+            var kp = jso.FindProperty("leverKnobs");
+            kp.arraySize = 3;
+            for (int i = 0; i < 3; i++) kp.GetArrayElementAtIndex(i).objectReferenceValue = handles[i].Find("Knob");
+            jso.FindProperty("startButton").objectReferenceValue = startBtn.transform;
+            jso.FindProperty("bubbles").objectReferenceValue = bubbles;
+            jso.FindProperty("sparks").objectReferenceValue = sparks;
+            jso.FindProperty("smoke").objectReferenceValue = smoke;
+            jso.FindProperty("bowlLight").objectReferenceValue = bowlLight;
+            jso.FindProperty("warnLight").objectReferenceValue = warnLight;
+            jso.FindProperty("warnLamp").objectReferenceValue = warnLamp.GetComponent<Renderer>();
+            jso.ApplyModifiedPropertiesWithoutUndo();
         }
 
 

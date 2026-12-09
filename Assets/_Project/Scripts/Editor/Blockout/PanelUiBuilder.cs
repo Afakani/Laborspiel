@@ -33,62 +33,40 @@ namespace PlanErfuellt.EditorTools
             knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
         }
 
-        // ---------- Mischstation ----------
+        // ---------- Mischstation (Infokarte; bedient wird sie über die 3D-Hebel) ----------
 
-        public static PanelMixing BuildMixing(Transform canvas)
+        public static MixInfoCard BuildMixInfo(Transform canvas)
         {
             Init();
-            var host = new GameObject("PanelMixing", typeof(RectTransform));
+            var host = new GameObject("MixInfoCard", typeof(RectTransform), typeof(CanvasGroup));
             host.transform.SetParent(canvas, false);
-            Stretch((RectTransform)host.transform);
-            var root = Frame(host.transform, "Root", new Vector2(1200f, 470f));
+            var rt = (RectTransform)host.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(1f, 0.5f);
+            rt.pivot = new Vector2(1f, 0.5f);
+            rt.anchoredPosition = new Vector2(-32f, 0f);
+            rt.sizeDelta = new Vector2(520f, 560f);
+            host.GetComponent<CanvasGroup>().blocksRaycasts = false;
+            host.GetComponent<CanvasGroup>().interactable = false;
 
-            var title = Text(root, "Title", 30, Head, new Vector2(24f, -18f), new Vector2(400f, 40f), TextAlignmentOptions.Left);
-            var rackCount = Text(root, "RackCount", 18, Muted, new Vector2(24f, -60f), new Vector2(900f, 28f), TextAlignmentOptions.Left, mono);
-            var close = MakeButton(root, "Close", new Vector2(-24f, -18f), new Vector2(260f, 44f), ButtonBg, Border, 20, true);
-            var dosing = Text(root, "DosingHeader", 18, Head, new Vector2(24f, -104f), new Vector2(560f, 26f), TextAlignmentOptions.Left);
+            var frame = Frame(host.transform, "Root", new Vector2(520f, 560f));
+            frame.anchorMin = frame.anchorMax = new Vector2(0.5f, 0.5f);
+            frame.pivot = new Vector2(0.5f, 0.5f);
+            frame.anchoredPosition = Vector2.zero;
 
-            var rows = new PanelMixing.SliderRow[3];
-            for (int i = 0; i < 3; i++)
-            {
-                float y = -142f - i * 74f;
-                var row = new PanelMixing.SliderRow();
-                row.dot = Img(root, "Dot" + i, new Vector2(24f, y - 12f), new Vector2(18f, 18f), Color.white, knob, true);
-                row.label = Text(root, "Label" + i, 20, Cream, new Vector2(52f, y), new Vector2(220f, 40f), TextAlignmentOptions.Left);
-                row.slider = MakeSlider(root, "Slider" + i, new Vector2(280f, y - 10f), new Vector2(200f, 22f));
-                row.value = Text(root, "Value" + i, 24, Cream, new Vector2(490f, y), new Vector2(40f, 40f), TextAlignmentOptions.Right, mono);
-                row.stock = Text(root, "Stock" + i, 16, Muted, new Vector2(540f, y), new Vector2(110f, 40f), TextAlignmentOptions.Left, mono);
-                rows[i] = row;
-            }
+            var title = Text(frame, "Title", 34, Head, new Vector2(24f, -18f), new Vector2(472f, 46f), TextAlignmentOptions.Left);
+            var doses = Text(frame, "Doses", 36, Cream, new Vector2(24f, -68f), new Vector2(472f, 50f), TextAlignmentOptions.Left, mono);
+            var info = InfoBox(frame, new Vector2(24f, -130f), new Vector2(472f, 360f), 32, 24);
+            var rack = Text(frame, "RackCount", 24, Muted, new Vector2(24f, -506f), new Vector2(472f, 36f), TextAlignmentOptions.Left, mono);
 
-            var info = InfoBox(root, new Vector2(680f, -104f), new Vector2(496f, 260f));
-            var mix = MakeButton(root, "Mix", new Vector2(680f, -380f), new Vector2(496f, 64f), MixBg, LeverBorder, 26, false);
-
-            var p = host.AddComponent<PanelMixing>();
-            var so = new SerializedObject(p);
-            so.FindProperty("panelId").stringValue = "mixing";
-            so.FindProperty("root").objectReferenceValue = root.gameObject;
+            var card = host.AddComponent<MixInfoCard>();
+            var so = new SerializedObject(card);
+            so.FindProperty("group").objectReferenceValue = host.GetComponent<CanvasGroup>();
             so.FindProperty("title").objectReferenceValue = title;
-            so.FindProperty("rackCount").objectReferenceValue = rackCount;
-            so.FindProperty("closeHint").objectReferenceValue = close.GetComponentInChildren<TMP_Text>();
-            so.FindProperty("dosingHeader").objectReferenceValue = dosing;
-            var rowsProp = so.FindProperty("rows");
-            rowsProp.arraySize = 3;
-            for (int i = 0; i < 3; i++)
-            {
-                var e = rowsProp.GetArrayElementAtIndex(i);
-                e.FindPropertyRelative("label").objectReferenceValue = rows[i].label;
-                e.FindPropertyRelative("slider").objectReferenceValue = rows[i].slider;
-                e.FindPropertyRelative("value").objectReferenceValue = rows[i].value;
-                e.FindPropertyRelative("stock").objectReferenceValue = rows[i].stock;
-                e.FindPropertyRelative("dot").objectReferenceValue = rows[i].dot;
-            }
+            so.FindProperty("doses").objectReferenceValue = doses;
+            so.FindProperty("rackCount").objectReferenceValue = rack;
             so.FindProperty("info").objectReferenceValue = info;
-            so.FindProperty("mixButton").objectReferenceValue = mix;
-            so.FindProperty("mixLabel").objectReferenceValue = mix.GetComponentInChildren<TMP_Text>();
-            so.FindProperty("closeButton").objectReferenceValue = close;
             so.ApplyModifiedPropertiesWithoutUndo();
-            return p;
+            return card;
         }
 
         // ---------- Pult ----------
@@ -318,15 +296,15 @@ namespace PlanErfuellt.EditorTools
             return b;
         }
 
-        internal static Slider MakeSlider(Transform parent, string name, Vector2 pos, Vector2 size)
+        internal static Slider MakeSlider(Transform parent, string name, Vector2 pos, Vector2 size, float handleW = 22f, float inset = 6f)
         {
             var rt = Rect(parent, name, pos, size);
             var bg = new GameObject("Background", typeof(RectTransform), typeof(Image));
             var brt = (RectTransform)bg.transform;
             brt.SetParent(rt, false);
             Stretch(brt);
-            brt.offsetMin = new Vector2(0f, 6f);
-            brt.offsetMax = new Vector2(0f, -6f);
+            brt.offsetMin = new Vector2(0f, inset);
+            brt.offsetMax = new Vector2(0f, -inset);
             var bgi = bg.GetComponent<Image>();
             bgi.sprite = uiSprite;
             bgi.type = Image.Type.Sliced;
@@ -336,8 +314,8 @@ namespace PlanErfuellt.EditorTools
             var frt = (RectTransform)fillArea.transform;
             frt.SetParent(rt, false);
             Stretch(frt);
-            frt.offsetMin = new Vector2(4f, 6f);
-            frt.offsetMax = new Vector2(-12f, -6f);
+            frt.offsetMin = new Vector2(4f, inset);
+            frt.offsetMax = new Vector2(-handleW * 0.5f - 1f, -inset);
             var fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
             var fillRt = (RectTransform)fill.transform;
             fillRt.SetParent(frt, false);
@@ -351,12 +329,12 @@ namespace PlanErfuellt.EditorTools
             var hart = (RectTransform)handleArea.transform;
             hart.SetParent(rt, false);
             Stretch(hart);
-            hart.offsetMin = new Vector2(10f, 0f);
-            hart.offsetMax = new Vector2(-10f, 0f);
+            hart.offsetMin = new Vector2(handleW * 0.5f, 0f);
+            hart.offsetMax = new Vector2(-handleW * 0.5f, 0f);
             var handle = new GameObject("Handle", typeof(RectTransform), typeof(Image));
             var hrt = (RectTransform)handle.transform;
             hrt.SetParent(hart, false);
-            hrt.sizeDelta = new Vector2(22f, 0f);
+            hrt.sizeDelta = new Vector2(handleW, 0f);
             var hi = handle.GetComponent<Image>();
             hi.sprite = knob;
             hi.color = Cream;
@@ -372,7 +350,7 @@ namespace PlanErfuellt.EditorTools
             return s;
         }
 
-        static SerumInfoBox InfoBox(Transform parent, Vector2 pos, Vector2 size)
+        static SerumInfoBox InfoBox(Transform parent, Vector2 pos, Vector2 size, float titleSize = 22f, float bodySize = 17f)
         {
             var rt = Rect(parent, "InfoBox", pos, size);
             var img = rt.gameObject.AddComponent<Image>();
@@ -381,8 +359,8 @@ namespace PlanErfuellt.EditorTools
             img.type = Image.Type.Sliced;
             img.color = new Color(1f, 1f, 1f, 0.95f);
             img.raycastTarget = false;
-            var title = Text(rt, "Title", 22, new Color(1f, 0.82f, 0.29f), new Vector2(12f, -8f), new Vector2(size.x - 24f, 32f), TextAlignmentOptions.Left);
-            var body = Text(rt, "Body", 17, Cream, new Vector2(12f, -44f), new Vector2(size.x - 24f, size.y - 52f), TextAlignmentOptions.TopLeft);
+            var title = Text(rt, "Title", titleSize, new Color(1f, 0.82f, 0.29f), new Vector2(12f, -8f), new Vector2(size.x - 24f, titleSize * 1.5f), TextAlignmentOptions.Left);
+            var body = Text(rt, "Body", bodySize, Cream, new Vector2(12f, -8f - titleSize * 1.5f - 4f), new Vector2(size.x - 24f, size.y - titleSize * 1.5f - 20f), TextAlignmentOptions.TopLeft);
             var box = rt.gameObject.AddComponent<SerumInfoBox>();
             var so = new SerializedObject(box);
             so.FindProperty("title").objectReferenceValue = title;

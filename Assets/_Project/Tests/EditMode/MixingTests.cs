@@ -28,6 +28,31 @@ namespace PlanErfuellt.Tests
         }
 
         [Test]
+        public void LeverAddsOneDoseUpToStock()
+        {
+            var s = GameState.Create(cfg); // Lager 3/3/2
+            for (int i = 0; i < 2; i++) Assert.IsTrue(MixingLogic.TryAddDose(s, cfg, 2).IsOk);
+            Assert.AreEqual(2, s.mix.C);
+            Assert.AreEqual("ui.errors.leverEmpty", MixingLogic.TryAddDose(s, cfg, 2).key, "Lager leer");
+            Assert.AreEqual(2, s.mix.C, "Dosis bleibt");
+            Assert.IsTrue(MixingLogic.TryAddDose(s, cfg, 0).IsOk);
+            Assert.AreEqual(new Dose(1, 0, 2), s.mix);
+        }
+
+        [Test]
+        public void LeverStopsAtSliderMaxAndResetClears()
+        {
+            var s = GameState.Create(cfg);
+            s.substances[1] = 20;
+            for (int i = 0; i < cfg.mixing.sliderMax; i++) Assert.IsTrue(MixingLogic.TryAddDose(s, cfg, 1).IsOk);
+            Assert.AreEqual("ui.errors.leverMax", MixingLogic.TryAddDose(s, cfg, 1).key);
+            Assert.AreEqual(cfg.mixing.sliderMax, s.mix.B);
+            MixingLogic.ResetDoses(s);
+            Assert.AreEqual(Dose.Zero, s.mix);
+            Assert.AreEqual(20, s.substances[1], "Reset verbraucht nichts");
+        }
+
+        [Test]
         public void MixConsumesStockAndTakesMixTime()
         {
             var s = GameState.Create(cfg);

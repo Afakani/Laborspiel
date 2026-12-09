@@ -8,6 +8,12 @@ namespace PlanErfuellt
     {
         public float pult;
         public float mixing;
+        /// <summary>Hebel der Mischstation ziehen (+1 Dosis)</summary>
+        public float lever;
+        /// <summary>MISCHEN-Knopf</summary>
+        public float mixStart;
+        /// <summary>Hebel-Reset-Knopf</summary>
+        public float mixReset;
         public float rackHide;
         public float cloth;
         public float vodka;

@@ -280,7 +280,7 @@ namespace PlanErfuellt
             if (chamber != null)
                 TutorialLogic.Tick(s, cfg, new TutorialLogic.Context
                 {
-                    mixingOpen = PanelBase.OpenId == "mixing",
+                    mixingOpen = s.mix.Total > 0 || (interaction != null && interaction.Current is MixingLever),
                     hasAnimal = chamber.State != AnimalState.Empty,
                     animalDosed = chamber.Stats.dose.Total > 0 || chamber.IsUltimate
                 }, dt, events);

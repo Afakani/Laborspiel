@@ -4,8 +4,7 @@ using L = PlanErfuellt.EditorTools.LookDevMaterials;
 namespace PlanErfuellt.EditorTools
 {
     /// <summary>
-    /// Pult nach Bild 08 (Ego-Sicht): links drei Glastanks mit Schläuchen zur Kammer, Feld „MISCHUNG“ mit drei
-    /// leuchtenden Schiebern, Statustafel aus Blech/Papier, NOT-STOPP mit Klappdeckel und Warnstreifen,
+    /// Pult nach Bild 08 (Ego-Sicht): links drei Glastanks mit Schläuchen zur Kammer, Statustafel aus Blech/Papier, NOT-STOPP mit Klappdeckel und Warnstreifen,
     /// drei Kipphebel GAS / KLON / FÖRDERBAND. Abgenutzter Stahl, Kantenleisten, Schrauben.
     /// Vorderseite zeigt nach -Z (zum Spieler). Maße sind Modellierdaten.
     /// </summary>
@@ -42,7 +41,6 @@ namespace PlanErfuellt.EditorTools
             }
 
             BuildTanks(root, chamberDistance);
-            BuildMixingPanel(root);
             BuildStatusBoard(root);
             BuildEmergencyStop(root);
             return BuildLevers(root);
@@ -87,29 +85,6 @@ namespace PlanErfuellt.EditorTools
             }
             // Rohrverteiler hinter den Tanks
             LookDevKit.Cyl(g, "Manifold", new Vector3(0f, 0.25f, 0.3f), 0.06f, 1.4f, L.SteelDark, new Vector3(0f, 0f, 90f));
-        }
-
-        // ---------- MISCHUNG: drei leuchtende Schieber ----------
-        static void BuildMixingPanel(Transform root)
-        {
-            var g = BlockoutKit.Group(root, "MixPanel", new Vector3(-0.55f, H + 0.06f, -0.05f));
-            g.localEulerAngles = new Vector3(-22f, 0f, 0f);
-            LookDevKit.Box(g, "Housing", new Vector3(0f, 0.22f, 0f), new Vector3(0.75f, 0.44f, 0.5f), L.SteelPanel);
-            LookDevKit.Box(g, "Face", new Vector3(0f, 0.445f, 0f), new Vector3(0.7f, 0.02f, 0.46f), L.SteelDark);
-            LookDevKit.Label(g, "Title", "ui.signs.mixLabel", new Vector3(0f, 0.46f, 0.17f), 0.6f, LabMaterials.CreamText, new Vector3(90f, 0f, 0f));
-            var bars = new[] { L.BarGreen, L.BarBlue, L.BarYellow };
-            float[] fill = { 0.75f, 0.45f, 0.6f };
-            for (int i = 0; i < 3; i++)
-            {
-                float x = -0.2f + i * 0.2f;
-                LookDevKit.Box(g, "Slot", new Vector3(x, 0.455f, 0f), new Vector3(0.09f, 0.01f, 0.3f), L.Rubber);
-                float len = 0.26f * fill[i];
-                var bar = LookDevKit.Box(g, "Bar", new Vector3(x, 0.462f, -0.13f + len * 0.5f), new Vector3(0.05f, 0.006f, len), bars[i], null, false);
-                bar.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                LookDevKit.Box(g, "Knob", new Vector3(x, 0.48f, -0.13f + len), new Vector3(0.12f, 0.04f, 0.05f), L.SteelDark, null, false);
-            }
-            LookDevKit.Bolts(g, new Vector3(-0.32f, 0.457f, -0.2f), new Vector3(0.32f, 0.457f, -0.2f), 4, Vector3.up, L.Brass, 0.01f);
-            LookDevKit.Bolts(g, new Vector3(-0.32f, 0.457f, 0.2f), new Vector3(0.32f, 0.457f, 0.2f), 4, Vector3.up, L.Brass, 0.01f);
         }
 
         // ---------- Statustafel ----------
