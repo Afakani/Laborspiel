@@ -5,10 +5,10 @@ namespace PlanErfuellt
     /// <summary>Lage der Bedienelemente an der Mischstation (lokales x). Gleiche Werte für Modell und Zielwahl.</summary>
     public static class MixingControls
     {
-        /// <summary>Hebel A-17, B-08, C-04</summary>
-        public static readonly float[] LeverX = { -0.95f, -0.35f, 0.25f };
-        public const float StartX = 1.05f;
-        public const float ResetX = 1.5f;
+        /// <summary>Hebel A-17, B-08, C-04: stehen direkt vor ihren Tanks (gleiches x wie die Tanks)</summary>
+        public static readonly float[] LeverX = { -1.0f, -0.2f, 0.6f };
+        public const float StartX = 1.3f;
+        public const float ResetX = -1.7f;
         /// <summary>Lampen pro Hebel (= mixing.sliderMax)</summary>
         public const int LampsPerLever = 8;
     }

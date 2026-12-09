@@ -107,7 +107,7 @@ namespace PlanErfuellt.EditorTools
             HudDayBuilder.BuildHud(root.transform);
 
             // Infokarte der Mischstation (Hebel stehen im 3D-Raum) und Pult-Panel unter dem Pause-Overlay
-            PanelUiBuilder.BuildMixInfo(root.transform);
+            // Infokarte am Bildrand entfällt: Der Klotz-PC an der Mischstation zeigt die Mischung (MixingTerminal)
             PanelUiBuilder.BuildControl(root.transform);
             LogbookUiBuilder.Build(root.transform);
 

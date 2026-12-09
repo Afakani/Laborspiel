@@ -25,6 +25,9 @@ namespace PlanErfuellt
         [SerializeField] Light warnLight;
         [SerializeField] Renderer warnLamp;
 
+        [Tooltip("Flüssigkeit ist eine flache Scheibe im Schauglas: Farbe und Helligkeit statt Füllhöhe")]
+        [SerializeField] bool flatLiquid;
+
         [Header("Werte")]
         [Tooltip("Ein Mix mit Stabilität darunter gilt als schlecht (Pult wackelt, rotes Blinklicht)")]
         [SerializeField] float badStabilityBelow = 40f;
@@ -175,6 +178,27 @@ namespace PlanErfuellt
 
             // Füllstand von unten (Unity-Zylinder ist 2 m hoch, Skala y = halbe Höhe)
             float fill = Mathf.Max(0.05f, liquidFill);
+            if (flatLiquid)
+            {
+                float wob = 0f;
+                if (slosh > 0f)
+                {
+                    slosh = Mathf.Max(0f, slosh - dt);
+                    wob = Mathf.Sin(t * 17f) * 0.06f * (slosh / sloshSeconds);
+                }
+                else if (mixing) wob = Mathf.Sin(t * 9f) * 0.03f;
+                liquid.localPosition = liquidPos;
+                liquid.localScale = liquidScale * (1f + wob);
+                Tint(liquidRenderer, liquidColor, 0.3f + 0.5f * fill + (mixing ? 0.25f * Mathf.Sin(t * 8f) : 0f));
+                if (bubbles != null)
+                {
+                    var fm = bubbles.main;
+                    fm.startColor = Color.Lerp(Color.white, liquidColor, 0.5f);
+                    var fe = bubbles.emission;
+                    fe.rateOverTime = mixing ? 45f : 0f;
+                }
+                return;
+            }
             float bottom = liquidPos.y - liquidScale.y;
             var sc = liquidScale;
             sc.y = liquidScale.y * fill;

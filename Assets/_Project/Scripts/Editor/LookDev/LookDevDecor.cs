@@ -30,7 +30,7 @@ namespace PlanErfuellt.EditorTools
             Poster(d, 4, new Vector3(xWall - 0.02f, 4.5f, -13.2f), 90f, "#E9E1CC", "#2A2622");
 
             // Warnschilder neben der Mischstation und hinter der Zentrifuge (Prototyp warnSign; neben statt hinter den Tanks, sonst verdeckt)
-            WarnSign(d, new Vector3(-3.55f, 2.2f, -3.4f), new Vector2(1.0f, 0.5f));
+            // (Warnschild neben der Mischstation entfernt, Entwurf Mischpult 2026-12-09)
             WarnSign(d, new Vector3(12.6f, 3.3f, -0.2f), new Vector2(1.0f, 0.5f));
 
             // Regale mit Gläsern an der linken Wand

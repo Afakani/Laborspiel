@@ -52,10 +52,17 @@ namespace PlanErfuellt.EditorTools
             var col = root.AddComponent<BoxCollider>();
             col.size = s.Size;
             col.center = s.y > 0f ? Vector3.zero : new Vector3(0f, s.Size.y * 0.5f, 0f);
+            // Die Mischstation ist ein langer Tisch (Hebel, Kessel, Klotz-PC, Regal)
+            if (s.id == "mixing")
+            {
+                col.size = new Vector3(6.9f, s.Size.y, s.Size.z);
+                col.center = new Vector3(1.3f, s.Size.y * 0.5f, 0f);
+            }
 
             AddInteraction(root, s.id);
 
-            if (!string.IsNullOrEmpty(s.signKey))
+            // Die Mischstation hat kein Schild mehr (Entwurf Mischpult, 2026-12-09)
+            if (!string.IsNullOrEmpty(s.signKey) && s.id != "mixing")
                 BlockoutKit.Sign(root.transform, "Sign", s.signKey, new Vector3(0f, s.signHeight - s.y, SignOffsetZ(s.id)), 3.2f, SignColor(s.id), M.SignPlate, true);
             return root;
         }
@@ -192,13 +199,14 @@ namespace PlanErfuellt.EditorTools
         }
 
 
-        /// <summary>Mischstation im Look des Pults: Stahltisch, drei Glastanks mit Etiketten, Rührschale, Serum-Regal.</summary>
+        /// <summary>Mischstation im Look des Pults: breiter Stahltisch, drei Glastanks mit Hebeln direkt davor, geschlossener Stahlbehälter mit Schauglas und Schläuchen, Klotz-PC mit Mischprüfer, Serum-Regal.</summary>
         static void Mixing(Transform v)
         {
-            LookDevKit.Box(v, "Table", new Vector3(0f, 0.45f, -0.15f), new Vector3(2.9f, 0.9f, 1.1f), LookDevMaterials.SteelPanel);
-            LookDevKit.Box(v, "Top", new Vector3(0f, 0.93f, -0.15f), new Vector3(3.0f, 0.06f, 1.2f), LookDevMaterials.SteelDark);
-            LookDevKit.Box(v, "Kick", new Vector3(0f, 0.08f, -0.71f), new Vector3(2.9f, 0.16f, 0.02f), LookDevMaterials.Hazard);
-            LookDevKit.Bolts(v, new Vector3(-1.4f, 0.93f, -0.755f), new Vector3(1.4f, 0.93f, -0.755f), 14, Vector3.back, LookDevMaterials.Brass, 0.014f);
+            const float TableCx = 1.3f, TableW = 6.9f;
+            LookDevKit.Box(v, "Table", new Vector3(TableCx, 0.45f, -0.15f), new Vector3(TableW, 0.9f, 1.1f), LookDevMaterials.SteelPanel);
+            LookDevKit.Box(v, "Top", new Vector3(TableCx, 0.93f, -0.15f), new Vector3(TableW + 0.1f, 0.06f, 1.2f), LookDevMaterials.SteelDark);
+            LookDevKit.Box(v, "Kick", new Vector3(TableCx, 0.08f, -0.71f), new Vector3(TableW, 0.16f, 0.02f), LookDevMaterials.Hazard);
+            LookDevKit.Bolts(v, new Vector3(-2.0f, 0.93f, -0.755f), new Vector3(4.6f, 0.93f, -0.755f), 28, Vector3.back, LookDevMaterials.Brass, 0.014f);
             foreach (float x in new[] { -0.97f, 0f, 0.97f })
                 LookDevKit.Box(v, "Hatch", new Vector3(x, 0.48f, -0.705f), new Vector3(0.85f, 0.6f, 0.02f), LookDevMaterials.SteelFrame);
 
@@ -226,37 +234,126 @@ namespace PlanErfuellt.EditorTools
                 LookDevKit.Plane(t, "Icon", new Vector3(0f, 0.68f, -0.333f), new Vector2(0.12f, 0.12f), icons[i]);
             }
 
-            // Rührschale mit Arm und Motor
-            var bowl = LookDevKit.Obj(v, "Bowl", LookDevKit.Lathe("MixBowl", new[] { new Vector2(0.12f, 0f), new Vector2(0.26f, 0.06f), new Vector2(0.32f, 0.3f), new Vector2(0.33f, 0.5f) }, 32, true),
-                new Vector3(0.55f, 0.99f, -0.35f), LookDevMaterials.GlassTank, null, true, false);
-            bowl.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            LookDevKit.Cyl(v, "BowlFoot", new Vector3(0.55f, 0.98f, -0.35f), 0.16f, 0.04f, LookDevMaterials.SteelDark, null, true, 24);
-            var bowlLiquid = BlockoutKit.Cyl(v, "BowlLiquid", new Vector3(0.55f, 1.15f, -0.35f), 0.27f, 0.28f, M.LampGreen, false);
-            bowlLiquid.SetActive(false);
-            var stirrer = BlockoutKit.Group(v, "Stirrer", new Vector3(0.55f, 1.75f, -0.35f));
-            LookDevKit.Cyl(stirrer, "Rod", new Vector3(0f, -0.35f, 0f), 0.02f, 0.8f, LookDevMaterials.Chrome, null, false, 8);
-            LookDevKit.Box(stirrer, "Blade", new Vector3(0f, -0.7f, 0f), new Vector3(0.24f, 0.04f, 0.04f), LookDevMaterials.Chrome, null, false);
-            LookDevKit.Box(v, "StirMotor", new Vector3(0.55f, 2.0f, -0.35f), new Vector3(0.34f, 0.28f, 0.34f), LookDevMaterials.GreenPaint);
-            LookDevKit.Box(v, "StirArm", new Vector3(0.55f, 1.55f, 0.05f), new Vector3(0.08f, 0.9f, 0.08f), LookDevMaterials.SteelDark);
-            LookDevKit.Box(v, "StirBeam", new Vector3(0.55f, 2.0f, -0.12f), new Vector3(0.08f, 0.08f, 0.42f), LookDevMaterials.SteelDark);
+            // Farbspur vom Hebel zum Tank: so ist ohne Beschriftung klar, welcher Hebel welchen Tank bedient
+            var strips = new[] { M.SubstanceA, M.SubstanceB, M.SubstanceC };
+            for (int i = 0; i < 3; i++)
+                BlockoutKit.Box(v, "Strip_" + "ABC"[i], new Vector3(tx[i], 0.964f, -0.38f), new Vector3(0.07f, 0.006f, 0.46f), BlockoutKit.Emissive("MixStrip" + "ABC"[i], strips[i], 0.6f, false), false);
 
-            // Serum-Regal mit 6 Plätzen (Fläschchen je nach Regal sichtbar)
-            LookDevKit.Box(v, "Rack", new Vector3(1.2f, 1.25f, -0.15f), new Vector3(0.5f, 0.05f, 0.95f), LookDevMaterials.SteelDark);
+            // Geschlossener Stahlbehälter rechts neben den Tanks (Mischkessel) mit Schauglas, Manometer, Zulaufstutzen und Rührmotor
+            var steel = BlockoutKit.Mat("MixVesselSteel", M.Hex("#9EA8B3"), 0.25f, 0.5f);
+            var vc = new Vector3(2.05f, 0f, -0.35f);
+            LookDevKit.Cyl(v, "VesselBase", vc + new Vector3(0f, 1.0f, 0f), 0.39f, 0.06f, LookDevMaterials.SteelDark, null, true, 32);
+            LookDevKit.Cyl(v, "VesselBody", vc + new Vector3(0f, 1.30f, 0f), 0.34f, 0.52f, steel, null, true, 32);
+            LookDevKit.Cyl(v, "VesselRingLow", vc + new Vector3(0f, 1.08f, 0f), 0.36f, 0.04f, LookDevMaterials.SteelDark, null, true, 32);
+            LookDevKit.Cyl(v, "VesselRingTop", vc + new Vector3(0f, 1.54f, 0f), 0.365f, 0.05f, LookDevMaterials.SteelDark, null, true, 32);
+            var dome = BlockoutKit.Sphere(v, "VesselDome", vc + new Vector3(0f, 1.56f, 0f), 0.5f, steel);
+            dome.transform.localScale = new Vector3(0.68f, 0.30f, 0.68f);
+            var wc = vc + new Vector3(0f, 1.30f, -0.345f);
+            LookDevKit.Obj(v, "PortFrame", LookDevKit.Ring(0.125f, 0.175f, 0.05f, 40), wc, LookDevMaterials.SteelDark, new Vector3(90f, 0f, 0f), true, false);
+            LookDevKit.Cyl(v, "PortBack", wc + new Vector3(0f, 0f, -0.005f), 0.13f, 0.02f, LookDevMaterials.BlackPaint, new Vector3(90f, 0f, 0f), true, 32);
+            LookDevKit.Cyl(v, "GaugeFace", vc + new Vector3(0.22f, 1.46f, -0.33f), 0.055f, 0.03f, LookDevMaterials.WhitePaint, new Vector3(90f, 0f, 0f), true, 24);
+            LookDevKit.Cyl(v, "GaugeNeedle", vc + new Vector3(0.22f, 1.46f, -0.348f), 0.008f, 0.04f, LookDevMaterials.BlackPaint, new Vector3(90f, 0f, 0f), true, 8);
+            float[] sx = { -0.2f, 0f, 0.2f };
+            for (int i = 0; i < 3; i++)
+                LookDevKit.Cyl(v, "Inlet_" + "ABC"[i], vc + new Vector3(sx[i], 1.70f, 0.13f), 0.04f, 0.12f, LookDevMaterials.SteelDark, null, true, 12);
+            LookDevKit.Box(v, "StirMotor", new Vector3(vc.x, 1.90f, vc.z), new Vector3(0.34f, 0.28f, 0.34f), LookDevMaterials.GreenPaint);
+            // sichtbar drehender Rührantrieb oben auf dem Motor (der Rührer sitzt im geschlossenen Kessel)
+            var stirrer = BlockoutKit.Group(v, "Stirrer", new Vector3(vc.x, 2.07f, vc.z));
+            LookDevKit.Cyl(stirrer, "Shaft", new Vector3(0f, 0f, 0f), 0.02f, 0.1f, LookDevMaterials.Chrome, null, false, 8);
+            LookDevKit.Box(stirrer, "Blade", new Vector3(0f, 0.05f, 0f), new Vector3(0.18f, 0.02f, 0.03f), LookDevMaterials.Chrome, null, false);
+            // Flüssigkeit im Schauglas: flache Scheibe, die Farbe der aktuellen Mischung
+            var bowlLiquid = BlockoutKit.Cyl(v, "BowlLiquid", wc + new Vector3(0f, 0f, -0.03f), 0.12f, 0.012f, M.LampGreen, false, new Vector3(90f, 0f, 0f));
+            bowlLiquid.SetActive(false);
+
+            // Schläuche von den Tanks zum Kessel (fließen beim Mischen, siehe MixingHoseFlow)
+            var hoseMats = new[] { LookDevMaterials.HoseGreen, LookDevMaterials.HoseBlue, LookDevMaterials.HoseYellow };
+            float[] tz = { 0.62f, 0.72f, 0.82f };
+            var hoses = new LineRenderer[3];
+            for (int i = 0; i < 3; i++)
+            {
+                float ex = vc.x + sx[i];
+                var way = new[]
+                {
+                    new Vector3(tx[i], 1.15f, 0.45f), new Vector3(tx[i], 1.02f, 0.55f), new Vector3(tx[i], 1.0f, tz[i]),
+                    new Vector3(tx[i] + 0.4f, 1.0f, tz[i]), new Vector3(ex - 0.6f, 1.0f, tz[i]),
+                    new Vector3(ex, 1.1f, tz[i] - 0.05f), new Vector3(ex, 1.45f, 0.45f), new Vector3(ex, 1.78f, 0.25f), new Vector3(ex, 1.80f, 0.13f)
+                };
+                var pts = new System.Collections.Generic.List<Vector3>();
+                for (int sIdx = 0; sIdx < way.Length - 1; sIdx++)
+                {
+                    var p0 = way[Mathf.Max(sIdx - 1, 0)]; var p1 = way[sIdx]; var p2 = way[sIdx + 1]; var p3 = way[Mathf.Min(sIdx + 2, way.Length - 1)];
+                    for (int k = 0; k < 8; k++) pts.Add(CatmullRom(p0, p1, p2, p3, k / 8f));
+                }
+                pts.Add(way[way.Length - 1]);
+                var hg = new GameObject("Hose_" + "ABC"[i]);
+                hg.transform.SetParent(v, false);
+                var lr = hg.AddComponent<LineRenderer>();
+                lr.useWorldSpace = false;
+                lr.positionCount = pts.Count;
+                lr.SetPositions(pts.ToArray());
+                lr.widthMultiplier = 0.07f;
+                lr.numCapVertices = 6;
+                lr.numCornerVertices = 6;
+                lr.sharedMaterial = hoseMats[i];
+                lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                hoses[i] = lr;
+            }
+
+            // Klotz-PC rechts neben dem Kessel: Mischprüfer zeigt die aktuelle Mischung (bekannt: Vor-/Nachteile, sonst UNBEKANNT)
+            var beige = BlockoutKit.Mat("TermBeige", M.Hex("#C2B28C"), 0f, 0.25f);
+            var beigeD = BlockoutKit.Mat("TermBeigeDark", M.Hex("#998C6E"), 0f, 0.25f);
+            var black = BlockoutKit.Mat("TermBlack", M.Hex("#0D0D0D"), 0f, 0.3f);
+            var screenMat = BlockoutKit.Emissive("TermScreen", M.Hex("#04160A"), 0.35f, false);
+            float px = 3.15f, pz = -0.35f;
+            BlockoutKit.Box(v, "PcBase", new Vector3(px, 1.04f, pz), new Vector3(0.70f, 0.16f, 0.50f), beige);
+            BlockoutKit.Box(v, "PcSlotA", new Vector3(px - 0.18f, 1.05f, pz - 0.255f), new Vector3(0.22f, 0.025f, 0.01f), black);
+            BlockoutKit.Box(v, "PcSlotB", new Vector3(px + 0.06f, 1.05f, pz - 0.255f), new Vector3(0.22f, 0.025f, 0.01f), black);
+            BlockoutKit.Box(v, "PcLed", new Vector3(px + 0.28f, 1.03f, pz - 0.255f), new Vector3(0.03f, 0.03f, 0.01f), M.LampGreen, false);
+            BlockoutKit.Box(v, "PcMonitor", new Vector3(px, 1.45f, pz - 0.02f), new Vector3(0.74f, 0.62f, 0.38f), beige);
+            BlockoutKit.Box(v, "PcTube", new Vector3(px, 1.45f, pz + 0.28f), new Vector3(0.52f, 0.46f, 0.30f), beigeD);
+            BlockoutKit.Box(v, "PcBezel", new Vector3(px, 1.45f, pz - 0.215f), new Vector3(0.60f, 0.46f, 0.01f), black);
+            BlockoutKit.Box(v, "PcScreen", new Vector3(px, 1.45f, pz - 0.222f), new Vector3(0.54f, 0.40f, 0.01f), screenMat, false);
+            BlockoutKit.Box(v, "PcNeck", new Vector3(px, 1.12f, pz - 0.02f), new Vector3(0.40f, 0.04f, 0.28f), beigeD);
+            BlockoutKit.Box(v, "PcKeyboard", new Vector3(px, 0.995f, pz - 0.50f), new Vector3(0.50f, 0.03f, 0.16f), beigeD);
+            BlockoutKit.Box(v, "PcKeys", new Vector3(px, 1.015f, pz - 0.50f), new Vector3(0.46f, 0.012f, 0.12f), black);
+            var textGo = new GameObject("TerminalText");
+            textGo.transform.SetParent(v, false);
+            textGo.transform.localPosition = new Vector3(px, 1.45f, pz - 0.235f);
+            var screenText = textGo.AddComponent<TMPro.TextMeshPro>();
+            screenText.font = FontAssetCreator.Ensure($"{BlockoutKit.FontDir}/JetBrainsMono/JetBrainsMono-Regular.ttf", $"{BlockoutKit.FontDir}/JetBrainsMono/JetBrainsMono-Regular SDF.asset");
+            screenText.rectTransform.sizeDelta = new Vector2(0.50f, 0.36f);
+            screenText.fontSize = 0.34f;
+            screenText.enableAutoSizing = true;
+            screenText.fontSizeMin = 0.16f;
+            screenText.fontSizeMax = 0.34f;
+            screenText.alignment = TMPro.TextAlignmentOptions.TopLeft;
+            screenText.textWrappingMode = TMPro.TextWrappingModes.Normal;
+            screenText.overflowMode = TMPro.TextOverflowModes.Truncate;
+            screenText.color = new Color(0.43f, 1f, 0.54f);
+            screenText.text = "MISCHPRÜFER 1.0";
+            var terminal = v.gameObject.AddComponent<MixingTerminal>();
+            var tso = new UnityEditor.SerializedObject(terminal);
+            tso.FindProperty("screen").objectReferenceValue = screenText;
+            tso.ApplyModifiedPropertiesWithoutUndo();
+
+            // Serum-Regal mit 6 Plätzen (Fläschchen je nach Regal sichtbar) ganz rechts auf dem langen Tisch
+            const float RackX = 3.95f;
+            LookDevKit.Box(v, "Rack", new Vector3(RackX, 1.25f, -0.15f), new Vector3(0.5f, 0.05f, 0.95f), LookDevMaterials.SteelDark);
             foreach (float z in new[] { -0.6f, 0.3f })
-                LookDevKit.Box(v, "RackPost", new Vector3(1.2f, 1.1f, z), new Vector3(0.05f, 0.3f, 0.05f), LookDevMaterials.SteelDark);
+                LookDevKit.Box(v, "RackPost", new Vector3(RackX, 1.1f, z), new Vector3(0.05f, 0.3f, 0.05f), LookDevMaterials.SteelDark);
             var vials = new Renderer[6];
             for (int i = 0; i < 6; i++)
             {
-                var vial = BlockoutKit.Cyl(v, "Vial_" + i, new Vector3(1.08f + (i % 2) * 0.24f, 1.43f, 0.18f - (i / 2) * 0.3f), 0.07f, 0.3f, M.LampGreen, false);
+                var vial = BlockoutKit.Cyl(v, "Vial_" + i, new Vector3(RackX - 0.12f + (i % 2) * 0.24f, 1.43f, 0.18f - (i / 2) * 0.3f), 0.07f, 0.3f, M.LampGreen, false);
                 vial.SetActive(false);
                 vials[i] = vial.GetComponent<Renderer>();
             }
 
             // Plane zum Abdecken des Regals während der Kontrolle (GDD 9)
-            var cover = LookDevCloth.BuildRackCover(v, new Vector3(1.2f, 1.66f, -0.15f), new Vector3(0.62f, 0.68f, 1.08f));
+            var cover = LookDevCloth.BuildRackCover(v, new Vector3(RackX, 1.66f, -0.15f), new Vector3(0.62f, 0.68f, 1.08f));
             v.gameObject.AddComponent<RackCover>().Setup(cover);
 
-            // Bedienelemente: 3 Hebel (+1 Dosis), Knopf MISCHEN, Reset (ersetzen das frühere Panel)
+            // Bedienelemente: 3 Hebel direkt vor ihren Tanks (+1 Dosis), roter Pilztaster MISCHEN, roter Pilztaster RESET
             var knobs = new[] { M.KnobA, M.KnobB, M.KnobC };
             string[] leverKeys = { "ui.signs.leverA", "ui.signs.leverB", "ui.signs.leverC" };
             var handles = new Transform[3];
@@ -272,7 +369,7 @@ namespace PlanErfuellt.EditorTools
                 BlockoutKit.Sphere(h, "Knob", new Vector3(0f, 0.22f, 0f), 0.05f, knobs[i], false);
                 h.localRotation = Quaternion.Euler(25f, 0f, 0f);
                 handles[i] = h;
-                // Lampenreihe auf der Tischfront (über den Klappen), eine Lampe je Dosis
+                // Lampenreihe auf der Tischfront (über den Klappen), eine Lampe je Dosis, mittig unter dem Hebel
                 for (int k = 0; k < MixingControls.LampsPerLever; k++)
                 {
                     float lampX = lx + (k - (MixingControls.LampsPerLever - 1) * 0.5f) * 0.07f;
@@ -280,12 +377,12 @@ namespace PlanErfuellt.EditorTools
                     lamps[i * MixingControls.LampsPerLever + k] = lamp.GetComponent<Renderer>();
                 }
             }
-            LookDevKit.Box(v, "StartBase", new Vector3(MixingControls.StartX, 0.96f, -0.6f), new Vector3(0.3f, 0.06f, 0.2f), LookDevMaterials.SteelDark);
-            var startBtn = BlockoutKit.Cyl(v, "StartButton", new Vector3(MixingControls.StartX, 1.0f, -0.6f), 0.08f, 0.04f, M.LampGreen, false);
-            LookDevKit.Label(v, "StartLabel", "ui.signs.leverStart", new Vector3(MixingControls.StartX, 0.975f, -0.704f), 0.55f, M.Hex("#9DFF6A"));
-            LookDevKit.Box(v, "ResetBase", new Vector3(MixingControls.ResetX, 0.96f, -0.6f), new Vector3(0.22f, 0.06f, 0.2f), LookDevMaterials.SteelDark);
-            BlockoutKit.Cyl(v, "ResetButton", new Vector3(MixingControls.ResetX, 1.0f, -0.6f), 0.06f, 0.04f, M.StopButton, false);
-            LookDevKit.Label(v, "ResetLabel", "ui.signs.leverReset", new Vector3(MixingControls.ResetX, 0.975f, -0.704f), 0.45f, M.Hex("#FF8A80"));
+            var btnRed = BlockoutKit.Emissive("MixButtonRed", M.Hex("#D91212"), 0.8f, false);
+            var btnYellow = BlockoutKit.Mat("MixButtonRing", M.Hex("#E6BF1A"), 0.2f, 0.5f);
+            var startBtn = MushroomButton(v, "Start", new Vector3(MixingControls.StartX, 0.96f, -0.52f), 0.105f, btnRed, btnYellow);
+            LookDevKit.Label(v, "StartLabel", "ui.signs.leverStart", new Vector3(MixingControls.StartX, 0.975f, -0.704f), 0.55f, M.Hex("#F2E6C0"));
+            MushroomButton(v, "Reset", new Vector3(MixingControls.ResetX, 0.96f, -0.52f), 0.085f, btnRed, btnYellow);
+            LookDevKit.Label(v, "ResetLabel", "ui.signs.leverReset", new Vector3(MixingControls.ResetX, 0.975f, -0.704f), 0.45f, M.Hex("#F2E6C0"));
 
             var vis = v.gameObject.AddComponent<MixingStationVisuals>();
             var so = new UnityEditor.SerializedObject(vis);
@@ -295,7 +392,7 @@ namespace PlanErfuellt.EditorTools
             var lp = so.FindProperty("doseLamps");
             lp.arraySize = lamps.Length;
             for (int i = 0; i < lamps.Length; i++) lp.GetArrayElementAtIndex(i).objectReferenceValue = lamps[i];
-            so.FindProperty("startLamp").objectReferenceValue = startBtn.GetComponent<Renderer>();
+            so.FindProperty("startLamp").objectReferenceValue = startBtn.Find("Cap").GetComponent<Renderer>();
             so.FindProperty("stirrer").objectReferenceValue = stirrer;
             so.FindProperty("bowlLiquid").objectReferenceValue = bowlLiquid.GetComponent<Renderer>();
             var tanks = so.FindProperty("tankLiquids");
@@ -306,25 +403,33 @@ namespace PlanErfuellt.EditorTools
             for (int i = 0; i < 6; i++) vp.GetArrayElementAtIndex(i).objectReferenceValue = vials[i];
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            // Juice (MixingJuice): Blasen, Funken, Rauch, Lichter, rote Warnlampe auf dem Rührmotor
-            var bubbles = LookDevChamberFx.Emitter(v, "JuiceBubbles", new Vector3(0.55f, 1.2f, -0.35f), LookDevMaterials.Steam, new Color(1f, 1f, 1f, 0.85f),
+            // Schlauchfluss: Tropfen wandern beim Mischen von den benutzten Tanks zum Kessel
+            var flow = v.gameObject.AddComponent<MixingHoseFlow>();
+            var fso = new UnityEditor.SerializedObject(flow);
+            var fh = fso.FindProperty("hoses");
+            fh.arraySize = 3;
+            for (int i = 0; i < 3; i++) fh.GetArrayElementAtIndex(i).objectReferenceValue = hoses[i];
+            fso.ApplyModifiedPropertiesWithoutUndo();
+
+            // Juice (MixingJuice): Dampf, Funken, Rauch, Lichter, rote Warnlampe auf dem Kessel
+            var bubbles = LookDevChamberFx.Emitter(v, "JuiceBubbles", vc + new Vector3(0f, 1.8f, 0f), LookDevMaterials.Steam, new Color(1f, 1f, 1f, 0.85f),
                 0.5f, 0.9f, 0.15f, 0.35f, 0.03f, 0.07f, -0.05f, ParticleSystemShapeType.Sphere, Vector3.one * 0.2f, 1.2f);
-            var sparks = LookDevChamberFx.Emitter(v, "JuiceSparks", new Vector3(0.55f, 1.35f, -0.35f), LookDevMaterials.FireAdd, new Color(1f, 0.95f, 0.6f, 1f),
+            var sparks = LookDevChamberFx.Emitter(v, "JuiceSparks", vc + new Vector3(0f, 1.85f, -0.1f), LookDevMaterials.FireAdd, new Color(1f, 0.95f, 0.6f, 1f),
                 0.4f, 0.8f, 1.5f, 3.5f, 0.04f, 0.09f, 1f, ParticleSystemShapeType.Sphere, Vector3.one * 0.15f, 0.3f);
-            var smoke = LookDevChamberFx.Emitter(v, "JuiceSmoke", new Vector3(0.55f, 1.3f, -0.35f), LookDevMaterials.SmokeDark, new Color(1f, 1f, 1f, 0.7f),
+            var smoke = LookDevChamberFx.Emitter(v, "JuiceSmoke", vc + new Vector3(0f, 1.9f, 0f), LookDevMaterials.SmokeDark, new Color(1f, 1f, 1f, 0.7f),
                 1f, 1.6f, 0.3f, 0.8f, 0.15f, 0.3f, -0.1f, ParticleSystemShapeType.Sphere, Vector3.one * 0.2f, 2.5f);
             var bowlLight = new GameObject("JuiceBowlLight").AddComponent<Light>();
             bowlLight.transform.SetParent(v, false);
-            bowlLight.transform.localPosition = new Vector3(0.55f, 1.3f, -0.5f);
+            bowlLight.transform.localPosition = wc + new Vector3(0f, 0f, -0.2f);
             bowlLight.type = LightType.Point;
             bowlLight.range = 2.5f;
             bowlLight.shadows = LightShadows.None;
             bowlLight.intensity = 0f;
             bowlLight.lightmapBakeType = LightmapBakeType.Realtime;
-            var warnLamp = BlockoutKit.Cyl(v, "JuiceWarnLamp", new Vector3(0.55f, 2.22f, -0.35f), 0.08f, 0.1f, M.StopButton, false);
+            var warnLamp = BlockoutKit.Cyl(v, "JuiceWarnLamp", vc + new Vector3(0.28f, 1.78f, 0f), 0.08f, 0.1f, M.StopButton, false);
             var warnLight = new GameObject("JuiceWarnLight").AddComponent<Light>();
             warnLight.transform.SetParent(v, false);
-            warnLight.transform.localPosition = new Vector3(0.55f, 2.4f, -0.5f);
+            warnLight.transform.localPosition = vc + new Vector3(0.28f, 2.4f, -0.15f);
             warnLight.type = LightType.Point;
             warnLight.color = new Color(1f, 0.15f, 0.1f);
             warnLight.range = 5f;
@@ -337,7 +442,8 @@ namespace PlanErfuellt.EditorTools
             var kp = jso.FindProperty("leverKnobs");
             kp.arraySize = 3;
             for (int i = 0; i < 3; i++) kp.GetArrayElementAtIndex(i).objectReferenceValue = handles[i].Find("Knob");
-            jso.FindProperty("startButton").objectReferenceValue = startBtn.transform;
+            jso.FindProperty("startButton").objectReferenceValue = startBtn;
+            jso.FindProperty("flatLiquid").boolValue = true;
             jso.FindProperty("bubbles").objectReferenceValue = bubbles;
             jso.FindProperty("sparks").objectReferenceValue = sparks;
             jso.FindProperty("smoke").objectReferenceValue = smoke;
@@ -347,12 +453,24 @@ namespace PlanErfuellt.EditorTools
             jso.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        /// <summary>Dicker roter Pilztaster mit gelbem Warnring und Metallsockel. "Cap" (rot) senkt sich beim Drücken, der Sockel bleibt stehen.</summary>
+        static Transform MushroomButton(Transform v, string name, Vector3 pos, float r, Material red, Material yellow)
+        {
+            var steel = LookDevMaterials.SteelFrame;
+            LookDevKit.Cyl(v, name + "Ring", pos + new Vector3(0f, 0.012f, 0f), r * 1.35f, 0.024f, yellow, null, true, 32);
+            LookDevKit.Cyl(v, name + "Base", pos + new Vector3(0f, 0.035f, 0f), r * 1.1f, 0.05f, LookDevMaterials.SteelDark, null, true, 32);
+            LookDevKit.Cyl(v, name + "Collar", pos + new Vector3(0f, 0.07f, 0f), r * 0.85f, 0.04f, steel, null, true, 32);
+            var cap = BlockoutKit.Group(v, name + "Button", pos);
+            LookDevKit.Cyl(cap, "Stem", new Vector3(0f, 0.10f, 0f), r * 0.725f, 0.06f, red, null, false, 32);
+            var dome = BlockoutKit.Sphere(cap, "Cap", new Vector3(0f, 0.13f, 0f), 0.5f, red, false);
+            dome.transform.localScale = new Vector3(r * 1.45f, 0.085f, r * 1.45f);
+            return cap;
+        }
 
-
-
-
-
-
+        static Vector3 CatmullRom(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float t)
+        {
+            return 0.5f * ((2f * p1) + (-p0 + p2) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t * t + (-p0 + 3f * p1 - 3f * p2 + p3) * t * t * t);
+        }
 
 
         /// <summary>Fernseher wie Bild 08: Direktor links, Parolen rechts auf blauem Feld, schwerer Rahmen mit Schrauben.</summary>

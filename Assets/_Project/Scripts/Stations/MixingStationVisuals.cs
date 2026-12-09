@@ -78,7 +78,7 @@ namespace PlanErfuellt
             // Füllstand: voller Tank bei sliderMax Einheiten; unten bleibt der Boden stehen
             for (int i = 0; i < tankLiquids.Length; i++)
             {
-                float want = Mathf.Clamp(s.substances[i] / (float)cfg.mixing.sliderMax, 0.02f, 1f);
+                float want = Mathf.Clamp((s.substances[i] - s.mix[i]) / (float)cfg.mixing.sliderMax, 0.02f, 1f);   // Hebel gezogen: Tank wird sofort leerer
                 // Pegel sinkt und steigt weich statt zu springen
                 tankFill[i] = tankFill[i] < 0f ? want : Mathf.Lerp(tankFill[i], want, 1f - Mathf.Exp(-6f * gm.Clock.DeltaTime));
                 float k = tankFill[i];
@@ -148,7 +148,7 @@ namespace PlanErfuellt
             if (startLamp != null)
             {
                 bool ready = MixingLogic.CanMix(s, cfg);
-                Tint(startLamp, ready ? new Color(0.3f, 0.95f, 0.3f) : new Color(0.1f, 0.2f, 0.1f), ready ? 1f : 0f);
+                Tint(startLamp, ready ? new Color(0.95f, 0.1f, 0.08f) : new Color(0.3f, 0.05f, 0.05f), ready ? 1f : 0.1f);   // roter Pilztaster
             }
         }
 

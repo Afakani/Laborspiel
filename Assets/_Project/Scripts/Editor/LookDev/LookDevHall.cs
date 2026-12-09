@@ -25,7 +25,7 @@ namespace PlanErfuellt.EditorTools
             BuildPipes(hall, xMax, h, zWall);
 
             // Hohe Banner mit Emblem
-            TallBanner(hall, new Vector3(-5.2f, 4.7f, zWall - 0.12f), "ui.signs.bannerGenetics");
+            // (Banner hinter der Mischstation entfernt, Entwurf Mischpult 2026-12-09)
             TallBanner(hall, new Vector3(12.3f, 4.7f, zWall - 0.12f), "ui.signs.bannerScienceTall");
 
             // Aufgemaltes Schild zwischen Kammer und Planungstafel
