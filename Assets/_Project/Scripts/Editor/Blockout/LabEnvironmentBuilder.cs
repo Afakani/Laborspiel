@@ -195,9 +195,10 @@ namespace PlanErfuellt.EditorTools
         {
             var d = BlockoutKit.Group(root, "Decor", Vector3.zero);
 
-            // Fässer und Kiste in den hinteren Ecken (relativ zur Seitenwand, D169)
-            LookDevRooms.Crate(d, new Vector3(-xWall + 0.9f, 0f, zBack + 1.6f), 1.0f, 14f);
-            foreach (var b in new[] { new Vector2(-xWall + 0.8f, zBack + 0.6f), new Vector2(-xWall + 1.8f, zBack + 0.6f), new Vector2(xWall - 4.2f, zBack + 0.6f), new Vector2(xWall - 3.3f, zBack + 0.8f) })
+            // Fässer und Kisten sauber in den hinteren Ecken abseits aller Türen und Tore (D190)
+            LookDevRooms.Crate(d, new Vector3(-xWall + 0.85f, 0f, zBack + 0.85f), 0.95f, 8f);
+            LookDevRooms.Crate(d, new Vector3(xWall - 0.85f, 0f, zBack + 2.35f), 0.9f, -12f);
+            foreach (var b in new[] { new Vector2(-xWall + 1.9f, zBack + 0.65f), new Vector2(-xWall + 0.75f, zBack + 1.85f), new Vector2(xWall - 1.45f, zBack + 0.65f), new Vector2(xWall - 0.7f, zBack + 1.35f) })
                 LookDevRooms.Barrel(d, new Vector3(b.x, 0f, b.y), LookDevMaterials.RedPaint);
         }
 

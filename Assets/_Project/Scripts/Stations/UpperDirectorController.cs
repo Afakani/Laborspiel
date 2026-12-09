@@ -208,10 +208,24 @@ namespace PlanErfuellt
         static Vector3 NextWaypoint(Vector3 cur, Vector3 target)
         {
             var corner = new Vector3(-13.1f, 3.63f, 4.0f);
-            bool curFront = cur.z > 2.8f;
+            var officeDoor = new Vector3(-13.1f, 3.66f, -9.2f);
             bool tgtFront = target.z > 2.8f;
-            if (curFront != tgtFront && Vector3.Distance(cur, corner) > 0.4f)
-                return corner;
+            bool tgtOffice = target.z < -8.2f;
+
+            // Ins Büro hinein: erst auf dem linken Laufsteg bis vor die Tür, dann hinein
+            if (tgtOffice)
+            {
+                if (cur.x > -12.6f && cur.z > 2.8f) return corner;
+                if (cur.z > -8.6f) return officeDoor;
+                return target;
+            }
+            // Aus dem Büro heraus: erst zurück durch die offene Tür auf den linken Laufsteg
+            if (cur.z < -8.2f && cur.x > -12.6f)
+                return officeDoor;
+
+            // Zwischen Front-Laufsteg (z = 4.0) und linkem Laufsteg (x = -13.1) ohne Hängenbleiben an der Ecke (D189)
+            if (!tgtFront && cur.x > -12.6f) return corner;
+            if (tgtFront && cur.z < 3.6f) return corner;
             return target;
         }
     }
