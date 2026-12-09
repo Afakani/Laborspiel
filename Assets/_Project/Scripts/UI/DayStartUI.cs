@@ -36,6 +36,16 @@ namespace PlanErfuellt
             var s = gm.State;
             var cfg = gm.Config;
             var q = s.quota;
+            if (s.levelMode && LevelLogic.Current(s, cfg) != null)
+            {
+                FillLevel(gm);
+                if (!gm.Clock.Paused)
+                {
+                    gm.Clock.SetPaused(true);
+                    pausedByCard = true;
+                }
+                return;
+            }
             title.text = t.Format("ui.dayStart.title", ("day", s.dayNum), ("plan", s.planIdx + 1), ("max", cfg.day.plans));
             goalHead.text = t.Get("ui.dayStart.goalHead");
             if (q != null)
@@ -54,6 +64,32 @@ namespace PlanErfuellt
                 gm.Clock.SetPaused(true);
                 pausedByCard = true;
             }
+        }
+
+        /// <summary>Level-Karte: Titel, Ziel, „Neu: …“, Story-Zeile und Bestzeit (Texte unter ui.levels).</summary>
+        void FillLevel(GameManager gm)
+        {
+            var t = gm.Texts;
+            var s = gm.State;
+            var cfg = gm.Config;
+            var q = s.quota;
+            int lvl = Mathf.Clamp(s.planIdx, 0, LevelLogic.Count(cfg) - 1);
+            string item = $"ui.levels.items[{lvl}]";
+            title.text = t.Format("ui.levels.title", ("n", lvl + 1), ("max", LevelLogic.Count(cfg)), ("name", t.Get(item + ".name")));
+            goalHead.text = t.Get("ui.levels.goalHead");
+            string[] keys = { "ui.dayStart.milk", "ui.dayStart.eggs", "ui.dayStart.meat" };
+            float[] target = { q.target.m, q.target.e, q.target.f };
+            int row = 0;
+            for (int i = 0; i < goods.Length; i++) goods[i].text = "";
+            if (q.needUltimate) goods[row++].text = t.Get("ui.levels.goalUltimate");
+            for (int i = 0; i < 3 && row < goods.Length; i++)
+                if (target[i] > 0f) goods[row++].text = t.Format(keys[i], ("n", Mathf.RoundToInt(target[i])));
+            time.text = t.Get(item + ".neu");
+            steps.text = t.Get(item + ".story");
+            float best = LevelLogic.BestTime(lvl);
+            string note = t.Get(item + ".note");
+            notes.text = (note.Length > 0 ? note + "\n" : "") + (best >= 0f ? t.Format("ui.levels.bestTime", ("time", LevelLogic.Clock(best))) : t.Get("ui.levels.noBest"));
+            startLabel.text = t.Format("ui.levels.start", ("key", KeyBindings.Display("Player/Interact")));
         }
 
         protected override void OnClosed()

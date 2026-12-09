@@ -25,7 +25,7 @@ namespace PlanErfuellt
             float risk = s.IsUltimate ? 0f : 1f - s0 / 100f;
 
             // Hitze
-            if (active && a >= r.heatMinA) s.heat = Mathf.Min(r.heatUnstable, s.heat + a * r.heatPerA * risk * dt);
+            if (active && a >= r.heatMinA && LevelLogic.RiskOn(g, cfg, "heat")) s.heat = Mathf.Min(r.heatUnstable, s.heat + a * r.heatPerA * risk * dt);
             else s.heat = Mathf.Max(0f, s.heat - r.heatDecay * dt);
 
             // Warnzeichen (je einmal pro Tier)
@@ -35,7 +35,7 @@ namespace PlanErfuellt
             if (state == AnimalState.Ok && s.stability < w.stab) Warn(s, RiskWarnings.Stab, RiskEvent.WarnStab, events);
 
             // Säure (dauerhaft, sobald die Schwelle erreicht ist)
-            if (active && b >= r.acidMinB && !s.acid)
+            if (active && b >= r.acidMinB && !s.acid && LevelLogic.RiskOn(g, cfg, "acid"))
             {
                 s.acidTimer += dt * risk;
                 if (s.acidTimer > r.acidThreshold)
@@ -46,16 +46,16 @@ namespace PlanErfuellt
             }
 
             // Schweben
-            if (active && b >= r.floatMinB) s.floatHeight += r.floatPerB * (b - r.floatFromB) * risk * dt;
+            if (active && b >= r.floatMinB && LevelLogic.RiskOn(g, cfg, "float")) s.floatHeight += r.floatPerB * (b - r.floatFromB) * risk * dt;
             else s.floatHeight = Mathf.Max(0f, s.floatHeight - r.floatDecay * dt);
 
             // Bandriss und Kabelriss (Zufall pro Sekunde)
-            if (active && !g.beltBroken && a >= r.beltBreakMinA && rnd() < dt * r.beltBreakChancePerAPerSec * a)
+            if (active && !g.beltBroken && a >= r.beltBreakMinA && LevelLogic.RiskOn(g, cfg, "belt") && rnd() < dt * r.beltBreakChancePerAPerSec * a)
             {
                 g.beltBroken = true;
                 events.Add(RiskEvent.BeltBroken);
             }
-            if (!s.IsUltimate && g.blackoutTimer <= 0f && s0 < r.cableTearBelowStab && rnd() < dt * r.cableTearChancePerSec)
+            if (!s.IsUltimate && g.blackoutTimer <= 0f && LevelLogic.RiskOn(g, cfg, "blackout") && s0 < r.cableTearBelowStab && rnd() < dt * r.cableTearChancePerSec)
             {
                 g.blackoutTimer = r.blackoutSec;
                 events.Add(RiskEvent.CableTorn);

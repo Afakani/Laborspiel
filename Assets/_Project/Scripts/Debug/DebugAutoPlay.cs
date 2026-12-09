@@ -44,6 +44,8 @@ namespace PlanErfuellt
             public int pumps, layers;
             /// <summary>Tier nach so vielen Sekunden verarbeiten (≤ 0 = Standard; kurz = Kühe für Fleisch durchschleusen).</summary>
             public float processAfter;
+            /// <summary>Level-Modus statt Schichten spielen (Level-Zeiten messen).</summary>
+            public bool levelMode;
         }
 
         [SerializeField] float timeScale = 10f;
@@ -195,7 +197,8 @@ namespace PlanErfuellt
             switch (dc.Mode)
             {
                 case DayMode.Intro:
-                    dc.StartFromIntro(false);
+                    if (opt.levelMode) dc.StartLevelMode();
+                    else dc.StartFromIntro(false);
                     break;
                 case DayMode.News:
                     if (dc.CanSkipNews) dc.SkipNews();
@@ -205,8 +208,11 @@ namespace PlanErfuellt
                     dc.DebugResetIdle();
                     dayMaxAnger = Mathf.Max(dayMaxAnger, s.anger);
                     Snapshot(s);
-                    UseRooms(gm, s);
-                    if (s.pendingOrder == null) PlaceOrder(dc, s);
+                    if (!s.levelMode)
+                    {
+                        UseRooms(gm, s);
+                        if (s.pendingOrder == null) PlaceOrder(dc, s);
+                    }
                     PlayShift(gm, s);
                     break;
             }
@@ -258,6 +264,8 @@ namespace PlanErfuellt
             var sb = new StringBuilder();
             for (int i = 0; i < top.Count && i < 8; i++) sb.Append(top[i].Key.Replace("ui.toasts.", "").Replace("ui.errors.", "!")).Append('×').Append(top[i].Value).Append(' ');
             Summary = $"{opt.name}: Plan {s.planIdx}/{gm.Config.day.plans} nach {s.dayNum} Tagen · Ende {dc.Mode}{(dc.Mode == DayMode.GameOver ? " " + dc.EndKind : "")} · Kasse {s.Money:0} · erfüllt {runMet}, verfehlt {runFailed} · Explosionen {runExplosions} · Kontrollen {runInspections} · Essen {runSpentMeals:0} SM · Fehler {errors} · {sb}";
+            if (s.levelMode)
+                Summary += " · Level-Zeiten " + string.Join(" / ", System.Array.ConvertAll(s.levelTimes, x => x.ToString("0")));
             Write("Ende: " + Summary);
         }
 

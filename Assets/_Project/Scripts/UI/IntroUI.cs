@@ -21,6 +21,7 @@ namespace PlanErfuellt
         [SerializeField] TMP_Text footer;
         [SerializeField] Button cont;
         [SerializeField] Button newGame;
+        Button levelMode;
         [SerializeField] Button settings;
         [SerializeField] Button quit;
 
@@ -50,6 +51,12 @@ namespace PlanErfuellt
                 if (page > 0) ShowPage(page - 1);
                 else ShowBriefing(false);
             });
+            // Level-Modus: eigener Knopf über „Neues Spiel“ (Kopie des Knopfes, damit das Menü nicht neu gebaut werden muss)
+            levelMode = Instantiate(newGame, newGame.transform.parent);
+            levelMode.name = "LevelMode";
+            levelMode.onClick.RemoveAllListeners();
+            levelMode.transform.SetSiblingIndex(newGame.transform.GetSiblingIndex());
+            levelMode.onClick.AddListener(() => DayCycle.Instance.StartLevelMode());
             newGame.onClick.AddListener(() => ShowBriefing(true));
             cont.onClick.AddListener(() =>
             {
@@ -115,6 +122,7 @@ namespace PlanErfuellt
             caption.text = t.Get("ui.signs.directorCaption");
             footer.text = t.Get("ui.menu.footer");
             Label(newGame, t.Get("ui.menu.newGame"));
+            Label(levelMode, t.Get("ui.levels.menuButton"));
             Label(settings, t.Get("ui.intro.settings"));
             Label(quit, t.Get("ui.intro.quit"));
             // Weiterspielen nur mit gültigem Spielstand, mit Tag und Plan

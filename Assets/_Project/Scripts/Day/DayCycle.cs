@@ -22,7 +22,7 @@ namespace PlanErfuellt
         FirstPersonController player;
         InteractionSystem interaction;
         readonly List<DayEvent> events = new List<DayEvent>();
-        float idleTimer, dayOverTimer, newsTime;
+        float idleTimer, dayOverTimer, newsTime, levelEndTimer = -1f;
         bool finalAfterDay, newsAfterDay;
 
         public DayMode Mode { get; private set; }
@@ -66,7 +66,7 @@ namespace PlanErfuellt
             if (overlay) EventBus.RaisePanelCloseRequested();
             GM.Clock.SetHeld(overlay);
             GM.PanelOpen = overlay;
-            director.Active = m == DayMode.Play;
+            director.Active = m == DayMode.Play && !GM.State.levelMode;
         }
 
         public void ShowIntro() => SetMode(DayMode.Intro);
@@ -77,8 +77,22 @@ namespace PlanErfuellt
         /// <summary>Einsatzbesprechung bestätigt → Tag 1 (mit oder ohne geführte Einführung).</summary>
         public void StartFromIntro(bool tutorial = true)
         {
+            GM.State.levelMode = false;
             if (!tutorial) GM.State.tutorialStep = -1;
             GM.State.hintsOn = tutorial;
+            BeginDay();
+        }
+
+        /// <summary>
+        /// Level-Modus aus dem Hauptmenü: 5 Level à ca. 1 Minute ohne Schichtuhr, Geld und Bestellen, ohne Einführung
+        /// und Direktor-Kommentare. Nicht gespeichert.
+        /// </summary>
+        public void StartLevelMode()
+        {
+            var s = GM.State;
+            s.levelMode = true;
+            s.tutorialStep = -1;
+            s.hintsOn = false;
             BeginDay();
         }
 
@@ -89,7 +103,7 @@ namespace PlanErfuellt
         void BeginDay()
         {
             var s = GM.State;
-            if (s.dayNum > 0)
+            if (s.dayNum > 0 && !s.levelMode)
             {
                 var (amounts, standard) = OrderLogic.Deliver(s, GM.Config);
                 s.NotifyInventoryChanged();
@@ -97,7 +111,7 @@ namespace PlanErfuellt
                 if (standard) GM.Toast("ui.toasts.standardOrder", ToastKind.Warn, ("list", list.Length > 0 ? list : GM.Texts.Get("ui.order.nothing")));
                 else if (list.Length > 0) GM.Toast("ui.toasts.delivery", ToastKind.Good, ("list", list));
             }
-            SaveGame.Save(s);
+            if (!s.levelMode) SaveGame.Save(s);
             StartDay();
         }
 
@@ -145,15 +159,25 @@ namespace PlanErfuellt
             DayLogic.StartDay(s, gm.Config, () => Random.value);
             InspectionLogic.OnDayStart(s, gm.Config);
             idleTimer = 0f;
+            levelEndTimer = -1f;
             director.ResetTimer(s.dayNum == 1);
+            if (s.levelMode)
+            {
+                // Level: Ziel, Vorrat und leeres Labor aus den Level-Daten
+                LevelLogic.StartLevel(s, gm.Config);
+                if (chamber != null) chamber.Clear();
+            }
             SetMode(DayMode.Play);
 
-            string plan = PlanText(s.quota.target);
-            if (s.dayNum == 1 && s.tutorialStep == 0) director.Say(gm.Texts.Get("ui.tutorial.steps[0].say"));
-            else director.SayTier("director.start", ("plan", plan));
-            gm.Toast("ui.toasts.dayStart", ToastKind.Warn, ("day", s.dayNum), ("plan", s.planIdx + 1), ("max", gm.Config.day.plans), ("text", plan));
-            if (s.infected)
-                gm.Toast(s.infectedUntilDay <= s.dayNum ? "ui.toasts.infectedLastDay" : "ui.toasts.infectedDeadline", ToastKind.Bad, ("n", s.infectedUntilDay));
+            if (!s.levelMode)
+            {
+                string plan = PlanText(s.quota.target);
+                if (s.dayNum == 1 && s.tutorialStep == 0) director.Say(gm.Texts.Get("ui.tutorial.steps[0].say"));
+                else director.SayTier("director.start", ("plan", plan));
+                gm.Toast("ui.toasts.dayStart", ToastKind.Warn, ("day", s.dayNum), ("plan", s.planIdx + 1), ("max", gm.Config.day.plans), ("text", plan));
+                if (s.infected)
+                    gm.Toast(s.infectedUntilDay <= s.dayNum ? "ui.toasts.infectedLastDay" : "ui.toasts.infectedDeadline", ToastKind.Bad, ("n", s.infectedUntilDay));
+            }
             // Auftragskarte: Zeit steht, bis der Spieler die Schicht beginnt
             EventBus.RaisePanelRequested("dayStart");
         }
@@ -182,19 +206,19 @@ namespace PlanErfuellt
                 if (!collapse) director.SayTier("director.fail");
                 gm.Toast("ui.toasts.planFailed", ToastKind.Bad);
             }
-            else
+            else if (!s.levelMode)
             {
                 foreach (var (key, name) in DayLogic.Unlocks(s.planIdx, gm.Config))
                     gm.Toast(key, ToastKind.Good, ("name", name));
             }
-            if (r.siberia)
+            if (r.siberia && !s.levelMode)
             {
                 // Zwischensequenz am Rolltor, danach GameOver(Siberia) durch SiberiaCinematic
                 SetMode(DayMode.Arrest);
                 EventBus.RaiseArrest();
                 return;
             }
-            if (r.fired)
+            if (r.fired && !s.levelMode)
             {
                 GameOver(GameOverKind.Fired);
                 return;
@@ -265,7 +289,9 @@ namespace PlanErfuellt
             {
                 dayOverTimer -= Time.unscaledDeltaTime;
                 if (dayOverTimer > 0f) return;
-                ShowNews(true);
+                // Level-Modus: sofort das nächste Level, die Sendung kommt nur nach dem letzten
+                if (gm.State.levelMode && !finalAfterDay) BeginDay();
+                else ShowNews(true);
                 return;
             }
             if (Mode != DayMode.Play) return;
@@ -292,14 +318,25 @@ namespace PlanErfuellt
             if (warning != null) Alert(warning);
 
             bool busy = gm.PanelOpen || (player != null && player.IsMoving) || (interaction != null && interaction.IsHoldingActive);
-            if (DayLogic.TickIdle(ref idleTimer, busy, s, cfg, dt)) director.SayTier("director.idle");
+            if (!s.levelMode && DayLogic.TickIdle(ref idleTimer, busy, s, cfg, dt)) director.SayTier("director.idle");
+            // Level-Modus: kurz nach erreichtem Ziel endet das Level
+            if (levelEndTimer > 0f)
+            {
+                levelEndTimer -= dt;
+                if (levelEndTimer <= 0f)
+                {
+                    levelEndTimer = -1f;
+                    EndDay();
+                    return;
+                }
+            }
 
             foreach (var e in events)
             {
                 Handle(e);
                 if (Mode != DayMode.Play) return;
             }
-            if (s.anger >= cfg.anger.max) GameOver(GameOverKind.Fired);
+            if (!s.levelMode && s.anger >= cfg.anger.max) GameOver(GameOverKind.Fired);
         }
 
         void Handle(DayEvent e)
@@ -308,6 +345,9 @@ namespace PlanErfuellt
             var s = gm.State;
             switch (e)
             {
+                case DayEvent.PlanMet when s.levelMode:
+                    OnLevelMet();
+                    break;
                 case DayEvent.PlanMet:
                     director.SayTier("director.met");
                     // Jubel im Fernseher, Konfetti in der Halle
@@ -328,6 +368,35 @@ namespace PlanErfuellt
                     gm.Toast("ui.toasts.tutorialDone", ToastKind.Good);
                     break;
             }
+        }
+
+        /// <summary>
+        /// Level-Modus: Ziel erreicht. Zeit festhalten, Bestzeit prüfen, Meldung „Plan erfüllt“ mit Direktor-Satz
+        /// und dem nächsten Level; das Level endet nach levels.endDelaySec.
+        /// </summary>
+        void OnLevelMet()
+        {
+            var gm = GM;
+            var s = gm.State;
+            var t = gm.Texts;
+            var cfg = gm.Config;
+            int lvl = Mathf.Clamp(s.planIdx, 0, LevelLogic.Count(cfg) - 1);
+            float sec = s.quota.elapsed;
+            s.levelTimes[lvl] = sec;
+            bool best = LevelLogic.RecordTime(lvl, sec);
+            EventBus.RaiseQuotaMet();
+            EventBus.RaiseAlert(t.Format(best ? "ui.levels.doneBest" : "ui.levels.done", ("time", LevelLogic.Clock(sec))), ToastKind.Good);
+            if (AudioService.Instance != null) AudioService.Instance.Play("fanfare");
+            bool last = lvl >= LevelLogic.Count(cfg) - 1;
+            string story = t.Get($"ui.levels.items[{lvl}].done");
+            if (last)
+            {
+                float total = 0f;
+                for (int i = 0; i <= lvl; i++) total += s.levelTimes[i];
+                gm.Toast("ui.levels.toastFinal", ToastKind.Good, ("story", story), ("total", LevelLogic.Clock(total)));
+            }
+            else gm.Toast("ui.levels.toastDone", ToastKind.Good, ("story", story), ("next", t.Get($"ui.levels.items[{lvl}].next")));
+            levelEndTimer = Mathf.Max(0.1f, cfg.levels.endDelaySec);
         }
 
         void OnOverfulfilled(char good)

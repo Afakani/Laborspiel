@@ -1571,6 +1571,141 @@
     ],
     "trim": [5, 4, 3, 2, 1, 0, 6]
   },
+  "levels": {
+    "_doc": "Level-Modus (eigene Werte, auf Wunsch): 5 Level a ca. 1 Minute, Ziel statt Schichtuhr, fester Vorrat statt Geld und Bestellen. Mengen sind Schaetzwerte und werden nach Messung angepasst.",
+    "endDelaySec": 2.5,
+    "startMoney": 9999,
+    "stationsOff": [
+      "terminal",
+      "storage",
+      "tasting",
+      "rohrpost",
+      "canteen",
+      "coat",
+      "bed",
+      "desk"
+    ],
+    "items": [
+      {
+        "id": "cow",
+        "goal": {
+          "m": 100,
+          "e": 0,
+          "f": 0
+        },
+        "ultimate": false,
+        "inventory": {
+          "A": 2,
+          "B": 3,
+          "C": 2
+        },
+        "antidote": 1,
+        "cloths": 1,
+        "hen": false,
+        "inspection": false,
+        "inspectionAfterSec": 0,
+        "risks": []
+      },
+      {
+        "id": "meat",
+        "goal": {
+          "m": 40,
+          "e": 0,
+          "f": 20
+        },
+        "ultimate": false,
+        "inventory": {
+          "A": 4,
+          "B": 4,
+          "C": 4
+        },
+        "antidote": 1,
+        "cloths": 1,
+        "hen": false,
+        "inspection": false,
+        "inspectionAfterSec": 0,
+        "risks": [
+          "heat",
+          "belt"
+        ]
+      },
+      {
+        "id": "hen",
+        "goal": {
+          "m": 0,
+          "e": 30,
+          "f": 0
+        },
+        "ultimate": false,
+        "inventory": {
+          "A": 2,
+          "B": 4,
+          "C": 2
+        },
+        "antidote": 1,
+        "cloths": 1,
+        "hen": true,
+        "inspection": false,
+        "inspectionAfterSec": 0,
+        "risks": [
+          "heat",
+          "acid",
+          "float",
+          "belt"
+        ]
+      },
+      {
+        "id": "inspector",
+        "goal": {
+          "m": 40,
+          "e": 15,
+          "f": 0
+        },
+        "ultimate": false,
+        "inventory": {
+          "A": 2,
+          "B": 4,
+          "C": 3
+        },
+        "antidote": 1,
+        "cloths": 2,
+        "hen": true,
+        "inspection": true,
+        "inspectionAfterSec": 20,
+        "risks": [
+          "heat",
+          "acid",
+          "float",
+          "belt"
+        ]
+      },
+      {
+        "id": "ultimate",
+        "goal": {
+          "m": 0,
+          "e": 0,
+          "f": 0
+        },
+        "ultimate": true,
+        "inventory": {
+          "A": 3,
+          "B": 4,
+          "C": 6
+        },
+        "antidote": 1,
+        "cloths": 1,
+        "hen": true,
+        "inspection": false,
+        "inspectionAfterSec": 0,
+        "risks": [
+          "heat",
+          "acid",
+          "float",
+          "belt"
+        ]
+      }
+    ]
+  },
   "sideRooms": {
     "_doc": "Eigene Werte (D126-D129): Kantine 200/350/500 SM für Serumstärke ×1,1/×1,3/×1,5 bis Schichtende; Kittel hält 60 % der Ansteckungen ab; Kaviar persönlich: Wut −40, aber 30 % Chance auf Brüllen (+12).",
     "canteen": {

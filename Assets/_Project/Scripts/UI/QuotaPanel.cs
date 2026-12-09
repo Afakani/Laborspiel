@@ -50,18 +50,29 @@ namespace PlanErfuellt
             var t = gm.Texts;
             var cfg = gm.Config;
 
-            int titleHash = System.HashCode.Combine(q.met, s.planIdx, Mathf.Max(0, Mathf.CeilToInt(q.left)));
+            bool level = s.levelMode;
+            int titleHash = System.HashCode.Combine(q.met, s.planIdx, level ? Mathf.FloorToInt(q.elapsed) : Mathf.Max(0, Mathf.CeilToInt(q.left)), level);
             if (titleHash != shownTitle)
             {
                 shownTitle = titleHash;
-                title.text = t.Format(q.met ? "ui.quota.titleMet" : "ui.quota.title", ("n", s.planIdx + 1), ("max", cfg.day.plans))
-                             + "  ·  " + Clock(q.left);
+                if (level)
+                    title.text = t.Format("ui.levels.hudLevel", ("n", s.planIdx + 1), ("max", LevelLogic.Count(cfg)), ("time", LevelLogic.Clock(q.elapsed)));
+                else
+                    title.text = t.Format(q.met ? "ui.quota.titleMet" : "ui.quota.title", ("n", s.planIdx + 1), ("max", cfg.day.plans))
+                                 + "  ·  " + Clock(q.left);
             }
-            bool late = !q.met && q.left < cfg.day.lateWarningSec;
+            bool late = !level && !q.met && q.left < cfg.day.lateWarningSec;
             frame.color = q.met ? frameMet : late ? Color.Lerp(frameNormal, frameLate, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8f)) : frameNormal;
 
+            if (level)
+            {
+                LevelRows(t, s, q);
+                hint.text = Hint(gm, s);
+                return;
+            }
             for (int i = 0; i < 3; i++)
             {
+                ShowRow(i, true);
                 float v = Quota.Get(q.prod, Keys[i]), target = Quota.Get(q.target, Keys[i]);
                 if (!labelsSet) goods[i].label.text = t.Get(LabelKeys[i]);
                 int valueHash = System.HashCode.Combine(Mathf.FloorToInt(v), Mathf.RoundToInt(target));
@@ -76,6 +87,45 @@ namespace PlanErfuellt
 
             labelsSet = true;
             hint.text = Hint(gm, s);
+        }
+
+        void ShowRow(int i, bool on)
+        {
+            var r = goods[i];
+            if (r.label.gameObject.activeSelf != on) r.label.gameObject.SetActive(on);
+            if (r.value.gameObject.activeSelf != on) r.value.gameObject.SetActive(on);
+            var bar = r.fill.transform.parent.gameObject;
+            if (bar.activeSelf != on) bar.SetActive(on);
+        }
+
+        /// <summary>Level-Modus: nur die verlangten Waren, ohne Lücken untereinander; bei Ultimativ-Level eine Zeile Serum.</summary>
+        void LevelRows(TextDatabase t, GameState s, Quota q)
+        {
+            int row = 0;
+            if (q.needUltimate)
+            {
+                int lvl = Mathf.Clamp(s.planIdx, 0, LevelLogic.Count(GameManager.Instance.Config) - 1);
+                goods[0].label.text = t.Get($"ui.levels.items[{lvl}].name");
+                goods[0].value.text = t.Get(q.ultDone ? "ui.levels.ultDone" : "ui.levels.ultOpen");
+                goods[0].fill.fillAmount = q.ultDone ? 1f : 0f;
+                goods[0].fill.color = q.ultDone ? fillOk : fillOpen;
+                ShowRow(row++, true);
+            }
+            for (int i = 0; i < 3 && row < 3; i++)
+            {
+                float target = Quota.Get(q.target, Keys[i]);
+                if (target <= 0f) continue;
+                float v = Quota.Get(q.prod, Keys[i]);
+                goods[row].label.text = t.Get(LabelKeys[i]);
+                goods[row].value.text = $"{Mathf.FloorToInt(v)} / {target:0} t";
+                goods[row].fill.fillAmount = Mathf.Clamp01(v / target);
+                goods[row].fill.color = v >= target ? fillOk : fillOpen;
+                ShowRow(row++, true);
+            }
+            for (; row < 3; row++) ShowRow(row, false);
+            // beim Zurückschalten in den Schichtmodus werden die Beschriftungen neu gesetzt
+            labelsSet = false;
+            shownValue[0] = shownValue[1] = shownValue[2] = int.MinValue;
         }
 
         static string Clock(float sec)

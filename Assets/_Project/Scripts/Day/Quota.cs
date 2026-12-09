@@ -9,10 +9,16 @@ namespace PlanErfuellt
         public float duration;
         public float prize;
         public bool met;
+        /// <summary>Sekunden seit Beginn der Schicht bzw. des Levels (Stoppuhr im Level-Modus).</summary>
+        public float elapsed;
+        /// <summary>Level-Modus: Ziel ist ein ultimatives Serum (statt Tonnen) und ob es schon gesprüht wurde.</summary>
+        public bool needUltimate, ultDone;
+        /// <summary>Level-Modus: Das Level endet erst, wenn die Kontrolle des Kommissars bestanden ist.</summary>
+        public bool needInspection;
         /// <summary>Übererfüllung schon gemeldet (Milch, Eier, Fleisch).</summary>
         public readonly bool[] over = new bool[3];
 
-        public bool Reached => prod.m >= target.m && prod.e >= target.e && prod.f >= target.f;
+        public bool Reached => prod.m >= target.m && prod.e >= target.e && prod.f >= target.f && (!needUltimate || ultDone);
 
         public static int Index(char good) => good == 'm' ? 0 : good == 'e' ? 1 : 2;
 

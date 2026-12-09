@@ -35,14 +35,14 @@ namespace PlanErfuellt
         /// <summary>Schichtbeginn: am ersten Kontrolltag die erste Kontrolle nach festem Abstand einplanen.</summary>
         public static void OnDayStart(GameState s, GameConfig cfg)
         {
-            if (s.dayNum == cfg.inspection.fromDay)
+            if (!s.levelMode && s.dayNum == cfg.inspection.fromDay)
                 s.nextInspectionAt = s.playTime + cfg.inspection.firstAfterDay2StartSec;
         }
 
         /// <summary>Erstes Ultimativ: der Oberkommissar kommt nach bossAfterUltSec. false = war schon da.</summary>
         public static bool ScheduleBoss(GameState s, GameConfig cfg)
         {
-            if (s.bossDone) return false;
+            if (s.bossDone || s.levelMode) return false;
             s.bossAt = s.playTime + cfg.inspection.bossAfterUltSec;
             return true;
         }
@@ -53,6 +53,8 @@ namespace PlanErfuellt
         public static bool ShouldStart(GameState s, GameConfig cfg)
         {
             var c = cfg.inspection;
+            // Level-Modus: Kontrollen nur in Leveln mit Kommissar
+            if (s.levelMode && !LevelLogic.InspectionOn(s, cfg)) return false;
             return s.inspection == null && s.dayNum >= c.fromDay
                    && (s.authority >= c.triggerAuthority || s.playTime >= s.nextInspectionAt || BossDue(s))
                    && s.playTime - s.inspectionDoneAt > c.minGapSec;

@@ -19,19 +19,23 @@ namespace PlanErfuellt
         /// <summary>Zeitschritt in der Schicht. Gibt die Id einer neuen Warnung zurück, sonst null.</summary>
         public static string Tick(GameState s, GameConfig cfg)
         {
-            int level = AngerLevel(s, cfg);
-            if (level < s.angerWarned) s.angerWarned = level;
-            if (level > s.angerWarned)
+            // Level-Modus: keine Wut- und Zeitwarnungen (nur die Ankündigung des Kommissars)
+            if (!s.levelMode)
             {
-                s.angerWarned = level;
-                return level == 2 ? AngerFurious : AngerAnnoyed;
-            }
+                int level = AngerLevel(s, cfg);
+                if (level < s.angerWarned) s.angerWarned = level;
+                if (level > s.angerWarned)
+                {
+                    s.angerWarned = level;
+                    return level == 2 ? AngerFurious : AngerAnnoyed;
+                }
 
-            var q = s.quota;
-            if (q != null && !q.met && q.left <= cfg.day.lateNoticeSec && s.timeWarnedDay != s.dayNum)
-            {
-                s.timeWarnedDay = s.dayNum;
-                return TimeLow;
+                var q = s.quota;
+                if (q != null && !q.met && q.left <= cfg.day.lateNoticeSec && s.timeWarnedDay != s.dayNum)
+                {
+                    s.timeWarnedDay = s.dayNum;
+                    return TimeLow;
+                }
             }
 
             if (InspectionDue(s, cfg) && !s.inspectionAnnounced)

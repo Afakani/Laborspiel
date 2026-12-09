@@ -432,6 +432,22 @@ CLASSES = [
         F("float", "tailSwingDeg", "Schwanz: Pendeln in Grad"), F("float", "tailFreq", "Schwanz: Frequenz"),
         F("float", "kneeBendDeg", "Knie beim Laufen in Grad"),
         F("float", "shiverDeg", "Zittern des Rumpfs bei INSTABIL in Grad"), F("float", "shiverFreq", "Zittern: Frequenz")]),
+    ("LevelConfig", "Ein Level des Level-Modus (ca. 1 Minute, Ziel statt Uhr).", [
+        F("string", "id", "Kurzname, z. B. cow, meat, hen, inspector, ultimate"),
+        F("GoodsValues", "goal", "Ziel in Tonnen je Ware (0 = nicht verlangt)"),
+        F("bool", "ultimate", "Ziel: ultimatives Serum herstellen und sprühen; schaltet Zentrifuge und Kryokammer frei"),
+        F("SubstanceAmounts", "inventory", "Vorrat an A/B/C zu Levelbeginn"),
+        F("int", "antidote", "Gegenmittel zu Levelbeginn"),
+        F("int", "cloths", "Laken zu Levelbeginn"),
+        F("bool", "hen", "Huhn darf geklont werden"),
+        F("bool", "inspection", "Kommissar kommt in diesem Level"),
+        F("float", "inspectionAfterSec", "Sekunden nach Levelbeginn bis zur Kontrolle"),
+        F("string[]", "risks", "Aktive Risiken: heat, acid, float, belt, blackout")]),
+    ("LevelsConfig", "Level-Modus: 5 Level à ca. 1 Minute ohne Schichtuhr, ohne Geld und Bestellen.", [
+        F("float", "endDelaySec", "Pause zwischen erreichtem Ziel und Levelende"),
+        F("float", "startMoney", "Kasse zu Levelbeginn (Klonen kostet weiter, soll aber nie knapp werden)"),
+        F("string[]", "stationsOff", "Stationen, die im Level-Modus nicht benutzbar sind"),
+        F("LevelConfig[]", "items", "Die Level in Reihenfolge")]),
 ]
 
 CS_KEYWORDS = {"base", "float", "string", "int"}

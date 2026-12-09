@@ -80,6 +80,7 @@ namespace PlanErfuellt
             var list = Interactable.All;
             for (int i = 0; i < list.Count; i++)
             {
+                if (!LevelLogic.StationOn(list[i].Key) ) continue;
                 if (list[i].TryGetScore(p, out var s) && s < bestScore)
                 {
                     bestScore = s;

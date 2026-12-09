@@ -336,6 +336,7 @@ namespace PlanErfuellt
         public Feedback Clone(AnimalKind kind)
         {
             if (State != AnimalState.Empty) return Feedback.Error("ui.errors.chamberBusy");
+            if (kind == AnimalKind.Hen && !LevelLogic.HenOn(S, Cfg)) return Feedback.Error("ui.errors.levelNoHen");
             if (S.beltBroken) return Feedback.Error("ui.errors.beltBrokenRepair");
             if (S.contaminated) return Feedback.Error("ui.errors.contaminated");
             if (S.blackoutTimer > 0f) return Feedback.Error("ui.errors.blackoutClone");
@@ -395,6 +396,7 @@ namespace PlanErfuellt
                 GM.Toast("ui.toasts.ultimate", ToastKind.Good, ("name", u.displayName));
                 bool first = !S.ultimateSeen;
                 S.ultimateSeen = true;
+                if (S.quota != null) S.quota.ultDone = true;
                 if (first && InspectionLogic.ScheduleBoss(S, Cfg)) GM.Toast("ui.toasts.bossIncoming", ToastKind.Bad);
                 EventBus.RaiseUltimateSprayed(u, first);
             }

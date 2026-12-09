@@ -79,6 +79,12 @@ namespace PlanErfuellt
         /// <summary>Förderband ist gerissen (GDD 5.2).</summary>
         public bool beltBroken;
 
+        // ---------- Level-Modus (5 Level à ca. 1 Minute, ohne Schichtuhr) ----------
+        /// <summary>Level-Modus aktiv (statt Schichten mit Uhr). Wird nicht gespeichert.</summary>
+        public bool levelMode;
+        /// <summary>Gebrauchte Zeit je abgeschlossenem Level in Sekunden (Index = Level).</summary>
+        public readonly float[] levelTimes = new float[16];
+
         // ---------- Tagesablauf (GDD 7) ----------
         /// <summary>Quote des laufenden Tages, null zwischen den Schichten.</summary>
         public Quota quota;

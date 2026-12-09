@@ -95,7 +95,7 @@ namespace PlanErfuellt
             if (gm == null || dc == null) return;
             if (!Active)
             {
-                if (InputReader.BuildPressed && dc.Mode == DayMode.Play && !gm.PanelOpen && !gm.Clock.Paused) Enter();
+                if (InputReader.BuildPressed && !gm.State.levelMode && dc.Mode == DayMode.Play && !gm.PanelOpen && !gm.Clock.Paused) Enter();
                 return;
             }
             if (dc.Mode != DayMode.Play || InputReader.BuildPressed)

@@ -57,6 +57,7 @@ namespace PlanErfuellt
         public TutorialConfig tutorial = new TutorialConfig();
         public SideRoomsConfig sideRooms = new SideRoomsConfig();
         public OrderHelpConfig orderHelp = new OrderHelpConfig();
+        public LevelsConfig levels = new LevelsConfig();
 
         // Diese Teile sind in der JSON als Objekte mit Schlüsseln abgelegt und werden vom Importer gesondert übertragen.
         [JsonIgnore] public List<UltimateSerum> ultimates = new List<UltimateSerum>();

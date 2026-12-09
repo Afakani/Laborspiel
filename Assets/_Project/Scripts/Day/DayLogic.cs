@@ -51,8 +51,10 @@ namespace PlanErfuellt
         {
             var q = s.quota;
             if (q == null) return;
-            q.left -= dt;
-            if (!q.met && q.Reached)
+            // Level-Modus: keine Uhr, die Zeit läuft nur als Stoppuhr (elapsed) hoch
+            if (!s.levelMode) q.left -= dt;
+            q.elapsed += dt;
+            if (!q.met && q.Reached && (!q.needInspection || s.inspectionDoneAt > float.NegativeInfinity))
             {
                 q.met = true;
                 s.quotasMet++;

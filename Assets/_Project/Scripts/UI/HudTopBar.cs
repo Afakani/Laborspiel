@@ -17,7 +17,9 @@ namespace PlanErfuellt
         [SerializeField] TMP_Text day;
         [SerializeField] TMP_Text plan;
 
-        string lastCash, lastRate, lastDay, lastPlan;
+        string lastCash, lastRate, lastDay, lastPlan, lastCashLabel;
+        int shownLevel = int.MinValue;
+        bool levelHud;
         // Zahlen des letzten Aufbaus: Texte nur bei Änderung formatieren (sonst jedes Bild Speichermüll)
         int shownMoney = int.MinValue, shownRate = int.MinValue, shownDay = int.MinValue, shownSec = int.MinValue, shownPlan = int.MinValue;
 
@@ -35,6 +37,18 @@ namespace PlanErfuellt
             if (gm == null) return;
             var t = gm.Texts;
             var s = gm.State;
+            // Level-Modus: Level, Stoppuhr, Bestzeit und Level-Leiste statt Kasse, Tag und Plan
+            if (s.levelMode && s.quota != null)
+            {
+                LevelHud(gm, s);
+                return;
+            }
+            if (levelHud)
+            {
+                levelHud = false;
+                shownMoney = shownDay = shownSec = shownPlan = int.MinValue;
+                Set(cashLabel, ref lastCashLabel, t.Get("ui.hud.cash"));
+            }
             int money = Mathf.RoundToInt(s.Money);
             if (money != shownMoney)
             {
@@ -64,6 +78,30 @@ namespace PlanErfuellt
                 shownPlan = planNo;
                 Set(plan, ref lastPlan, t.Format("ui.hud.plan", ("n", planNo), ("max", gm.Config.day.plans)));
             }
+        }
+
+        void LevelHud(GameManager gm, GameState s)
+        {
+            var t = gm.Texts;
+            int count = LevelLogic.Count(gm.Config);
+            int lvl = Mathf.Clamp(s.planIdx, 0, Mathf.Max(0, count - 1));
+            int sec = Mathf.FloorToInt(s.quota.elapsed);
+            int hash = System.HashCode.Combine(lvl, sec, s.quota.met);
+            if (levelHud && hash == shownLevel) return;
+            levelHud = true;
+            shownLevel = hash;
+            Set(cashLabel, ref lastCashLabel, t.Get("ui.levels.hudBest"));
+            float best = LevelLogic.BestTime(lvl);
+            Set(cash, ref lastCash, best >= 0f ? LevelLogic.Clock(best) : "–");
+            Set(day, ref lastDay, t.Format("ui.levels.hudLevel", ("n", lvl + 1), ("max", count), ("time", LevelLogic.Clock(s.quota.elapsed))));
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < count; i++)
+            {
+                string col = i == lvl ? "#FFD24A" : i < lvl ? "#7ED957" : "#8A7A66";
+                if (i > 0) sb.Append("  ");
+                sb.Append("<color=").Append(col).Append('>').Append(i == lvl ? "[" : "").Append(i + 1).Append(i == lvl ? "]" : "").Append("</color>");
+            }
+            Set(plan, ref lastPlan, sb.ToString());
         }
 
         static string Clock(float sec)

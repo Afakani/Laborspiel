@@ -25,7 +25,7 @@ namespace PlanErfuellt
         public static InfectResult OnExplosion(GameState s, GameConfig cfg, float distance, float roll, Symptoms sym)
         {
             var r = cfg.risks;
-            if (s.dayNum < r.infectionFromDay) return InfectResult.NotYet;
+            if (s.levelMode || s.dayNum < r.infectionFromDay) return InfectResult.NotYet;
             if (distance >= r.infectionDistance && roll >= r.infectionChance) return InfectResult.Missed;
             if (s.infected)
             {

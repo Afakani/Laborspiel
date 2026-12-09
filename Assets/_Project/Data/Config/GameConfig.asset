@@ -1338,6 +1338,113 @@ MonoBehaviour:
     - amounts: 06000000080000000200000001000000000000000100000003000000i
     - amounts: 07000000090000000300000001000000000000000100000003000000i
     trim: 05000000040000000300000002000000010000000000000006000000i
+  levels:
+    endDelaySec: 2.5
+    startMoney: 9999
+    stationsOff:
+    - terminal
+    - storage
+    - tasting
+    - rohrpost
+    - canteen
+    - coat
+    - bed
+    - desk
+    items:
+    - id: cow
+      goal:
+        m: 100
+        e: 0
+        f: 0
+      ultimate: 0
+      inventory:
+        A: 2
+        B: 3
+        C: 2
+      antidote: 1
+      cloths: 1
+      hen: 0
+      inspection: 0
+      inspectionAfterSec: 0
+      risks: []
+    - id: meat
+      goal:
+        m: 40
+        e: 0
+        f: 20
+      ultimate: 0
+      inventory:
+        A: 4
+        B: 4
+        C: 4
+      antidote: 1
+      cloths: 1
+      hen: 0
+      inspection: 0
+      inspectionAfterSec: 0
+      risks:
+      - heat
+      - belt
+    - id: hen
+      goal:
+        m: 0
+        e: 30
+        f: 0
+      ultimate: 0
+      inventory:
+        A: 2
+        B: 4
+        C: 2
+      antidote: 1
+      cloths: 1
+      hen: 1
+      inspection: 0
+      inspectionAfterSec: 0
+      risks:
+      - heat
+      - acid
+      - float
+      - belt
+    - id: inspector
+      goal:
+        m: 40
+        e: 15
+        f: 0
+      ultimate: 0
+      inventory:
+        A: 2
+        B: 4
+        C: 3
+      antidote: 1
+      cloths: 2
+      hen: 1
+      inspection: 1
+      inspectionAfterSec: 20
+      risks:
+      - heat
+      - acid
+      - float
+      - belt
+    - id: ultimate
+      goal:
+        m: 0
+        e: 0
+        f: 0
+      ultimate: 1
+      inventory:
+        A: 3
+        B: 4
+        C: 6
+      antidote: 1
+      cloths: 1
+      hen: 1
+      inspection: 0
+      inspectionAfterSec: 0
+      risks:
+      - heat
+      - acid
+      - float
+      - belt
   ultimates:
   - {fileID: 11400000, guid: 5dc976084a4515f499639506535e6f29, type: 2}
   - {fileID: 11400000, guid: 4e589e637b093764ebf22431455450b9, type: 2}

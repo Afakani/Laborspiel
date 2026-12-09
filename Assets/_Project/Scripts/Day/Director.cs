@@ -45,7 +45,8 @@ namespace PlanErfuellt
         /// <summary>Text direkt sagen.</summary>
         public void Say(string text)
         {
-            if (!string.IsNullOrEmpty(text)) EventBus.RaiseDirectorSpeak(text);
+            // Level-Modus: keine Direktor-Kommentare (entlastet die Oberfläche)
+            if (!string.IsNullOrEmpty(text) && !(GM != null && GM.State != null && GM.State.levelMode)) EventBus.RaiseDirectorSpeak(text);
         }
 
         /// <summary>Spruch je Wut-Stufe aus einer Liste von Listen (z. B. director.met).</summary>
