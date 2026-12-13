@@ -52,9 +52,12 @@ namespace PlanErfuellt
             return true;
         }
 
+        Chamber cachedChamber;
+        Chamber GetChamber() => cachedChamber != null ? cachedChamber : (cachedChamber = Object.FindAnyObjectByType<Chamber>());
+
         public override void GetPrompt(out string text, out bool canUse, out float holdTime)
         {
-            var chamber = Object.FindAnyObjectByType<Chamber>();
+            var chamber = GetChamber();
             var s = State;
             var cfg = Cfg;
             // Im normalen Modus (nicht Kreativ/Level): Plan 1 erst nur Kuh, Hühner ab Plan 2 (D178)
@@ -86,7 +89,7 @@ namespace PlanErfuellt
 
         public override void Execute()
         {
-            var chamber = Object.FindAnyObjectByType<Chamber>();
+            var chamber = GetChamber();
             if (chamber == null) return;
             if (chamber.Clone(kind).Report(GM))
             {

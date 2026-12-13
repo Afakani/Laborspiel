@@ -82,15 +82,15 @@ namespace PlanErfuellt.EditorTools
         {
             var g = BlockoutKit.Group(parent, "BackWall", Vector3.zero);
             float z = zBack + 0.12f;
-            TallBanner(g, new Vector3(-5.8f, 4.6f, z), "ui.signs.bannerGenetics", 180f);
-            TallBanner(g, new Vector3(8.85f, 4.6f, z), "ui.signs.bannerScienceTall", 180f);
-            var plate = BlockoutKit.Group(g, "Slogan", new Vector3(0.75f, 5.3f, zBack + 0.04f), 180f);
+            TallBanner(g, new Vector3(-5.85f, 4.85f, z), "ui.signs.bannerGenetics", 180f);
+            TallBanner(g, new Vector3(6.6f, 5.15f, z), "ui.signs.bannerScienceTall", 180f);
+            var plate = BlockoutKit.Group(g, "Slogan", new Vector3(-0.25f, 5.3f, zBack + 0.04f), 180f);
             LookDevKit.Box(plate, "Plate", new Vector3(0f, 0f, 0.01f), new Vector3(3.9f, 0.78f, 0.04f), L.RedPaint);
             LookDevKit.Label(plate, "Text", "ui.signs.wallSlogan", new Vector3(0f, 0f, -0.02f), 3.0f, LabMaterials.CreamText);
             LookDevKit.Bolts(plate, new Vector3(-1.85f, 0.3f, -0.01f), new Vector3(1.85f, 0.3f, -0.01f), 6, Vector3.back, L.Brass, 0.02f);
             LookDevKit.Bolts(plate, new Vector3(-1.85f, -0.3f, -0.01f), new Vector3(1.85f, -0.3f, -0.01f), 6, Vector3.back, L.Brass, 0.02f);
             LookDevKit.Cyl(g, "Pipe", new Vector3(0f, h - 1.3f, zBack + 0.35f), 0.18f, 2f * xMax, L.SteelDark, new Vector3(0f, 0f, 90f), true, 16);
-            foreach (var x in new[] { -xMax + 1.4f, -1.8f, 3.6f, xMax - 1.4f })
+            foreach (var x in new[] { -xMax + 1.4f, -0.25f, 4.9f, xMax - 1.4f })
                 WallLamp(g, new Vector3(x, 3.4f, zBack), true, 180f);
         }
 
@@ -201,7 +201,8 @@ namespace PlanErfuellt.EditorTools
             oLightGo.transform.SetParent(g, false);
             oLightGo.transform.localPosition = new Vector3(ox, y + oh - 0.5f, oz);
             var oLight = oLightGo.AddComponent<Light>();
-            oLight.type = LightType.Point; oLight.color = new Color(1f, 0.86f, 0.65f); oLight.intensity = 6.5f; oLight.range = 9.5f;
+            oLight.type = LightType.Point; oLight.lightmapBakeType = LightmapBakeType.Baked; oLight.shadows = LightShadows.None;
+            oLight.color = new Color(1f, 0.86f, 0.65f); oLight.intensity = 6.5f; oLight.range = 9.5f;
             LookDevKit.Box(g, "OfficeBanner", new Vector3(xFront + 0.09f, y + 0.52f, oz), new Vector3(0.02f, 0.58f, 3.6f), L.RedPaint);
             LookDevKit.Label(g, "OfficeSign", "ui.rooms.director", new Vector3(xFront + 0.11f, y + 0.52f, oz), 2.4f, LabMaterials.CreamText, new Vector3(0f, -90f, 0f));
         }

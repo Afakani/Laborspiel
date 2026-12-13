@@ -80,6 +80,7 @@ namespace PlanErfuellt.EditorTools
             // Baumodus deaktiviert (D169): kein BuildGrid / BuildModeBuilder mehr
 
             SetupPlayerAndHud(cfg, rebuildPrefabs);
+            OptimizeShadowCasters(env, Root("--- Stations"));
             NewsStudioBuilder.Build();
             LabLightingSetup.EnsureLightingSettings();
             EditorSceneManager.MarkSceneDirty(scene);
@@ -219,6 +220,44 @@ namespace PlanErfuellt.EditorTools
             }
             go.AddComponent<HallAlarm>().Setup(lights);
         }
+        /// <summary>
+        /// Schattenwurf für Kleinteile (&lt; 0,35 m: Schrauben, Bücher, Gläser, Knöpfe) und Nebenzimmer-Einrichtung (Wing)
+        /// abschalten (D191): spart hunderte Shadow-Caster-Draw-Calls ohne sichtbaren Unterschied.
+        /// </summary>
+        static void OptimizeShadowCasters(Transform env, Transform stations)
+        {
+            int disabled = 0;
+            var wing = env != null ? env.Find("Wing") : null;
+            if (wing != null)
+            {
+                foreach (var r in wing.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    if (r.name == "Ceiling" || r.name.StartsWith("Wall_") || r.name == "Partition") continue;
+                    if (r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off)
+                    {
+                        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        disabled++;
+                    }
+                }
+            }
+            foreach (var root in new[] { env, stations })
+            {
+                if (root == null) continue;
+                foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    if (r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.Off) continue;
+                    var sz = r.bounds.size;
+                    float maxDim = Mathf.Max(sz.x, Mathf.Max(sz.y, sz.z));
+                    if (maxDim < 0.35f)
+                    {
+                        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        disabled++;
+                    }
+                }
+            }
+            Debug.Log($"OptimizeShadowCasters: {disabled} Kleinteil-/Wing-Schattenwerfer deaktiviert.");
+        }
+
         static Transform Root(string name)
         {
             var go = GameObject.Find(name);

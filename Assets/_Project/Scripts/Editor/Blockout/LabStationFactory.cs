@@ -439,6 +439,31 @@ namespace PlanErfuellt.EditorTools
             MushroomButton(v, "Reset", new Vector3(MixingControls.ResetX, 0.96f, -0.52f), 0.085f, btnRed, btnYellow);
             LookDevKit.Label(v, "ResetLabel", "ui.signs.leverReset", new Vector3(MixingControls.ResetX, 0.975f, -0.704f), 0.45f, M.Hex("#F2E6C0"));
 
+            // Eigenes gläsernes Vor-Mischgefäß direkt hinter dem MISCHEN-Knopf (D192):
+            // Füllt sich live beim Ziehen der Hebel, wechselt Farbe & Helligkeit je nach Serum und blubbert!
+            var pmPos = new Vector3(MixingControls.StartX, 0.96f, 0.16f);
+            var pm = BlockoutKit.Group(v, "PreMixVessel", pmPos);
+            LookDevKit.Cyl(pm, "Base", new Vector3(0f, 0.045f, 0f), 0.25f, 0.09f, LookDevMaterials.SteelDark, null, true, 24);
+            LookDevKit.BoltCircle(pm, 0.21f, 0.092f, 8, LookDevMaterials.Brass, true, 0.012f);
+            var pmGlass = LookDevKit.Obj(pm, "Glass", LookDevKit.Ring(0.195f, 0.215f, 0.72f, 32), new Vector3(0f, 0.45f, 0f), LookDevMaterials.GlassTank, null, true, false);
+            pmGlass.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            foreach (float a in new[] { 0f, 120f, 240f })
+            {
+                float r = a * Mathf.Deg2Rad;
+                LookDevKit.Cyl(pm, "Rod", new Vector3(Mathf.Cos(r) * 0.225f, 0.45f, Mathf.Sin(r) * 0.225f), 0.012f, 0.76f, LookDevMaterials.Chrome, null, true, 8);
+            }
+            LookDevKit.Cyl(pm, "TopRim", new Vector3(0f, 0.83f, 0f), 0.24f, 0.04f, LookDevMaterials.Brass, null, true, 24);
+            // Verbindungsrohr rüber zum Stahl-Mischkessel
+            LookDevKit.Cyl(pm, "FeedPipe", new Vector3(0.32f, 0.24f, -0.22f), 0.032f, 0.62f, LookDevMaterials.SteelDark, new Vector3(0f, 34f, 90f), true, 10);
+            var pmPivot = BlockoutKit.Group(pm, "LiquidPivot", new Vector3(0f, 0.095f, 0f));
+            var pmLiquid = LookDevKit.Cyl(pmPivot, "Liquid", new Vector3(0f, 0.34f, 0f), 0.178f, 0.68f, M.LampGreen, null, false, 28);
+            pmLiquid.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            pmLiquid.SetActive(false);
+            var pmBubbles = LookDevChamberFx.Emitter(pm, "PreMixBubbles", new Vector3(0f, 0.16f, 0f), LookDevMaterials.Slime,
+                new Color(0.75f, 1f, 0.8f, 0.85f), 0.55f, 0.95f, 0.35f, 0.85f, 0.022f, 0.055f, -0.25f,
+                ParticleSystemShapeType.Circle, new Vector3(0.14f, 0.14f, 0.02f), 1.15f);
+            pmBubbles.transform.localEulerAngles = new Vector3(-90f, 0f, 0f);
+
             var vis = v.gameObject.AddComponent<MixingStationVisuals>();
             var so = new UnityEditor.SerializedObject(vis);
             var hp = so.FindProperty("leverHandles");
@@ -505,6 +530,9 @@ namespace PlanErfuellt.EditorTools
             jso.FindProperty("bowlLight").objectReferenceValue = bowlLight;
             jso.FindProperty("warnLight").objectReferenceValue = warnLight;
             jso.FindProperty("warnLamp").objectReferenceValue = warnLamp.GetComponent<Renderer>();
+            jso.FindProperty("preMixLiquid").objectReferenceValue = pmLiquid.GetComponent<Renderer>();
+            jso.FindProperty("preMixPivot").objectReferenceValue = pmPivot;
+            jso.FindProperty("preMixBubbles").objectReferenceValue = pmBubbles;
             jso.ApplyModifiedPropertiesWithoutUndo();
         }
 

@@ -96,6 +96,7 @@ namespace PlanErfuellt
             henModel.gameObject.SetActive(false);
             label.Show(false);
             glowLight.intensity = 0f;
+            glowLight.enabled = false;
         }
 
         // ---------- Ablauf ----------
@@ -286,6 +287,7 @@ namespace PlanErfuellt
 
             glowLight.color = model.GlowColor;
             glowLight.intensity = model.Glow * v.lightFactor * model.Pulse * model.GlowBoost;
+            glowLight.enabled = glowLight.intensity > 0.01f;
             glowLight.transform.localPosition = new Vector3(x - CenterX, y + v.lightOffsetY, v.lightOffsetZ);
 
             UpdateLabel(y);
@@ -612,6 +614,7 @@ namespace PlanErfuellt
             model = null;
             label.Show(false);
             glowLight.intensity = 0f;
+            glowLight.enabled = false;
         }
 
         void SetState(AnimalState s)

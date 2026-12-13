@@ -35,7 +35,7 @@ namespace PlanErfuellt.EditorTools
 
             Extinguisher(d, new Vector3(-xWall + 0.15f, 0f, -1.6f));
             Plant(d, new Vector3(xWall - 0.7f, 0f, zBack + 0.6f));
-            Clock(d, new Vector3(0.75f, 6.6f, zBack + 0.03f));
+            Clock(d, new Vector3(-0.25f, 6.6f, zBack + 0.03f));
 
             // Rohre an den Seitenwänden (Messing und Stahl)
             float len = zFront - zBack, zMid = (zFront + zBack) * 0.5f;

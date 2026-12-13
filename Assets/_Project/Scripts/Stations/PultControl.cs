@@ -21,6 +21,8 @@ namespace PlanErfuellt
         float pressTimer;
         Vector3 capBasePos;
         bool hasBasePos;
+        Chamber cachedChamber;
+        Chamber GetChamber() => cachedChamber != null ? cachedChamber : (cachedChamber = Object.FindAnyObjectByType<Chamber>());
 
         public Kind Control => kind;
         public override string Key => "pult." + kind;
@@ -62,7 +64,7 @@ namespace PlanErfuellt
 
         public override void GetPrompt(out string text, out bool canUse, out float holdTime)
         {
-            var chamber = Object.FindAnyObjectByType<Chamber>();
+            var chamber = GetChamber();
             var s = State;
             var cfg = Cfg;
             var st = chamber != null ? chamber.State : AnimalState.Empty;
@@ -120,7 +122,7 @@ namespace PlanErfuellt
 
         public override void Execute()
         {
-            var chamber = Object.FindAnyObjectByType<Chamber>();
+            var chamber = GetChamber();
             if (chamber == null) return;
             var s = State;
 

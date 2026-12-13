@@ -24,6 +24,9 @@ namespace PlanErfuellt
         [SerializeField] Light bowlLight;
         [SerializeField] Light warnLight;
         [SerializeField] Renderer warnLamp;
+        [SerializeField] Renderer preMixLiquid;
+        [SerializeField] Transform preMixPivot;
+        [SerializeField] ParticleSystem preMixBubbles;
 
         [Tooltip("Flüssigkeit ist eine flache Scheibe im Schauglas: Farbe und Helligkeit statt Füllhöhe")]
         [SerializeField] bool flatLiquid;
@@ -48,7 +51,8 @@ namespace PlanErfuellt
         Renderer liquidRenderer;
         Vector3 liquidScale, liquidPos;
         Color liquidColor = Color.white;
-        float liquidFill;
+        Color preMixColor = Color.white;
+        float liquidFill, preMixFill;
         float slosh;
 
         bool wasMixing;
@@ -109,6 +113,7 @@ namespace PlanErfuellt
 
             Levers(s, dt);
             Bowl(s, cfg, dt, t, mixing);
+            UpdatePreMix(s, cfg, dt, t, mixing, progress);
             Button(dt, mixing, progress, near);
             Hum(gm, mixing, progress);
             Lights(dt, t, mixing, progress);
@@ -231,6 +236,71 @@ namespace PlanErfuellt
                 main.startColor = Color.Lerp(Color.white, liquidColor, 0.5f);
                 var em = bubbles.emission;
                 em.rateOverTime = mixing ? 45f : 0f;
+            }
+        }
+
+        // ---------- Gläsernes Live-Vor-Mischgefäß hinter dem MISCHEN-Knopf (D192) ----------
+        void UpdatePreMix(GameState s, GameConfig cfg, float dt, float t, bool mixing, float progress)
+        {
+            if (preMixLiquid == null || preMixPivot == null) return;
+            int total = s.mix.Total;
+            bool hasPending = mixing && s.mixPending.HasValue;
+            bool show = total > 0 || (hasPending && progress < 0.96f);
+
+            float targetFill = 0f;
+            Dose activeDose = s.mix;
+            if (hasPending)
+            {
+                activeDose = s.mixPending.Value;
+                float startFill = Mathf.Clamp(0.24f + 0.085f * activeDose.Total, 0.24f, 0.96f);
+                targetFill = startFill * (1f - progress);
+            }
+            else if (total > 0)
+            {
+                targetFill = Mathf.Clamp(0.22f + 0.085f * total, 0.22f, 0.96f);
+            }
+
+            float k = 1f - Mathf.Exp(-9f * dt);
+            preMixFill = Mathf.Lerp(preMixFill, show ? targetFill : 0f, k);
+
+            bool visible = preMixFill > 0.02f;
+            if (preMixLiquid.gameObject.activeSelf != visible)
+                preMixLiquid.gameObject.SetActive(visible);
+
+            if (!visible)
+            {
+                if (preMixBubbles != null)
+                {
+                    var em = preMixBubbles.emission;
+                    em.rateOverTime = 0f;
+                }
+                return;
+            }
+
+            // Farbe & Helligkeit je nach Serum: stabil/C-04/golden -> heller & klarer; riskant/hochdosiert -> dunkler & intensiver
+            Color rawCol = MixColor(activeDose, cfg);
+            float stab01 = Mathf.Clamp01(Formula.Stability(activeDose, cfg) / 100f);
+            float bright = Mathf.Lerp(0.42f, 1.28f, stab01);
+            Color shaded = new Color(
+                Mathf.Clamp01(rawCol.r * bright + (stab01 > 0.72f ? 0.14f : 0f)),
+                Mathf.Clamp01(rawCol.g * bright + (stab01 > 0.72f ? 0.14f : 0f)),
+                Mathf.Clamp01(rawCol.b * bright + (stab01 > 0.72f ? 0.14f : 0f)),
+                1f);
+            if (preMixFill < 0.08f) preMixColor = shaded;
+            else preMixColor = Color.Lerp(preMixColor, shaded, k);
+
+            float agitation = Mathf.Lerp(1.8f, 0.45f, stab01) + (mixing ? 1.2f : 0f);
+            float bob = Mathf.Sin(t * (5.5f + agitation * 3.5f)) * (0.018f * agitation);
+            preMixPivot.localScale = new Vector3(1f, Mathf.Clamp(preMixFill + bob, 0.02f, 1.0f), 1f);
+            float glow = Mathf.Lerp(0.35f, 1.25f, stab01) + (mixing ? 0.35f * Mathf.Sin(t * 14f) : 0.12f * Mathf.Sin(t * 4f));
+            Tint(preMixLiquid, preMixColor, glow);
+
+            if (preMixBubbles != null)
+            {
+                var main = preMixBubbles.main;
+                main.startColor = Color.Lerp(preMixColor, Color.white, 0.38f);
+                var em = preMixBubbles.emission;
+                em.rateOverTime = mixing ? 34f : Mathf.Lerp(6f, 24f, (1f - stab01) * 0.65f + Mathf.Clamp01(activeDose.Total / 8f) * 0.35f);
             }
         }
 

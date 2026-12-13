@@ -63,10 +63,9 @@ namespace PlanErfuellt.EditorTools
             foreach (var sub in AssetDatabase.LoadAllAssetsAtPath(MediumRenderer))
             {
                 if (!(sub is UnityEngine.Rendering.Universal.ScriptableRendererFeature f) || !f.name.Contains("Ambient")) continue;
-                var fso = new SerializedObject(f);
-                var down = fso.FindProperty("m_Settings.Downsample");
-                if (down != null) down.boolValue = s.mediumSsaoHalf;
-                fso.ApplyModifiedPropertiesWithoutUndo();
+                // Auf Mittel SSAO komplett aus (größter GPU-Fresser auf Laptop-GPUs wie MX330, D191)
+                f.SetActive(false);
+                EditorUtility.SetDirty(f);
             }
             var medium = AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>(MediumAsset);
             var so = new SerializedObject(medium);
@@ -74,6 +73,8 @@ namespace PlanErfuellt.EditorTools
             so.FindProperty("m_ShadowDistance").floatValue = s.mediumShadowDistance;
             so.FindProperty("m_MainLightShadowmapResolution").intValue = s.mediumShadowResolution;
             so.FindProperty("m_AdditionalLightsShadowmapResolution").intValue = s.mediumShadowResolution;
+            var addShadM = so.FindProperty("m_AdditionalLightShadowsSupported");
+            if (addShadM != null) addShadM.boolValue = false;
             so.FindProperty("m_ShadowCascadeCount").intValue = s.mediumShadowCascades;
             var list = so.FindProperty("m_RendererDataList");
             list.arraySize = 1;
@@ -95,6 +96,8 @@ namespace PlanErfuellt.EditorTools
             so.FindProperty("m_AdditionalLightsShadowmapResolution").intValue = s.lowShadowResolution;
             so.FindProperty("m_ShadowCascadeCount").intValue = s.lowShadowCascades;
             so.FindProperty("m_SoftShadowsSupported").boolValue = false;
+            var addShadL = so.FindProperty("m_AdditionalLightShadowsSupported");
+            if (addShadL != null) addShadL.boolValue = false;
             so.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.SaveAssets();
             return low;
