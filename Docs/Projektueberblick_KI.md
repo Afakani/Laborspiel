@@ -1,6 +1,6 @@
 # Plan erfüllt – Projektüberblick für KI-Assistenten
 
-Kompakte Einstiegsdatei für einen KI-Assistenten (z. B. Antigravity), der neu ins Projekt kommt. Stand: 09.12.2026, Commit `c157eba` auf `main`.
+Kompakte Einstiegsdatei für einen KI-Assistenten (z. B. Antigravity), der neu ins Projekt kommt. Stand: 13.12.2026, Commit `4f18f27` auf `main` (nach Umbau-Phasen 1–10 und D169–D193).
 Die Details stehen in den verlinkten Dokumenten. Bei Widersprüchen gilt: **GDD > Balancing.json > Prototyp-Code**, danach die Entscheidungen in `Docs/Entscheidungen.md`.
 
 ---
@@ -20,18 +20,21 @@ Die Details stehen in den verlinkten Dokumenten. Bei Widersprüchen gilt: **GDD 
 
 ## 2. Spielablauf
 
-**Pro Tier (Kernkreislauf):**
-1. **Mischen** an der Mischstation. Man zieht drei Hebel für die Stoffe A-17 Wachstum (grün), B-08 Laktation (blau) und C-04 Stabilität (gelb), jeder Zug gibt +1 Dosis. Dann drückt man MISCHEN. Das Serum kommt ins Regal (max. 6).
-2. **Klonen** am Pult: Kuh (Milch) oder Huhn (Eier). Das Tier fährt auf dem Band in die Glaskammer.
-3. **Sprühen:** GAS-Hebel ziehen. Die Dosen addieren sich am Tier, das Tier wächst und mutiert sichtbar.
-4. **Produzieren:** Das Tier liefert laufend Milch oder Eier in t/s.
-5. **Risiken managen** oder per NOT-STOPP („Vernichtung“) abbrechen.
-6. **Verarbeiten:** Das Tier fährt aufs Band zur Verarbeitung und wird einmalig zu Fleisch.
+**Pro Tier (Kernkreislauf, Fließband links → Mitte → rechts):**
+1. **Klonen** an der Klon-Konsole links am Band: Knopf Kuh (Milch) oder Huhn (Eier, im normalen Modus ab Plan 2). Das Tier materialisiert sich und fährt auf dem Band in die Glaskammer B-12.
+2. **Mischen** an der Mischstation: drei Hebel A-17 Wachstum (grün), B-08 Laktation (blau), C-04 Stabilität (gelb), jeder Zug +1 Dosis, dann MISCHEN. Ein gläsernes Vor-Mischgefäß zeigt die Mischung live. Das Serum füllt einen **physischen Tank**.
+3. **Tank tragen:** Tank mit `F` aufnehmen. Er landet in der **Inventarleiste** (6 Plätze, Auswahl mit 1–6 oder Mausrad) und ist in der Faust sichtbar.
+4. **Sprühen** am Pult: Tank mit `F` in den Steckplatz SERUM-TANK setzen, dann per Linksklick GAS. Drei Sprühstrahlen treffen das Tier, die Dosen addieren sich, das Tier wächst und mutiert sichtbar.
+5. **Produzieren:** Das Tier liefert laufend Milch oder Eier in t/s.
+6. **Risiken managen** oder per VERNICHTUNG (roter Pilzknopf) abbrechen.
+7. **Weiter:** Mit dem WEITER-Hebel fährt das Tier um die 90°-Kurve rechts durch die Wand zur Verarbeitung und wird einmalig zu Fleisch.
 
 **Pro Schicht (Meta-Kreislauf):**
 - Auftragskarte mit Tagessoll → Schicht (Zeit laut Balancing.json) → Schichtende → Staats-TV-Sendung → nächster Tag.
 - Bestellt wird am Bestellterminal im Lager, die Lieferung kommt am nächsten Morgen.
-- 5 Pläne mit steigendem Soll. Ein verfehlter Tag wird wiederholt.
+- 5 Pläne, **progressiv** (D178): Plan 1 nur Kuh/Milch, Plan 2 zusätzlich Huhn/Eier, ab Plan 3 zusätzlich Fleisch. Ein verfehlter Tag wird wiederholt.
+- Der Plan steht auf einem **Klemmbrett**, das man mit `TAB` hochklappt (kein Plan-Fenster mehr).
+- Der **Direktor** läuft als dicke 3D-Figur oben auf dem Laufsteg zwischen seiner Glaskanzel (Büro über TOR 3) und dem Geländer, schaut herunter, schimpft und wird im Gesicht rot nach Wut. Kaviar bringt man an seinen Schreibtisch oben.
 - **Spielenden:**
   - Plan 5 erfüllt (drei Varianten je nach Volkswohl)
   - entlassen (Wut 100 %)
@@ -40,17 +43,15 @@ Die Details stehen in den verlinkten Dokumenten. Bei Widersprüchen gilt: **GDD 
   - Sibirien (drei verfehlte Pläne in Folge)
 
 **Weitere Systeme:**
-- Zentrifuge (Timing-Minispiel, konzentriert Seren)
-- Kryokammer (+Stabilität)
-- Grammophon (Musik stabilisiert)
-- Verkostungsautomat (Siegel = +Qualität)
-- Rohrpost, Sonderwünsche, Sonderaufträge
-- Baumodus (B) mit Maschinen wie Melkpumpe und Autosprüher
-- Nebenzimmer: Lager, Umkleide, Schlafraum, Kantine, Direktorbüro
-- Forschungslogbuch (L), Einsatzbesprechung und Einführung, Ultimativ-Seren mit Zwischensequenz
-- Speichern zu Schichtbeginn (JSON)
+- Zentrifuge (Timing-Minispiel, konzentriert Seren), Kryokammer (+Stabilität), Grammophon (Musik stabilisiert), Verkostungsautomat (Siegel = +Qualität). Tanks bringt man mit `F` hin, bedient wird per Linksklick.
+- Sonderwünsche, Sonderaufträge, Forschungslogbuch (L, zeigt auch Steuerung und Plan), Einsatzbesprechung und Einführung, Ultimativ-Seren mit Zwischensequenz.
+- Nebenzimmer an der Rückwand: Lager (mit Bestellterminal), Umkleide, Schlafraum, Kantine. Laufsteg mit Treppe rechts.
+- Speichern zu Schichtbeginn (JSON).
+- **Entfernt** im Umbau: Baumodus und Maschinen (D169), Rohrpost (D190), Pult- und Misch-Panels (D164, D171), Fernseher, Plantafel und Wutwaage (D175).
 
-**Level-Modus (D167, neu):** 5 kurze Level à ca. 1 Minute ohne Schichtuhr. Jedes Level hat ein festes Ziel und einen festen Vorrat und läuft mit Stoppuhr und Bestzeit. Er soll das Spiel für Showcases verständlicher machen. Die Werte stehen unter `levels` in Balancing.json, die Logik in `LevelLogic`.
+**Modi im Hauptmenü:** Kampagne, Level-Modus und **Kreativ-Modus** (D174: unendlich Geld und Stoffe, überschreibt keinen Spielstand).
+
+**Level-Modus (D167):** 5 kurze Level à ca. 1 Minute ohne Schichtuhr. Jedes Level hat ein festes Ziel und einen festen Vorrat und läuft mit Stoppuhr und Bestzeit. Er soll das Spiel für Showcases verständlicher machen. Die Werte stehen unter `levels` in Balancing.json, die Logik in `LevelLogic`.
 
 **Formeln** (Summe der Dosen A, B, C am Tier, Details in GDD 4.3):
 ```
@@ -68,10 +69,12 @@ Fleisch = basis · (1 + 0.7·A·e + 0.1·B·e)      // Kuh 6 t, Huhn 2 t
 | WASD, Shift | laufen, sprinten |
 | Leertaste | springen (abschaltbar) |
 | Maus oder Q/E | umsehen |
-| **F halten** | Station benutzen (Haltebalken) |
+| **Linksklick** | Hebel, Knöpfe und Maschinen bedienen (D170) |
+| **F** | Tanks aufnehmen, einsetzen und entnehmen |
+| 1–6 oder Mausrad | Platz in der Inventarleiste wählen |
+| TAB | Klemmbrett mit dem Plan |
 | G | Gegenmittel spritzen |
 | L | Logbuch |
-| B | Baumodus |
 | M | Ton |
 | P oder Esc | Pause |
 | F1 | Debug-Menü (nur Editor oder Development-Build) |
@@ -86,8 +89,8 @@ Alle Tasten lassen sich in den Einstellungen neu belegen.
 | Code | ca. 330 C#-Dateien, Namespace `PlanErfuellt`, Assembly `PlanErfuellt.asmdef` (Laufzeit) und `PlanErfuellt.Editor.asmdef` (Editor) |
 | Szenen | `Boot`, **`Lab`** (Hauptszene), `NewsStudio` (wird additiv geladen, liegt 200 m unter der Halle), `TestRange` |
 | Daten | `Assets/_Project/Data/Json/Balancing.json` (alle Spielwerte) und `Texte_de.json` (alle Texte). Der Importer erzeugt daraus `Assets/_Project/Data/Config/GameConfig.asset` |
-| Tests | ca. 181 EditMode-Tests (NUnit) in `Assets/_Project/Tests` |
-| Grafik | Eigene Modelle aus Grundformen und Drehkörpern, Texturen von Poly Haven (CC0) und selbst erzeugt, gebackenes Licht, SSAO, Bloom, Fog. Drei Grafikstufen: Hoch, Mittel, Niedrig (`PC_RPAsset*.asset` in `Assets/Settings`) |
+| Tests | ca. 186 EditMode-Tests (NUnit) in `Assets/_Project/Tests` |
+| Grafik | Eigene Modelle aus Grundformen und Drehkörpern, Texturen von Poly Haven (CC0) und selbst erzeugt, gebackenes Licht, SSAO, Bloom, Fog. Drei Grafikstufen: Hoch, Mittel, Niedrig (`PC_RPAsset*.asset` in `Assets/Settings`, angelegt von `AudioBuilder`) |
 | Ton | Alle Klänge selbst erzeugt (`Tools/gen_audio.py`) |
 
 ### Ordner `Assets/_Project/Scripts`
@@ -96,23 +99,22 @@ Alle Tasten lassen sich in den Einstellungen neu belegen.
 | `Core/` | GameManager, GameState, EventBus, GameClock, GameSettings (PlayerPrefs), GraphicsQuality, Speichern |
 | `Config/` | **generierte** Datenklassen zu Balancing.json (nicht von Hand ändern, siehe unten) und TextDatabase |
 | `Lab/` | Chamber, Animal, AnimalVisuals (Mutation, Animation), Formula, Seren, Regal |
-| `Stations/` | Mischstation, Pult, Zentrifuge, Kryo, Grammophon, Verkostung, Rohrpost, Laken, Bestellterminal, Lager … |
-| `Build/` | Baumodus und Maschinen |
+| `Stations/` | Mischstation (+ MixingJuice, MixingOutput), Pult (PultControl, PultTankSlot), CloneButton, Zentrifuge, Kryo, Grammophon, Verkostung, Laken, Bestellterminal, Lager … |
 | `Day/` | DayCycle, DayLogic, Quote, Wünsche, Aufträge, Einführung, LevelLogic |
 | `Inspection/` | Kommissar, InspectionLogic |
 | `News/` | Staats-TV |
-| `Player/` | FirstPersonController, InteractionSystem, `IInteractable` |
+| `Player/` | FirstPersonController, InteractionSystem, `IInteractable` (mit `InteractAction` Use = Linksklick, Carry = F), Fäuste, Klemmbrett |
 | `UI/` | HUD, Panels, Menüs, Einstellungen, Logbuch, Endbildschirm |
 | `Audio/` | AudioService |
 | `Debug/` | Debug-Menü, PerfProbe (FPS-Messung im Build mit `-perflog`) |
-| `Editor/` | BalancingImporter und **Blockout-Builder**, die Halle, Stationen, Tiere, HUD und Systeme per Code aufbauen |
+| `Editor/` | BalancingImporter, **Blockout-Builder** (`Blockout/`) und **LookDev-Builder** (`LookDev/`: `LookDevHall`, `LookDevDecor`, `LookDevPult`, `LookDevMachines`, `LookDevUpperDirector` …), die Halle, Stationen, Tiere, HUD und Systeme per Code aufbauen |
 
 ### Architekturprinzipien
 - **Reine Logikklassen** ohne Unity-Abhängigkeit (z. B. `Formula`, `DayLogic`, `InspectionLogic`, `LevelLogic`) mit Unit-Tests, dazu dünne MonoBehaviours für die Darstellung.
 - Kommunikation über den **`EventBus`** statt Querverweise.
 - Interaktion einheitlich über `IInteractable.GetPrompt(out text, out canUse, out holdTime)` und `Execute()`.
 - Alle Zeit läuft über `GameClock` (pausierbar, Zeitraffer im Debug-Menü).
-- **Die Szene ist generiert:** Menü *Plan erfüllt > Labor-Blockout bauen* baut `Lab.unity` aus den Editor-Skripten in `Scripts/Editor/Blockout/` neu (`LabBlockoutBuilder`, `LabStationFactory`, `HudBuilder`, `AudioBuilder` …). Änderungen an Aufbau, Layout oder UI gehören in diese Builder, nicht nur in die Szene.
+- **Die Szene ist generiert:** Menü *Plan erfüllt > Labor-Blockout bauen* baut `Lab.unity` aus den Editor-Skripten in `Scripts/Editor/Blockout/` neu (`LabBlockoutBuilder`, `LabStationFactory`, `HudBuilder`, `AudioBuilder` …). Änderungen an Aufbau, Layout oder UI gehören in diese Builder, nicht nur in die Szene. Positionen der Stationen stehen unter `layout` in Balancing.json.
 - Das HUD ist ein Prefab: `Assets/_Project/Prefabs/UI/HUD.prefab`.
 
 ### Menü „Plan erfüllt“ im Unity-Editor
@@ -136,7 +138,7 @@ Alle Tasten lassen sich in den Einstellungen neu belegen.
 3. Ein Script pro Klasse, Namespace `PlanErfuellt`. Wer ein Script anlegt oder komplett überarbeitet, schreibt die ganze Datei, keine Fragmente.
 4. **Balancing nur nach Rückfrage:** keine dauerhaften Nerfs oder Buffs ohne Zustimmung des Autors.
 5. **Optische Änderungen nur nach Rückfrage.** Eine frühere „FPS-Optimierung“ mit gröberen Meshes wurde als unspielbar empfunden und zurückgenommen.
-6. Eine Aufgabe bzw. Phase pro Auftrag. Am Ende gehört eine Zeile in `Docs/Fortschritt.md`. Eigene Entscheidungen kommen als **Dxxx** in `Docs/Entscheidungen.md`, die nächste freie Nummer ist **D169**.
+6. Eine Aufgabe bzw. Phase pro Auftrag. Am Ende gehört eine Zeile in `Docs/Fortschritt.md`. Eigene Entscheidungen kommen als **Dxxx** in `Docs/Entscheidungen.md`, die nächste freie Nummer ist **D194**.
 7. **Nach jeder Änderung:**
    - kompilieren und die Konsole auf Fehler prüfen
    - EditMode-Tests laufen lassen
@@ -149,7 +151,7 @@ Alle Tasten lassen sich in den Einstellungen neu belegen.
 
 - **Nicht mitcommitten:**
   - Rauschänderungen an `Assets/TextMesh Pro/.../*SDF*.asset`, `ProjectSettings/Packages/com.unity.ai.assistant/Settings.json` und `Assets/Settings/UniversalRenderPipelineGlobalSettings.asset` (Unity ändert sie beim Bauen und Öffnen)
-  - den Ordner `.claude/`
+  - den Ordner `.claude/` und `Builds.zip` (Spielversion als Archiv, zu groß für GitHub)
 - Balancing.json und andere JSON-Dateien haben **CRLF-Zeilenenden**, die beim Bearbeiten erhalten bleiben müssen.
 - Nach jeder Änderung an Balancing.json den Importer laufen lassen, sonst sieht das Spiel die neuen Werte nicht.
 - Prefab-Instanzen (HUD) **nicht in der Szene** umbauen, das erzeugt riesige Szenen-Diffs. Stattdessen das Prefab ändern oder über die Builder neu erzeugen.
@@ -159,16 +161,13 @@ Alle Tasten lassen sich in den Einstellungen neu belegen.
 
 ## 7. Aktueller Stand und Git
 
-- Repository: `https://github.com/Afakani/Laborspiel.git`, Arbeitsbranch `main`. Daneben gibt es `origin/level-modus`.
-- Kernspiel und alle Phasen aus dem GDD sind fertig.
-- Zuletzt gebaut:
-  - Mischstation mit 3 Hebeln statt Panel, Juice-Effekte (D164–D166)
-  - neues Mischpult mit Stahlkesseln und roten Pilztastern
-  - Level-Modus (D167)
-  - Grafikstufe Mittel (D168)
+- Repository: `https://github.com/Afakani/Laborspiel.git`, Arbeitsbranch `main`. Daneben gibt es `origin/level-modus` (alt, in `main` enthalten).
+- Kernspiel und alle Phasen aus dem GDD sind fertig. Danach kam der große **Umbau** (`Docs/Umbauplan_Map_und_Interaktion.md`, D169–D178) und viele Spieltest-Korrekturen (D179–D193): kompaktere Halle (28 m), durchgehendes Förderband, Linksklick/F, Tanks und Inventar, Klemmbrett, Laufsteg mit Direktor oben, Kreativ-Modus, Leistung für Laptops (D191).
+- **Nächste Schritte:** `Docs/Verbesserungsplan.md` (Phasen 0–4: sichern, Leistung messen, Gameplay-Verständlichkeit und Juice, Atmosphäre, Stabilität).
 - **Offen:**
-  - Level-Modus und neue Mischstation noch nicht ausgiebig von Hand gespielt
-  - Grafikstufe Mittel noch nicht auf dem Laptop gemessen
+  - Vieles ist nur per Autopilot geprüft, ein vollständiger Spieltest von Hand fehlt.
+  - Leistung auf dem MX330-Laptop noch nicht gemessen.
+  - Grafikstufe Mittel: D168 sagt SSAO halb, D191 hat SSAO auf Mittel abgeschaltet. Noch zu entscheiden.
 - Zurückgestellte Ideen: `Docs/Ideen.md` (Schaf für Wolle, Zufallsereignisse, Zimmer-Upgrades, Zwischensequenzen). Sie werden nur nach Absprache umgesetzt.
 
 ## 8. Wo steht was
@@ -181,7 +180,9 @@ Alle Tasten lassen sich in den Einstellungen neu belegen.
 | `Docs/README.md` | Starten, Steuerung, Editor-Menü |
 | `Docs/Projektdoku.md` | Kurzdokumentation für die Abgabe |
 | `Docs/Fortschritt.md` | Stand jeder Phase |
-| `Docs/Entscheidungen.md` | alle Entscheidungen D1–D168 |
+| `Docs/Entscheidungen.md` | alle Entscheidungen D1–D193 |
+| `Docs/Umbauplan_Map_und_Interaktion.md` | Plan des großen Umbaus (umgesetzt in D169–D178) |
+| `Docs/Verbesserungsplan.md` | nächste Schritte |
 | `Docs/06_Prototyp_Referenz.html` | ursprünglicher Three.js-Browserprototyp (Referenz) |
 | `Docs/07_*.png`, `Docs/08_*.png`, `Docs/Screenshots/` | Stil-Referenzen und Aufnahmen |
 | `Docs/Credits.md` | Lizenzen (Schriften OFL, Texturen CC0) |
