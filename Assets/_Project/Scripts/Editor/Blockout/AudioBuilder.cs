@@ -54,7 +54,8 @@ namespace PlanErfuellt.EditorTools
 
         /// <summary>
         /// Mittel (D168): volle Auflösung und weiche Schatten wie Hoch, aber gröbere Schattenkarte mit weniger Kaskaden und ein
-        /// eigener Renderer, der die Umgebungsverdeckung (SSAO, auf schwacher Grafik der größte Posten) in halber Auflösung rechnet.
+        /// eigener Renderer, in dem die Umgebungsverdeckung (SSAO, auf schwacher Grafik der größte Posten) nach settings.mediumSsao
+        /// an oder aus ist (D191/D194: aus).
         /// </summary>
         static RenderPipelineAsset BuildMediumAsset(SettingsConfig s)
         {
@@ -63,8 +64,8 @@ namespace PlanErfuellt.EditorTools
             foreach (var sub in AssetDatabase.LoadAllAssetsAtPath(MediumRenderer))
             {
                 if (!(sub is UnityEngine.Rendering.Universal.ScriptableRendererFeature f) || !f.name.Contains("Ambient")) continue;
-                // Auf Mittel SSAO komplett aus (größter GPU-Fresser auf Laptop-GPUs wie MX330, D191)
-                f.SetActive(false);
+                // SSAO auf Mittel nach Balancing (größter GPU-Fresser auf Laptop-GPUs wie MX330, D191/D194)
+                f.SetActive(s.mediumSsao);
                 EditorUtility.SetDirty(f);
             }
             var medium = AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>(MediumAsset);

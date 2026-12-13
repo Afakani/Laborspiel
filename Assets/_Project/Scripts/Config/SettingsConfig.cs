@@ -24,8 +24,8 @@ namespace PlanErfuellt
         public int mediumShadowResolution;
         /// <summary>Grafik Mittel: Kaskaden</summary>
         public int mediumShadowCascades;
-        /// <summary>Grafik Mittel: Umgebungsverdeckung in halber Auflösung</summary>
-        public bool mediumSsaoHalf;
+        /// <summary>Grafik Mittel: Umgebungsverdeckung (SSAO) an</summary>
+        public bool mediumSsao;
         /// <summary>Fenstermodus: Breite</summary>
         public int windowedWidth;
         /// <summary>Fenstermodus: Höhe</summary>

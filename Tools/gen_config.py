@@ -265,7 +265,7 @@ CLASSES = [
         F("float", "lowRenderScale", "Grafik Niedrig: Auflösungsfaktor"), F("float", "lowShadowDistance", "Grafik Niedrig: Schattenweite m"),
         F("int", "lowShadowResolution", "Grafik Niedrig: Schattenkarte"), F("int", "lowShadowCascades", "Grafik Niedrig: Kaskaden"),
         F("float", "mediumShadowDistance", "Grafik Mittel: Schattenweite m"), F("int", "mediumShadowResolution", "Grafik Mittel: Schattenkarte"),
-        F("int", "mediumShadowCascades", "Grafik Mittel: Kaskaden"), F("bool", "mediumSsaoHalf", "Grafik Mittel: Umgebungsverdeckung in halber Auflösung"),
+        F("int", "mediumShadowCascades", "Grafik Mittel: Kaskaden"), F("bool", "mediumSsao", "Grafik Mittel: Umgebungsverdeckung (SSAO) an"),
         F("int", "windowedWidth", "Fenstermodus: Breite"), F("int", "windowedHeight", "Fenstermodus: Höhe"),
         F("RebindConfig[]", "rebind", "Belegbare Tasten in Anzeige-Reihenfolge")]),
     ("EndingsConfig", "Schwellen für die Spielenden (GDD 13).", [

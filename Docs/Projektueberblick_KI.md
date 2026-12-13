@@ -138,7 +138,7 @@ Alle Tasten lassen sich in den Einstellungen neu belegen.
 3. Ein Script pro Klasse, Namespace `PlanErfuellt`. Wer ein Script anlegt oder komplett überarbeitet, schreibt die ganze Datei, keine Fragmente.
 4. **Balancing nur nach Rückfrage:** keine dauerhaften Nerfs oder Buffs ohne Zustimmung des Autors.
 5. **Optische Änderungen nur nach Rückfrage.** Eine frühere „FPS-Optimierung“ mit gröberen Meshes wurde als unspielbar empfunden und zurückgenommen.
-6. Eine Aufgabe bzw. Phase pro Auftrag. Am Ende gehört eine Zeile in `Docs/Fortschritt.md`. Eigene Entscheidungen kommen als **Dxxx** in `Docs/Entscheidungen.md`, die nächste freie Nummer ist **D194**.
+6. Eine Aufgabe bzw. Phase pro Auftrag. Am Ende gehört eine Zeile in `Docs/Fortschritt.md`. Eigene Entscheidungen kommen als **Dxxx** in `Docs/Entscheidungen.md`, die nächste freie Nummer ist **D195**.
 7. **Nach jeder Änderung:**
    - kompilieren und die Konsole auf Fehler prüfen
    - EditMode-Tests laufen lassen
@@ -167,7 +167,6 @@ Alle Tasten lassen sich in den Einstellungen neu belegen.
 - **Offen:**
   - Vieles ist nur per Autopilot geprüft, ein vollständiger Spieltest von Hand fehlt.
   - Leistung auf dem MX330-Laptop noch nicht gemessen.
-  - Grafikstufe Mittel: D168 sagt SSAO halb, D191 hat SSAO auf Mittel abgeschaltet. Noch zu entscheiden.
 - Zurückgestellte Ideen: `Docs/Ideen.md` (Schaf für Wolle, Zufallsereignisse, Zimmer-Upgrades, Zwischensequenzen). Sie werden nur nach Absprache umgesetzt.
 
 ## 8. Wo steht was
@@ -180,7 +179,7 @@ Alle Tasten lassen sich in den Einstellungen neu belegen.
 | `Docs/README.md` | Starten, Steuerung, Editor-Menü |
 | `Docs/Projektdoku.md` | Kurzdokumentation für die Abgabe |
 | `Docs/Fortschritt.md` | Stand jeder Phase |
-| `Docs/Entscheidungen.md` | alle Entscheidungen D1–D193 |
+| `Docs/Entscheidungen.md` | alle Entscheidungen D1–D194 |
 | `Docs/Umbauplan_Map_und_Interaktion.md` | Plan des großen Umbaus (umgesetzt in D169–D178) |
 | `Docs/Verbesserungsplan.md` | nächste Schritte |
 | `Docs/06_Prototyp_Referenz.html` | ursprünglicher Three.js-Browserprototyp (Referenz) |
