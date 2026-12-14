@@ -138,7 +138,7 @@ Alle Tasten lassen sich in den Einstellungen neu belegen.
 3. Ein Script pro Klasse, Namespace `PlanErfuellt`. Wer ein Script anlegt oder komplett überarbeitet, schreibt die ganze Datei, keine Fragmente.
 4. **Balancing nur nach Rückfrage:** keine dauerhaften Nerfs oder Buffs ohne Zustimmung des Autors.
 5. **Optische Änderungen nur nach Rückfrage.** Eine frühere „FPS-Optimierung“ mit gröberen Meshes wurde als unspielbar empfunden und zurückgenommen.
-6. Eine Aufgabe bzw. Phase pro Auftrag. Am Ende gehört eine Zeile in `Docs/Fortschritt.md`. Eigene Entscheidungen kommen als **Dxxx** in `Docs/Entscheidungen.md`, die nächste freie Nummer ist **D195**.
+6. Eine Aufgabe bzw. Phase pro Auftrag. Am Ende gehört eine Zeile in `Docs/Fortschritt.md`. Eigene Entscheidungen kommen als **Dxxx** in `Docs/Entscheidungen.md`, die nächste freie Nummer ist **D199**.
 7. **Nach jeder Änderung:**
    - kompilieren und die Konsole auf Fehler prüfen
    - EditMode-Tests laufen lassen
@@ -162,7 +162,7 @@ Alle Tasten lassen sich in den Einstellungen neu belegen.
 ## 7. Aktueller Stand und Git
 
 - Repository: `https://github.com/Afakani/Laborspiel.git`, Arbeitsbranch `main`. Daneben gibt es `origin/level-modus` (alt, in `main` enthalten).
-- Kernspiel und alle Phasen aus dem GDD sind fertig. Danach kam der große **Umbau** (`Docs/Umbauplan_Map_und_Interaktion.md`, D169–D178) und viele Spieltest-Korrekturen (D179–D193): kompaktere Halle (28 m), durchgehendes Förderband, Linksklick/F, Tanks und Inventar, Klemmbrett, Laufsteg mit Direktor oben, Kreativ-Modus, Leistung für Laptops (D191).
+- Kernspiel und alle Phasen aus dem GDD sind fertig. Danach kam der große **Umbau** (`Docs/Umbauplan_Map_und_Interaktion.md`, D169–D178) und viele Spieltest-Korrekturen (D179–D193): kompaktere Halle (28 m), durchgehendes Förderband, Linksklick/F, Tanks und Inventar, Klemmbrett, Laufsteg mit Direktor oben, Kreativ-Modus, Leistung für Laptops (D191), Deko-Zusammenfassung beim Bauen (D195), Nächster-Schritt-Hinweis in Plan 1–2 (D196), Lochkarte am Mischprüfer (D197), Autopilot über die echten Bedienelemente und Test-Build mit Messung (D198, Ergebnisse in `Docs/Leistungsmessungen.md`).
 - **Nächste Schritte:** `Docs/Verbesserungsplan.md` (Phasen 0–4: sichern, Leistung messen, Gameplay-Verständlichkeit und Juice, Atmosphäre, Stabilität).
 - **Offen:**
   - Vieles ist nur per Autopilot geprüft, ein vollständiger Spieltest von Hand fehlt.
@@ -179,7 +179,7 @@ Alle Tasten lassen sich in den Einstellungen neu belegen.
 | `Docs/README.md` | Starten, Steuerung, Editor-Menü |
 | `Docs/Projektdoku.md` | Kurzdokumentation für die Abgabe |
 | `Docs/Fortschritt.md` | Stand jeder Phase |
-| `Docs/Entscheidungen.md` | alle Entscheidungen D1–D194 |
+| `Docs/Entscheidungen.md` | alle Entscheidungen D1–D198 |
 | `Docs/Umbauplan_Map_und_Interaktion.md` | Plan des großen Umbaus (umgesetzt in D169–D178) |
 | `Docs/Verbesserungsplan.md` | nächste Schritte |
 | `Docs/06_Prototyp_Referenz.html` | ursprünglicher Three.js-Browserprototyp (Referenz) |

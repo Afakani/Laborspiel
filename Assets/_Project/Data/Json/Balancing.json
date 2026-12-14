@@ -1088,6 +1088,7 @@
       "lever": 0.12,
       "mixStart": 0.25,
       "mixReset": 0.25,
+      "mixRecall": 0.4,
       "rackHide": 0.5,
       "cloth": 0.8,
       "vodka": 0.5,
@@ -1458,7 +1459,7 @@
     "steps": [
       { "id": "walkMixing", "target": "mixing" },
       { "id": "mix", "target": "mixing" },
-      { "id": "clone", "target": "pult" },
+      { "id": "clone", "target": "clone" },
       { "id": "spray", "target": "pult" },
       { "id": "watch", "target": "chamber" },
       { "id": "process", "target": "pult" },
@@ -1482,7 +1483,21 @@
     ],
     "hintInfoSec": 12,
     "hintMaxSec": 30,
-    "mixDose": [1, 1, 0]
+    "mixDose": [1, 1, 0],
+    "_docNext": "Nach der Einführung zeigt der Kasten in den ersten nextStepPlans Plänen den nächsten Arbeitsschritt (nur mit Einführung, auf Wunsch D196). Reihenfolge der Prüfung steht in NextStepLogic.",
+    "nextStepPlans": 2,
+    "nextSteps": [
+      { "id": "clean", "target": "pult" },
+      { "id": "belt", "target": "beltMotor" },
+      { "id": "takeSerum", "target": "mixing" },
+      { "id": "clone", "target": "clone" },
+      { "id": "advance", "target": "pult" },
+      { "id": "gas", "target": "pult" },
+      { "id": "insert", "target": "pult" },
+      { "id": "waitMix", "target": "mixing" },
+      { "id": "mix", "target": "mixing" },
+      { "id": "order", "target": "terminal" }
+    ]
   },
   "orderHelp": {
     "_doc": "Empfohlene Bestellung je Plan (eigene Werte nach der Balancing-Serie D137): A, B, C, Gegenmittel, Wodka, Kaviar, Laken. In der Einführung Pflicht.",

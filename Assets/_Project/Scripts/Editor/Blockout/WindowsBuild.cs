@@ -16,7 +16,10 @@ namespace PlanErfuellt.EditorTools
         public const string ResultPath = "Temp/build_result.txt";
 
         [MenuItem("Plan erfüllt/Windows-Build erstellen")]
-        public static void Build()
+        public static void Build() => Build(BuildOptions.None);
+
+        /// <summary>Baut das Spiel. CleanBuildCache baut alle Szenen neu (nötig nach Änderungen an Szenen-Nachbearbeitung wie dem StaticMeshMerger).</summary>
+        public static BuildSummary Build(BuildOptions buildOptions)
         {
             PlayerSettings.productName = "Plan erfüllt";
             PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
@@ -30,7 +33,7 @@ namespace PlanErfuellt.EditorTools
                 scenes = scenes,
                 locationPathName = $"{OutDir}/{ExeName}",
                 target = BuildTarget.StandaloneWindows64,
-                options = BuildOptions.None
+                options = buildOptions
             };
             System.IO.File.Delete(ResultPath);
             var report = BuildPipeline.BuildPlayer(options);
@@ -38,6 +41,7 @@ namespace PlanErfuellt.EditorTools
             string text = $"{s.result} · {s.totalSize / (1024f * 1024f):0.0} MB · {s.totalTime.TotalSeconds:0} s · Fehler {s.totalErrors} · Warnungen {s.totalWarnings} · {s.outputPath}";
             System.IO.File.WriteAllText(ResultPath, text);
             Debug.Log("Windows-Build: " + text);
+            return s;
         }
     }
 }

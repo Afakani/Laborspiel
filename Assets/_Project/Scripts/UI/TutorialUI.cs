@@ -7,7 +7,8 @@ namespace PlanErfuellt
     /// <summary>
     /// Anzeige der Einführung: Zielkasten oben („EINFÜHRUNG 3/9“ und Aufgabe) und ein Pfeil, der auf die Zielstation
     /// zeigt (über der Station mit Entfernung, außerhalb des Bildes am Rand in Blickrichtung). Ein neuer Schritt
-    /// blinkt kurz auf. Vor großen Panels (Bestellung, Logbuch) tritt der Kasten zurück.
+    /// blinkt kurz auf. Vor großen Panels (Bestellung, Logbuch) tritt der Kasten zurück. Nach der Einführung zeigt er
+    /// in den ersten Plänen den nächsten Arbeitsschritt (NextStepLogic, ohne Aufblinken).
     /// </summary>
     public class TutorialUI : MonoBehaviour
     {
@@ -34,6 +35,7 @@ namespace PlanErfuellt
         RectTransform canvasRect;
         Color frameColor;
         float flash;
+        Chamber chamber;
 
         /// <summary>Ziel des aktuellen Schritts (für die Bodenpfeile), sonst null.</summary>
         public Transform Target => target;
@@ -56,15 +58,18 @@ namespace PlanErfuellt
             var s = gm.State;
             bool tutorial = dc.Mode == DayMode.Play && TutorialLogic.Active(s, gm.Config);
             bool hint = !tutorial && dc.Mode == DayMode.Play && s.hint != null;
-            bool active = tutorial || hint;
-            // Schlüssel des Inhalts: Schritt der Einführung oder Id des Hinweises
-            string key = tutorial ? "step" + s.tutorialStep : hint ? "hint" + s.hint : "";
+            string next = !tutorial && !hint && dc.Mode == DayMode.Play && NextStepLogic.Active(s, gm.Config)
+                ? NextStepLogic.Next(s, gm.Config, NextContext()) : null;
+            bool active = tutorial || hint || next != null;
+            // Schlüssel des Inhalts: Schritt der Einführung, Id des Hinweises oder nächster Arbeitsschritt
+            string key = tutorial ? "step" + s.tutorialStep : hint ? "hint" + s.hint : next != null ? "next" + next : "";
             if (key != shownKey)
             {
                 shownKey = key;
                 if (tutorial) Fill(gm, s.tutorialStep);
                 else if (hint) FillHint(gm, s.hint);
-                if (active) flash = 1f;
+                else if (next != null) FillNext(gm, next);
+                if (tutorial || hint) flash = 1f;
             }
             // große Panels überdecken den Kasten nicht
             string open = PanelBase.OpenId;
@@ -107,6 +112,27 @@ namespace PlanErfuellt
             text.text = t.Get($"ui.tutorial.hints.{id}");
             var h = HintLogic.Find(id, gm.Config);
             target = h != null ? FindTarget(h.target) : null;
+        }
+
+        NextStepLogic.Context NextContext()
+        {
+            if (chamber == null) chamber = FindAnyObjectByType<Chamber>();
+            if (chamber == null) return new NextStepLogic.Context { animal = AnimalState.Empty };
+            return new NextStepLogic.Context
+            {
+                animal = chamber.State,
+                dosed = chamber.Stats.dose.Total > 0 || chamber.IsUltimate
+            };
+        }
+
+        /// <summary>Nächster Arbeitsschritt: Titel „NÄCHSTER SCHRITT“, Text und Ziel aus tutorial.nextSteps.</summary>
+        void FillNext(GameManager gm, string id)
+        {
+            var t = gm.Texts;
+            title.text = t.Get("ui.tutorial.nextTitle");
+            text.text = t.Get($"ui.tutorial.next.{id}");
+            var n = NextStepLogic.Find(id, gm.Config);
+            target = n != null ? FindTarget(n.target) : null;
         }
 
         /// <summary>Ziel einmal pro Schritt suchen (nicht jedes Bild): Station_&lt;id&gt; oder die Kammer.</summary>

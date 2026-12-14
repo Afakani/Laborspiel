@@ -40,6 +40,32 @@ namespace PlanErfuellt
 
         public static bool IsMixing(GameState s) => s.mixTimer > 0f;
 
+        /// <summary>Reicht das Lager für die Dosis (im Kreativ-Modus immer)?</summary>
+        public static bool HasStock(GameState s, Dose d)
+        {
+            if (s.creativeMode) return true;
+            for (int i = 0; i < 3; i++)
+                if (s.substances[i] < d[i]) return false;
+            return true;
+        }
+
+        /// <summary>Kann die Lochkarte die letzte Mischung an den Hebeln einstellen?</summary>
+        public static bool CanRecall(GameState s) =>
+            s.lastMix.HasValue && !IsMixing(s) && s.mixOutput == null && s.mix.Key != s.lastMix.Value.Key && HasStock(s, s.lastMix.Value);
+
+        /// <summary>Lochkarte: Hebel auf die letzte Mischung stellen (verbraucht nichts, gemischt wird erst mit MISCHEN).</summary>
+        public static Feedback TryRecall(GameState s, GameConfig cfg)
+        {
+            if (!s.lastMix.HasValue) return Feedback.Error("ui.errors.noRecipeCard");
+            if (IsMixing(s)) return Feedback.Error("ui.errors.mixBusy");
+            if (s.mixOutput != null) return Feedback.Error("ui.errors.mixOutputPending");
+            var d = s.lastMix.Value;
+            for (int i = 0; i < 3; i++)
+                if (!s.creativeMode && s.substances[i] < d[i]) return Feedback.Error("ui.errors.notEnough", ("code", cfg.substances[i].code));
+            s.mix = d;
+            return Feedback.Ok;
+        }
+
         /// <summary>Kann jetzt gemischt werden (Knopf aktiv)?</summary>
         public static bool CanMix(GameState s, GameConfig cfg) =>
             s.mix.Total > 0 && !IsMixing(s) && s.mixOutput == null && s.serums.Count < cfg.mixing.rackSize;
@@ -64,6 +90,7 @@ namespace PlanErfuellt
                 for (int i = 0; i < 3; i++) s.substances[i] -= m[i];
             }
             s.mixPending = m;
+            s.lastMix = m;
             s.mixTimer = cfg.mixing.mixTimeSec;
             s.mix = Dose.Zero;
             return Feedback.Ok;

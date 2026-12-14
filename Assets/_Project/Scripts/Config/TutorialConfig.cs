@@ -18,5 +18,9 @@ namespace PlanErfuellt
         public float hintMaxSec;
         /// <summary>Pflicht-Mischung der Einführung (A, B, C)</summary>
         public int[] mixDose = new int[0];
+        /// <summary>So viele Pläne lang (ab Plan 1) zeigt der Kasten nach der Einführung den nächsten Schritt</summary>
+        public int nextStepPlans;
+        /// <summary>Ziele der Nächster-Schritt-Hinweise</summary>
+        public TutorialNextConfig[] nextSteps = new TutorialNextConfig[0];
     }
 }

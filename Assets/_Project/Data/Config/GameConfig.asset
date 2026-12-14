@@ -759,6 +759,7 @@ MonoBehaviour:
       lever: 0.12
       mixStart: 0.25
       mixReset: 0.25
+      mixRecall: 0.4
       rackHide: 0.5
       cloth: 0.8
       vodka: 0.5
@@ -1200,7 +1201,7 @@ MonoBehaviour:
     - id: mix
       target: mixing
     - id: clone
-      target: pult
+      target: clone
     - id: spray
       target: pult
     - id: watch
@@ -1253,6 +1254,28 @@ MonoBehaviour:
     hintInfoSec: 12
     hintMaxSec: 30
     mixDose: 010000000100000000000000i
+    nextStepPlans: 2
+    nextSteps:
+    - id: clean
+      target: pult
+    - id: belt
+      target: beltMotor
+    - id: takeSerum
+      target: mixing
+    - id: clone
+      target: clone
+    - id: advance
+      target: pult
+    - id: gas
+      target: pult
+    - id: insert
+      target: pult
+    - id: waitMix
+      target: mixing
+    - id: mix
+      target: mixing
+    - id: order
+      target: terminal
   sideRooms:
     canteen:
       meals:

@@ -38,13 +38,18 @@ CLASSES = [
         F("string", "id", "inspection, unstable, belt, contaminated, infected, noCloth, anger, centrifuge, cryo, ultimate, rooms"),
         F("string", "target", "Station-Id, chamber oder leer"),
         F("bool", "info", "Reiner Info-Hinweis: verschwindet nach hintInfoSec")]),
+    ("TutorialNextConfig", "Hinweis auf den nächsten Schritt im Arbeitsablauf (Texte ui.tutorial.next.<id>).", [
+        F("string", "id", "clean, belt, takeSerum, clone, advance, gas, insert, waitMix, mix, order"),
+        F("string", "target", "Station-Id, chamber oder leer")]),
     ("TutorialConfig", "Geführte Einführung an Tag 1 und Hinweise bei erstem Auftreten.", [
         F("float", "readSec", "Lese-Schritte gehen nach dieser Zeit weiter"),
         F("TutorialStepConfig[]", "steps", "Reihenfolge der Schritte (Texte in ui.tutorial.steps)"),
         F("TutorialHintConfig[]", "hints", "Hinweise, Reihenfolge = Vorrang"),
         F("float", "hintInfoSec", "Anzeigedauer von Info-Hinweisen"),
         F("float", "hintMaxSec", "Höchstdauer eines Hinweises, auch wenn die Lage bleibt"),
-        F("int[]", "mixDose", "Pflicht-Mischung der Einführung (A, B, C)")]),
+        F("int[]", "mixDose", "Pflicht-Mischung der Einführung (A, B, C)"),
+        F("int", "nextStepPlans", "So viele Pläne lang (ab Plan 1) zeigt der Kasten nach der Einführung den nächsten Schritt"),
+        F("TutorialNextConfig[]", "nextSteps", "Ziele der Nächster-Schritt-Hinweise")]),
     ("OrderPlanConfig", "Empfohlene Bestellung für einen Plan.", [
         F("int[]", "amounts", "A, B, C, Gegenmittel, Wodka, Kaviar, Laken")]),
     ("OrderHelpConfig", "Empfohlene Bestellung am Terminal (und Pflicht in der Einführung).", [
@@ -338,7 +343,7 @@ CLASSES = [
         F("CanteenConfig", "canteen"), F("LockerRoomConfig", "locker"), F("DirectorDeskConfig", "desk")]),
     ("HoldTimesConfig", "Haltezeiten der Interaktionen in Sekunden.", [
         F("float", "pult"), F("float", "mixing"), F("float", "lever", "Hebel der Mischstation ziehen (+1 Dosis)"),
-        F("float", "mixStart", "MISCHEN-Knopf"), F("float", "mixReset", "Hebel-Reset-Knopf"), F("float", "rackHide"), F("float", "cloth"), F("float", "vodka"),
+        F("float", "mixStart", "MISCHEN-Knopf"), F("float", "mixReset", "Hebel-Reset-Knopf"), F("float", "mixRecall", "Rezeptkarte: letzte Mischung einstellen"), F("float", "rackHide"), F("float", "cloth"), F("float", "vodka"),
         F("float", "tasting"), F("float", "rohrpost"), F("float", "beltRepair"), F("float", "centrifugeLoad"),
         F("float", "centrifugeBrake"), F("float", "cryoLoad"), F("float", "cryoTake"), F("float", "terminal"),
         F("float", "canteen"), F("float", "coat"), F("float", "bed"), F("float", "desk")]),

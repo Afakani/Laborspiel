@@ -9,6 +9,8 @@ namespace PlanErfuellt
         public static readonly float[] LeverX = { -1.0f, -0.2f, 0.6f };
         public const float StartX = 1.3f;
         public const float ResetX = -1.7f;
+        /// <summary>Mischprüfer-PC mit dem Lochkarten-Schlitz (Rezeptkarte der letzten Mischung)</summary>
+        public const float TerminalX = 3.15f;
         /// <summary>Ablage am Kessel, auf der das fertige Serum liegt</summary>
         public const float OutputX = 2.62f;
         /// <summary>Lampen pro Hebel (= mixing.sliderMax)</summary>

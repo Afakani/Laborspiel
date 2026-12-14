@@ -6,11 +6,19 @@ namespace PlanErfuellt
 {
     /// <summary>
     /// Klotz-PC "Mischprüfer" neben dem Mischkessel (ersetzt die frühere Infokarte am Bildrand): zeigt die aktuelle
-    /// Mischung. Bekannte Mischung (im Logbuch): Name, Vor- und Nachteile. Unbekannte: UNBEKANNT. Reine Anzeige.
+    /// Mischung. Bekannte Mischung (im Logbuch): Name, Vor- und Nachteile. Unbekannte: UNBEKANNT. Dazu die Lochkarte
+    /// der letzten Mischung (D197): ragt aus dem Schlitz, Löcher je Dosis; neue Mischung = Karte wird ausgeworfen,
+    /// Einlesen (MixingRecipeCard) = Karte fährt kurz in den Schlitz.
     /// </summary>
     public class MixingTerminal : MonoBehaviour
     {
         [SerializeField] TMP_Text screen;
+        [SerializeField] Transform card;
+        [Tooltip("Löcher der Lochkarte: Zeile je Stoff (A, B, C), je MixingControls.LampsPerLever Plätze")]
+        [SerializeField] GameObject[] holes;
+        [SerializeField] float slideDepth = 0.09f;
+        [SerializeField] float ejectSec = 0.45f;
+        [SerializeField] float readSec = 0.6f;
 
         const string Green = "6DFF8A";
         const string Pro = "8DFF9A";
@@ -18,6 +26,47 @@ namespace PlanErfuellt
         const string Dim = "3FA55A";
 
         string shownKey;
+        string cardKey;
+        Vector3 cardBase;
+        float eject, read;
+
+        void Awake()
+        {
+            if (card != null)
+            {
+                cardBase = card.localPosition;
+                card.gameObject.SetActive(false);
+            }
+        }
+
+        void OnEnable() => MixingRecipeCard.Recalled += OnRecalled;
+        void OnDisable() => MixingRecipeCard.Recalled -= OnRecalled;
+        void OnRecalled() => read = 1f;
+
+        void Update()
+        {
+            var gm = GameManager.Instance;
+            if (gm == null || card == null) return;
+            var last = gm.State.lastMix;
+            string key = last.HasValue ? last.Value.Key : "";
+            if (key != cardKey)
+            {
+                // neue Mischung gestanzt: Karte kommt aus dem Schlitz
+                if (cardKey != null && last.HasValue) eject = 1f;
+                cardKey = key;
+                card.gameObject.SetActive(last.HasValue);
+                if (last.HasValue && holes != null)
+                    for (int i = 0; i < holes.Length; i++)
+                        if (holes[i] != null) holes[i].SetActive(i % MixingControls.LampsPerLever < last.Value[i / MixingControls.LampsPerLever]);
+            }
+            if (!last.HasValue) return;
+            float dt = Time.deltaTime;
+            eject = Mathf.Max(0f, eject - dt / ejectSec);
+            read = Mathf.Max(0f, read - dt / readSec);
+            // Auswurf: von tief im Schlitz nach außen; Einlesen: rein und wieder raus
+            float inside = Mathf.Max(eject * eject, Mathf.Sin(read * Mathf.PI));
+            card.localPosition = cardBase + new Vector3(0f, 0f, slideDepth * inside);
+        }
 
         void LateUpdate()
         {
@@ -28,7 +77,7 @@ namespace PlanErfuellt
             var t = gm.Texts;
             var d = s.mix;
             bool mixing = MixingLogic.IsMixing(s);
-            string key = d.Key + "|" + mixing + "|" + Mathf.CeilToInt(s.mixTimer) + "|" + s.serums.Count + "|" + s.discoveredRecipes.Count;
+            string key = d.Key + "|" + mixing + "|" + Mathf.CeilToInt(s.mixTimer) + "|" + s.serums.Count + "|" + s.discoveredRecipes.Count + "|" + (s.lastMix.HasValue ? s.lastMix.Value.Key : "");
             if (key == shownKey) return;
             shownKey = key;
 
@@ -52,6 +101,11 @@ namespace PlanErfuellt
             {
                 sb.Append(t.Get("ui.mixing.terminalUnknown")).Append('\n');
                 sb.Append("<color=#").Append(Dim).Append('>').Append(t.Get("ui.mixing.unknownText")).Append("</color>\n");
+            }
+            if (s.lastMix.HasValue)
+            {
+                var l = s.lastMix.Value;
+                sb.Append("<color=#").Append(Dim).Append('>').Append(t.Format("ui.mixing.recipeCard", ("a", l.A), ("b", l.B), ("c", l.C))).Append("</color>\n");
             }
             sb.Append("<color=#").Append(Dim).Append('>').Append(t.Format("ui.mixing.rackCount", ("n", s.serums.Count), ("max", cfg.mixing.rackSize))).Append("</color>");
             screen.text = sb.ToString();

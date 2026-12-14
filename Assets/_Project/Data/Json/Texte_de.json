@@ -443,6 +443,11 @@
       "takeSerum": "Serum entnehmen: {name}",
       "takeSerumFull": "Regal voll · erst ein Serum verbrauchen",
       "mixReset": "Hebel zurücksetzen",
+      "mixRecall": "Lochkarte einlesen · Hebel auf A{a} B{b} C{c}",
+      "mixRecallSet": "Hebel stehen schon auf der Lochkarte (A{a} B{b} C{c})",
+      "mixRecallShort": "Zu wenig Stoff für die Lochkarte (A{a} B{b} C{c})",
+      "mixRecallBusy": "Der Kessel mischt noch – Lochkarte danach einlesen",
+      "mixRecallOutput": "Erst den Tank am Auslass nehmen, dann Lochkarte einlesen",
       "rackHide": "Serum-Regal abdecken!",
       "rackShow": "Serum-Regal wieder aufdecken",
       "clothOn": "Laken über die Kammer werfen ({n} im Lager)",
@@ -615,6 +620,7 @@
       "blackoutSpray": "Stromausfall – die Düsen haben keinen Druck.",
       "blackoutBelt": "Stromausfall – das Band steht.",
       "mixBusy": "Die Mischstation arbeitet noch.",
+      "noRecipeCard": "Noch keine Lochkarte – erst einmal mischen.",
       "mixOutputPending": "Erst das fertige Serum am Kessel entnehmen.",
       "mixEmpty": "Erst einen Hebel ziehen – die Mischung ist leer.",
       "mixSetSliders": "Erst Hebel ziehen.",
@@ -685,6 +691,7 @@
     "mixing": {
       "title": "MISCHSTATION",
       "rackCount": "Serum-Regal: {n} / {max}",
+      "recipeCard": "LOCHKARTE: A{a} B{b} C{c}",
       "dosing": "DOSIERUNG",
       "stock": "Lager {n}",
       "mix": "MISCHEN",
@@ -1060,6 +1067,19 @@
         }
       ],
       "hintTitle": "HINWEIS",
+      "nextTitle": "NÄCHSTER SCHRITT",
+      "next": {
+        "clean": "Die Kammer ist verseucht: am PULT reinigen (Linksklick).",
+        "belt": "Das Förderband ist gerissen: am BANDMOTOR ganz links Linksklick halten.",
+        "takeSerum": "Der Tank ist fertig: an der MISCHSTATION vom Auslass nehmen (F).",
+        "clone": "Die Kammer ist leer: an der KLON-STATION ein Tier klonen (Linksklick).",
+        "advance": "Das Tier produziert. Für das nächste Tier (und Fleisch) am PULT den WEITER-Hebel ziehen.",
+        "gas": "Tank steckt im Pult: GAS-HEBEL ziehen (Linksklick).",
+        "insert": "Tank im Inventar wählen (1–6) und am PULT einsetzen (F).",
+        "waitMix": "Der Kessel mischt noch – gleich den Tank an der MISCHSTATION abholen.",
+        "mix": "Kein Serum da: an der MISCHSTATION Hebel ziehen und MISCHEN drücken.",
+        "order": "Keine Stoffe mehr: im LAGER am Terminal für morgen bestellen."
+      },
       "hints": {
         "inspection": "KONTROLLE! Der Kommissar kommt. Sofort seitlich an die KAMMER und mit Linksklick ein LAKEN überwerfen. Ist er weg, das Laken wieder abnehmen.",
         "unstable": "Das Tier ist INSTABIL! Schnell zum PULT und VERNICHTUNG drücken (Linksklick) – sonst explodiert es.",

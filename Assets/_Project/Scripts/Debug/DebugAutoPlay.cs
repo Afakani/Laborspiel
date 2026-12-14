@@ -10,6 +10,8 @@ namespace PlanErfuellt
     /// auf Wunsch Kantine, Schutzkittel und Kaviar am Schreibtisch) im Zeitraffer bis zum Zielplan. Schreibt Meldungen
     /// in eine Logdatei und je Schicht eine Kennzahlen-Zeile (Kasse, Einnahmen, Ausgaben, Planerfüllung, Wut,
     /// Explosionen, Kontrollen; Ausgaben netto) in eine CSV-Datei für den Balancing-Vergleich mehrerer Varianten.
+    /// Mischen und Sprühen laufen wie beim Spieler über die Bedienelemente: Hebel einzeln ziehen, MISCHEN drücken,
+    /// Tank vom Auslass nehmen, im Inventar wählen, am Pult einsetzen und den GAS-Hebel ziehen.
     /// Entwicklerwerkzeug, daher Strategie-Werte als Felder und Logtexte im Code.
     /// </summary>
     public class DebugAutoPlay : MonoBehaviour
@@ -77,6 +79,12 @@ namespace PlanErfuellt
         Centrifuge centrifuge;
         CryoChamber cryoStation;
         BeltMotor beltMotor;
+        // Bedienelemente wie beim Spieler (Mischstation und Pult)
+        readonly MixingLever[] levers = new MixingLever[3];
+        MixingLever startLever, resetLever;
+        MixingOutput mixOutput;
+        PultTankSlot pultSlot;
+        PultControl gasControl;
         int errors;
 
         // Kennzahlen der laufenden Schicht und des Durchlaufs
@@ -106,6 +114,7 @@ namespace PlanErfuellt
             chamber = FindAnyObjectByType<Chamber>();
             cloth = FindAnyObjectByType<Cloth>();
             mixing = FindAnyObjectByType<MixingStation>();
+            FindControls();
             log.Clear();
             toastCount.Clear();
             errors = runMet = runFailed = runExplosions = runInspections = 0;
@@ -208,7 +217,7 @@ namespace PlanErfuellt
                     dc.DebugResetIdle();
                     dayMaxAnger = Mathf.Max(dayMaxAnger, s.anger);
                     Snapshot(s);
-                    if (s.mixOutput != null && MixingLogic.TakeOutput(s, gm.Config).IsOk) EventBus.RaiseSerumRackChanged();   // Serum vom Auslass nehmen
+                    if (s.mixOutput != null && MixingLogic.CanTakeOutput(s, gm.Config)) TakeOutput(gm, s);   // Tank vom Auslass nehmen
                     if (!s.levelMode)
                     {
                         UseRooms(gm, s);
@@ -383,7 +392,7 @@ namespace PlanErfuellt
                     var want = DoseFor(chamber.Kind);
                     int i = s.serums.FindIndex(x => x.stage == SerumStage.Ready && x.dose.Key == want.Key);
                     if (want.Total == 0) sprayed = true;
-                    else if (i >= 0 && chamber.State == AnimalState.Ok) sprayed = Report("Sprühen " + want.Key, chamber.Spray(i));
+                    else if (i >= 0 && chamber.State == AnimalState.Ok) sprayed = SprayViaPult(s, i, "Sprühen " + want.Key);
                 }
                 else if (opt.smart)
                 {
@@ -392,19 +401,19 @@ namespace PlanErfuellt
                     {
                         var serum = s.serums[i];
                         string what = "Sprühen " + serum.dose.Key + (serum.IsUltimate ? " (" + serum.ultimateId + ")" : serum.IsConcentrated ? " ×" + serum.conc.ToString("0.00") : "");
-                        sprayed = Report(what, chamber.Spray(i));
+                        sprayed = SprayViaPult(s, i, what);
                         sprayedOmega = sprayed && serum.IsUltimate && serum.ultimateId != "koloss";
                     }
                 }
                 // einfache Strategie: je 1 Dosis A, B, C
                 else if (s.serums.Count == 0 && !MixingLogic.IsMixing(s))
                 {
-                    s.mix = new Dose(s.substances[0] > 0 ? 1 : 0, s.substances[1] > 0 ? 1 : 0, s.substances[2] > 0 ? 1 : 0);
-                    if (s.mix.Total > 0 && MixingSystem.StartMix()) Write("Mischen " + s.mixPending);
+                    var d = new Dose(s.substances[0] > 0 ? 1 : 0, s.substances[1] > 0 ? 1 : 0, s.substances[2] > 0 ? 1 : 0);
+                    if (d.Total > 0 && MixViaLevers(s, d)) Write("Mischen " + d.Key);
                 }
                 else if (s.serums.Count > 0 && chamber.State == AnimalState.Ok)
                 {
-                    sprayed = Report("Sprühen", chamber.Spray(0));
+                    sprayed = SprayViaPult(s, 0, "Sprühen");
                 }
             }
 
@@ -430,8 +439,7 @@ namespace PlanErfuellt
                 var d = DoseFor(kind);
                 if (d.Total == 0 || s.serums.FindAll(x => x.dose.Key == d.Key).Count >= 2) continue;
                 if (s.substances[0] < d.A || s.substances[1] < d.B || s.substances[2] < d.C) continue;
-                s.mix = d;
-                if (MixingSystem.StartMix()) Write("Mischen " + d.Key);
+                if (MixViaLevers(s, d)) Write("Mischen " + d.Key);
                 return;
             }
         }
@@ -534,16 +542,14 @@ namespace PlanErfuellt
                 var ult = cfg.UltimateById(meat ? "koloss" : "omega");
                 if (ult != null && HasStock(s, ult.recipe))
                 {
-                    s.mix = new Dose(ult.recipe[0], ult.recipe[1], ult.recipe[2]);
-                    if (MixingSystem.StartMix()) Write("Mischen golden " + ult.id);
+                    if (MixViaLevers(s, new Dose(ult.recipe[0], ult.recipe[1], ult.recipe[2]))) Write("Mischen golden " + ult.id);
                     return;
                 }
             }
             var d = BestDose(cfg, s, meat);
             // schwache Reste (z. B. nur C) lohnen nicht
             if (d.Total == 0 || (meat ? Formula.MeatFactor(d, cfg) : Formula.RateFactor(d, cfg)) < opt.minFactor) return;
-            s.mix = d;
-            if (MixingSystem.StartMix()) Write("Mischen " + d.Key + (meat ? " (Fleisch)" : " (Ertrag)"));
+            if (MixViaLevers(s, d)) Write("Mischen " + d.Key + (meat ? " (Fleisch)" : " (Ertrag)"));
         }
 
         /// <summary>Bestes sprühbares Serum: golden passend zum Bedarf, sonst das stärkste fertige (Konzentration zählt mit).</summary>
@@ -567,6 +573,89 @@ namespace PlanErfuellt
                 }
             }
             return best;
+        }
+
+        void FindControls()
+        {
+            foreach (var l in FindObjectsByType<MixingLever>())
+            {
+                if (l.Control == MixingLever.Kind.Lever && l.Index >= 0 && l.Index < levers.Length) levers[l.Index] = l;
+                else if (l.Control == MixingLever.Kind.Start) startLever = l;
+                else if (l.Control == MixingLever.Kind.Reset) resetLever = l;
+            }
+            mixOutput = FindAnyObjectByType<MixingOutput>();
+            pultSlot = FindAnyObjectByType<PultTankSlot>();
+            foreach (var c in FindObjectsByType<PultControl>())
+                if (c.Control == PultControl.Kind.Gas) gasControl = c;
+            if (levers[0] == null || levers[1] == null || levers[2] == null || startLever == null || resetLever == null || mixOutput == null || pultSlot == null || gasControl == null)
+                Fail("Bedienelemente fehlen (Hebel, MISCHEN, RESET, Auslass, Tank-Steckplatz oder GAS)");
+        }
+
+        /// <summary>Mischen wie ein Spieler: RESET, jeden Hebel so oft ziehen wie die Dosis, dann MISCHEN drücken.</summary>
+        bool MixViaLevers(GameState s, Dose d)
+        {
+            if (startLever == null) return false;
+            if (s.mix.Total > 0) resetLever.Execute();
+            for (int i = 0; i < 3; i++)
+                for (int k = 0; k < d[i]; k++) levers[i].Execute();
+            if (s.mix.Key != d.Key)
+            {
+                Fail($"Hebel ergeben {s.mix.Key} statt {d.Key}");
+                return false;
+            }
+            startLever.Execute();
+            return MixingLogic.IsMixing(s);
+        }
+
+        /// <summary>Fertigen Tank vom Auslass ins Inventar nehmen (wie F am Auslass).</summary>
+        void TakeOutput(GameManager gm, GameState s)
+        {
+            var serum = s.mixOutput;
+            mixOutput.Execute();
+            if (s.mixOutput != null || !s.serums.Contains(serum)) Fail("Tank am Auslass ließ sich nicht nehmen");
+        }
+
+        /// <summary>
+        /// Sprühen wie ein Spieler: Tank im Inventar wählen, am Pult einsetzen (F), GAS-Hebel ziehen. Ein noch steckender
+        /// anderer Tank kommt vorher zurück ins Inventar.
+        /// </summary>
+        bool SprayViaPult(GameState s, int i, string what)
+        {
+            if (pultSlot == null || gasControl == null) return false;
+            var serum = s.serums[i];
+            if (s.pultTank != null)
+            {
+                pultSlot.Execute();
+                if (s.pultTank != null)
+                {
+                    Write(what + " abgelehnt: Pult-Tank lässt sich nicht entnehmen (Inventar voll)");
+                    return false;
+                }
+            }
+            PultTankLogic.SelectSlot(s, s.serums.IndexOf(serum));
+            pultSlot.Execute();
+            if (s.pultTank != serum)
+            {
+                Fail(what + ": Tank ließ sich nicht einsetzen");
+                return false;
+            }
+            gasControl.Execute();
+            bool ok = s.pultTank == null;
+            if (ok) Write(what + " (über Pult)");
+            else
+            {
+                // z. B. Türen noch offen: Tank wieder ins Inventar, später neuer Versuch
+                pultSlot.Execute();
+                Write(what + " abgelehnt: GAS ohne Wirkung, Tank zurück ins Inventar");
+            }
+            return ok;
+        }
+
+        /// <summary>Fehler im Ablauf über die Bedienelemente: zählt als Fehler im Ergebnis.</summary>
+        void Fail(string msg)
+        {
+            errors++;
+            Write("FEHLER " + msg);
         }
 
         bool Report(string what, Feedback fb)

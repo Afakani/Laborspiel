@@ -49,6 +49,8 @@ namespace PlanErfuellt
         public float mixTimer;
         /// <summary>Dosis, die gerade gemischt wird.</summary>
         public Dose? mixPending;
+        /// <summary>Zuletzt gemischte Dosis (Lochkarte am Mischprüfer, D197); null = noch nie gemischt.</summary>
+        public Dose? lastMix;
         /// <summary>Fertig gemischtes Serum: liegt am Auslass der Mischstation, bis es entnommen wird.</summary>
         public Serum mixOutput;
         /// <summary>Serum in der Zentrifuge bzw. Kryokammer (GDD 6.3, 6.4), sonst null.</summary>

@@ -119,6 +119,7 @@ namespace PlanErfuellt.EditorTools
                     AddLever(root, id, MixingLever.Kind.Start, 0);
                     AddLever(root, id, MixingLever.Kind.Reset, 0);
                     root.AddComponent<MixingOutput>().SetStationId(id);
+                    root.AddComponent<MixingRecipeCard>().SetStationId(id);
                     break;
                 case "gramophone": c = root.AddComponent<Gramophone>(); break;
                 case "tasting": c = root.AddComponent<TastingMachine>(); break;
@@ -135,6 +136,39 @@ namespace PlanErfuellt.EditorTools
                 default: return;
             }
             c.SetStationId(id);
+        }
+
+        /// <summary>
+        /// Lochkarte im linken Schlitz des Mischprüfers (D197): beige Karte, die nach vorn herausragt, mit 3 Lochreihen
+        /// (A, B, C) zu je MixingControls.LampsPerLever Plätzen. Öffentlich, damit eine bestehende Szene nachgerüstet werden kann.
+        /// </summary>
+        public static void BuildRecipeCard(MixingTerminal terminal, float px, float pz)
+        {
+            var v = terminal.transform;
+            var old = v.Find("RecipeCard");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var paper = BlockoutKit.Mat("RecipeCardPaper", M.Hex("#E8DDB5"), 0f, 0.35f);
+            var ink = BlockoutKit.Mat("TermBlack", M.Hex("#0D0D0D"), 0f, 0.3f);
+            const float W = 0.19f, D = 0.10f;
+            var card = BlockoutKit.Group(v, "RecipeCard", new Vector3(px - 0.18f, 1.05f, pz - 0.255f - D * 0.5f));
+            BlockoutKit.Box(card, "Paper", Vector3.zero, new Vector3(W, 0.004f, D), paper, false);
+            int n = MixingControls.LampsPerLever;
+            var holes = new GameObject[3 * n];
+            for (int row = 0; row < 3; row++)
+                for (int k = 0; k < n; k++)
+                {
+                    float x = (k - (n - 1) * 0.5f) * (W - 0.03f) / (n - 1);
+                    float z = -D * 0.5f + 0.022f + row * 0.025f;
+                    var h = BlockoutKit.Box(card, "Hole_" + "ABC"[row] + k, new Vector3(x, 0.0025f, z), new Vector3(0.011f, 0.001f, 0.011f), ink, false);
+                    h.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    holes[row * n + k] = h;
+                }
+            var so = new UnityEditor.SerializedObject(terminal);
+            so.FindProperty("card").objectReferenceValue = card;
+            var hp = so.FindProperty("holes");
+            hp.arraySize = holes.Length;
+            for (int i = 0; i < holes.Length; i++) hp.GetArrayElementAtIndex(i).objectReferenceValue = holes[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static void AddLever(GameObject root, string id, MixingLever.Kind kind, int index)
@@ -359,7 +393,7 @@ namespace PlanErfuellt.EditorTools
             var beigeD = BlockoutKit.Mat("TermBeigeDark", M.Hex("#998C6E"), 0f, 0.25f);
             var black = BlockoutKit.Mat("TermBlack", M.Hex("#0D0D0D"), 0f, 0.3f);
             var screenMat = BlockoutKit.Emissive("TermScreen", M.Hex("#04160A"), 0.35f, false);
-            float px = 3.15f, pz = -0.35f;
+            float px = MixingControls.TerminalX, pz = -0.35f;
             BlockoutKit.Box(v, "PcBase", new Vector3(px, 1.04f, pz), new Vector3(0.70f, 0.16f, 0.50f), beige);
             BlockoutKit.Box(v, "PcSlotA", new Vector3(px - 0.18f, 1.05f, pz - 0.255f), new Vector3(0.22f, 0.025f, 0.01f), black);
             BlockoutKit.Box(v, "PcSlotB", new Vector3(px + 0.06f, 1.05f, pz - 0.255f), new Vector3(0.22f, 0.025f, 0.01f), black);
@@ -390,6 +424,7 @@ namespace PlanErfuellt.EditorTools
             var tso = new UnityEditor.SerializedObject(terminal);
             tso.FindProperty("screen").objectReferenceValue = screenText;
             tso.ApplyModifiedPropertiesWithoutUndo();
+            BuildRecipeCard(terminal, px, pz);
 
             // Serum-Regal mit 6 Plätzen (Fläschchen je nach Regal sichtbar) ganz rechts auf dem langen Tisch
             const float RackX = 3.95f;

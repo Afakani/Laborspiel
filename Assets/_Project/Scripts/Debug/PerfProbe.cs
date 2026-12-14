@@ -12,8 +12,9 @@ namespace PlanErfuellt
     /// Leistungsmessung im Build (nur mit Startparameter -perflog): schreibt alle 5 s mittlere und schlechteste
     /// Frame-Zeit, CPU-Hauptthread, GPU-Zeit, Speicheranforderungen pro Bild, Draw Calls und Schattenwerfer ins Player.log.
     /// Für Vergleiche: -perfstart startet die Schicht ohne Einführung und klont eine Kuh, -perfnoshadows schaltet
-    /// Echtzeitschatten aus, -perfnossao die Umgebungsverdeckung. Im Development-Build zeichnet -perfprofile 10 s
-    /// Profiler-Daten nach perf.raw im Spielstand-Ordner auf.
+    /// Echtzeitschatten aus, -perfnossao die Umgebungsverdeckung, -perfquit N beendet das Spiel nach N Sekunden
+    /// (für den automatischen Test-Build). Im Development-Build zeichnet -perfprofile 10 s Profiler-Daten nach
+    /// perf.raw im Spielstand-Ordner auf.
     /// </summary>
     public class PerfProbe : MonoBehaviour
     {
@@ -25,6 +26,7 @@ namespace PlanErfuellt
         float timer, worst, sum, gpuSum, gcSum;
         int frames, gpuFrames;
         bool started, profiling, profiled;
+        float quitAt = float.PositiveInfinity;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -36,6 +38,15 @@ namespace PlanErfuellt
         }
 
         static bool Arg(string a) => Environment.GetCommandLineArgs().Contains(a);
+
+        /// <summary>Zahl hinter einem Startparameter (z. B. -perfquit 60), sonst 0.</summary>
+        static float ArgValue(string a)
+        {
+            var args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, a);
+            return i >= 0 && i + 1 < args.Length && float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out float v) ? v : 0f;
+        }
 
         void OnEnable()
         {
@@ -62,6 +73,12 @@ namespace PlanErfuellt
         void Update()
         {
             float now = Time.realtimeSinceStartup;
+            if (now >= quitAt)
+            {
+                quitAt = float.PositiveInfinity;
+                Quit();
+                return;
+            }
             if (!started && now > 3f)
             {
                 started = true;
@@ -110,6 +127,8 @@ namespace PlanErfuellt
 
         void Setup()
         {
+            float quitAfter = ArgValue("-perfquit");
+            if (quitAfter > 0f) quitAt = Time.realtimeSinceStartup + quitAfter;   // Echtzeit: läuft auch bei Pause weiter
             // Messung ohne Bildbegrenzung
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
@@ -140,6 +159,12 @@ namespace PlanErfuellt
                             if (f != null && f.name.Contains("Ambient")) f.SetActive(false);
                 Debug.Log("[Perf] SSAO aus");
             }
+        }
+
+        void Quit()
+        {
+            Debug.Log("[Perf] Ende");
+            Application.Quit();
         }
     }
 }

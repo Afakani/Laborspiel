@@ -14,6 +14,8 @@ namespace PlanErfuellt
         public float mixStart;
         /// <summary>Hebel-Reset-Knopf</summary>
         public float mixReset;
+        /// <summary>Rezeptkarte: letzte Mischung einstellen</summary>
+        public float mixRecall;
         public float rackHide;
         public float cloth;
         public float vodka;
