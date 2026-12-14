@@ -15,7 +15,12 @@ namespace PlanErfuellt
         public static bool CanCentrifuge(Serum s) =>
             s.stage == SerumStage.Raw || (!s.IsUltimate && !s.IsConcentrated && s.stage == SerumStage.Ready);
 
-        public static int FindForCentrifuge(GameState s) => s.serums.FindIndex(CanCentrifuge);
+        public static int FindForCentrifuge(GameState s)
+        {
+            if (s.selectedSerum >= 0 && s.selectedSerum < s.serums.Count && CanCentrifuge(s.serums[s.selectedSerum]))
+                return s.selectedSerum;
+            return s.serums.FindIndex(CanCentrifuge);
+        }
 
         /// <summary>Erstes passendes Serum aus dem Regal laden; die Drehzahl steigt ab jetzt.</summary>
         public static Feedback LoadCentrifuge(GameState s)
@@ -61,7 +66,12 @@ namespace PlanErfuellt
         public static bool CanFreeze(Serum s) =>
             s.stage == SerumStage.Centrifuged || (!s.IsUltimate && !s.frozen && s.stage == SerumStage.Ready);
 
-        public static int FindForCryo(GameState s) => s.serums.FindIndex(CanFreeze);
+        public static int FindForCryo(GameState s)
+        {
+            if (s.selectedSerum >= 0 && s.selectedSerum < s.serums.Count && CanFreeze(s.serums[s.selectedSerum]))
+                return s.selectedSerum;
+            return s.serums.FindIndex(CanFreeze);
+        }
 
         public static Feedback LoadCryo(GameState s, GameConfig cfg)
         {

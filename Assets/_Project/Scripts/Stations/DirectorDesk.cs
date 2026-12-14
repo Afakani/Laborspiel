@@ -29,6 +29,7 @@ namespace PlanErfuellt
             {
                 GM.Toast("ui.toasts.deskCaviar", ToastKind.Good, ("n", Mathf.RoundToInt(d.angerReduce)));
                 if (director != null) director.SayAny("director.deskThanks");
+                FindAnyObjectByType<UpperDirectorController>()?.CelebrateCaviar();
             }
             EventBus.RaiseStation("desk");
         }

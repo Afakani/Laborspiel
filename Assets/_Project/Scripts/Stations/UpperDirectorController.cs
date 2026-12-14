@@ -39,7 +39,39 @@ namespace PlanErfuellt
         float speakTimer;
         float gruntTimer = 8f;
         float gruntAnimTimer;
+        float happyTimer;
         float walkPhase;
+        bool rageCinematic;
+        Transform officerCap;
+        Vector3 capBasePos;
+
+        /// <summary>Zufriedene Jubel-Reaktion, wenn Kaviar oben auf dem Schreibtisch abgegeben wird (D195).</summary>
+        public void CelebrateCaviar()
+        {
+            happyTimer = 3.5f;
+            AudioService.Instance?.Play("ding", 0.85f, 0.7f);
+        }
+
+        /// <summary>Stellt den Direktor für die Wut-Cutscene vorn ans Geländer und dreht ihn voll auf (D194).</summary>
+        public Vector3 StartRageCinematic()
+        {
+            rageCinematic = true;
+            transform.position = Spots[0];
+            transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            speakTimer = 10f;
+            if (officerCap == null && head != null)
+            {
+                officerCap = head.Find("OfficerCap");
+                if (officerCap != null) capBasePos = officerCap.localPosition;
+            }
+            return transform.position;
+        }
+
+        public void EndRageCinematic()
+        {
+            rageCinematic = false;
+            if (officerCap != null) officerCap.localPosition = capBasePos;
+        }
 
         public void Setup(Transform bodyTf, Transform headTf, Transform lArm, Transform rArm, Transform lLeg, Transform rLeg,
             Transform lBrow, Transform rBrow, Transform mouthTf, GameObject veinGo, ParticleSystem steamPs, Renderer[] skins)
@@ -95,8 +127,44 @@ namespace PlanErfuellt
         {
             var gm = GameManager.Instance;
             if (gm == null || gm.State == null) return;
-            float dt = gm.Clock.DeltaTime;
+            float dt = rageCinematic ? Time.unscaledDeltaTime : gm.Clock.DeltaTime;
             if (dt <= 0f) return;
+
+            if (rageCinematic)
+            {
+                float rt = Time.unscaledTime;
+                transform.position = Spots[0];
+                transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+                if (legL != null) legL.localEulerAngles = Vector3.zero;
+                if (legR != null) legR.localEulerAngles = Vector3.zero;
+                if (body != null) body.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(rt * 22f) * 3.5f);
+                // Wildes anklagendes Zeigen & Fuchteln
+                if (armL != null) armL.localEulerAngles = new Vector3(-55f + Mathf.Sin(rt * 18f) * 26f, 0f, 18f);
+                if (armR != null) armR.localEulerAngles = new Vector3(-102f + Mathf.Sin(rt * 20f) * 14f, 0f, -10f);
+                if (mouth != null) mouth.localScale = new Vector3(1.25f, 2.2f + Mathf.Abs(Mathf.Sin(rt * 22f)) * 2.8f, 1f);
+                if (skinMat != null)
+                {
+                    if (skinMat.HasProperty("_BaseColor")) skinMat.SetColor("_BaseColor", SkinFurious);
+                    if (skinMat.HasProperty("_EmissionColor")) skinMat.SetColor("_EmissionColor", SkinFurious * (0.55f + 0.25f * Mathf.Sin(rt * 18f)));
+                }
+                if (browL != null) browL.localEulerAngles = new Vector3(0f, 0f, -38f);
+                if (browR != null) browR.localEulerAngles = new Vector3(0f, 0f, 38f);
+                if (angerVein != null)
+                {
+                    if (!angerVein.activeSelf) angerVein.SetActive(true);
+                    angerVein.transform.localScale = Vector3.one * (1.35f + Mathf.Sin(rt * 28f) * 0.35f);
+                }
+                if (angerSteam != null)
+                {
+                    var em = angerSteam.emission;
+                    em.rateOverTime = 38f;
+                }
+                if (head != null)
+                    head.localEulerAngles = new Vector3(10f, Mathf.Sin(rt * 48f) * 7f, Mathf.Cos(rt * 36f) * 3f);
+                if (officerCap != null)
+                    officerCap.localPosition = capBasePos + new Vector3(0f, Mathf.Abs(Mathf.Sin(rt * 14f)) * 0.09f, 0f);
+                return;
+            }
 
             if (player == null)
             {
@@ -107,6 +175,7 @@ namespace PlanErfuellt
             float anger01 = Mathf.Clamp01(gm.State.anger / Mathf.Max(1f, gm.Config.anger.max));
             speakTimer = Mathf.Max(0f, speakTimer - dt);
             gruntAnimTimer = Mathf.Max(0f, gruntAnimTimer - dt);
+            happyTimer = Mathf.Max(0f, happyTimer - dt);
 
             // Je wütender der Direktor wird, desto öfter knurrt/grummelt er (D185)
             gruntTimer -= dt;
@@ -157,10 +226,22 @@ namespace PlanErfuellt
             if (body != null)
                 body.localEulerAngles = new Vector3(0f, 0f, walking ? Mathf.Sin(walkPhase) * 4.2f : 0f);
 
-            bool yelling = speakTimer > 0f || gruntAnimTimer > 0f;
+            bool happy = happyTimer > 0f;
+            bool yelling = !happy && (speakTimer > 0f || gruntAnimTimer > 0f);
             float wave = yelling ? Mathf.Sin(Time.time * (11f + anger01 * 7f)) * (22f + anger01 * 24f) : (walking ? -legSwing * 0.45f : 0f);
-            if (armL != null) armL.localEulerAngles = new Vector3(yelling ? -32f + wave * 0.6f : wave, 0f, 12f);
-            if (armR != null) armR.localEulerAngles = new Vector3(yelling ? -72f - anger01 * 28f - wave : -wave, 0f, -12f);
+            if (happy)
+            {
+                float cheer = Mathf.Sin(Time.time * 12f) * 18f;
+                if (armL != null) armL.localEulerAngles = new Vector3(-135f + cheer, 0f, 18f);
+                if (armR != null) armR.localEulerAngles = new Vector3(-135f - cheer, 0f, -18f);
+                if (body != null) body.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(Time.time * 10f)) * 0.10f, 0f);
+            }
+            else
+            {
+                if (body != null) body.localPosition = Vector3.zero;
+                if (armL != null) armL.localEulerAngles = new Vector3(yelling ? -32f + wave * 0.6f : wave, 0f, 12f);
+                if (armR != null) armR.localEulerAngles = new Vector3(yelling ? -72f - anger01 * 28f - wave : -wave, 0f, -12f);
+            }
 
             // Mund reißt beim Brüllen/Knurren weit auf
             if (mouth != null)

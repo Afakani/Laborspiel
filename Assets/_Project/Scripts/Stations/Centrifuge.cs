@@ -54,10 +54,10 @@ namespace PlanErfuellt
             switch (r)
             {
                 case CentrifugeResult.TooEarly: GM.Toast("ui.toasts.centrifugeTooEarly", ToastKind.Warn); break;
-                case CentrifugeResult.Centrifuged: GM.Toast("ui.toasts.centrifugeDone", ToastKind.Good); break;
-                case CentrifugeResult.CentrifugedPerfect: GM.Toast("ui.toasts.centrifugePerfect", ToastKind.Good); break;
-                case CentrifugeResult.Concentrated: GM.Toast("ui.toasts.concNormal", ToastKind.Good); break;
-                case CentrifugeResult.ConcentratedPerfect: GM.Toast("ui.toasts.concPerfect", ToastKind.Good); break;
+                case CentrifugeResult.Centrifuged: GM.Toast("ui.toasts.centrifugeDone", ToastKind.Good); AudioService.Instance?.Play("ding", 0.95f, 0.7f); break;
+                case CentrifugeResult.CentrifugedPerfect: GM.Toast("ui.toasts.centrifugePerfect", ToastKind.Good); AudioService.Instance?.Play("ding", 1.25f, 0.95f); break;
+                case CentrifugeResult.Concentrated: GM.Toast("ui.toasts.concNormal", ToastKind.Good); AudioService.Instance?.Play("ding", 0.95f, 0.7f); break;
+                case CentrifugeResult.ConcentratedPerfect: GM.Toast("ui.toasts.concPerfect", ToastKind.Good); AudioService.Instance?.Play("ding", 1.25f, 0.95f); break;
             }
         }
     }

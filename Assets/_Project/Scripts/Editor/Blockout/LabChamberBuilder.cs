@@ -150,6 +150,11 @@ namespace PlanErfuellt.EditorTools
             var doors = root.AddComponent<ChamberDoors>();
             doors.Setup(parts.leftDoor, parts.rightDoor, parts.leftLamp, parts.rightLamp);
             chamberLogic.SetDoors(doors);
+            var exitSteam = LookDevChamberFx.Emitter(root.transform, "BeltExitSteam",
+                new Vector3(bendX, 1.35f, zOut - 0.35f), LookDevMaterials.Steam,
+                new Color(0.95f, 0.96f, 0.92f, 0.72f), 0.75f, 1.3f, 1.2f, 2.8f, 0.35f, 0.95f, -0.25f,
+                ParticleSystemShapeType.Box, new Vector3(1.6f, 0.6f, 0.3f), 2.1f);
+            chamberLogic.SetExitSteam(exitSteam);
             var fire = root.AddComponent<ChamberFire>();
             var fireLights = new System.Collections.Generic.List<Light>(parts.nozzleLights) { light };
             fire.Setup(parts.fire, parts.fireLight, fireLights.ToArray(), parts.nozzleCones.ToArray(), gasFx, parts.fog);

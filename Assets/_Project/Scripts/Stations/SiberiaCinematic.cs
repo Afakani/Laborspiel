@@ -28,6 +28,11 @@ namespace PlanErfuellt
         Vector3 shutterPos, shutterScale;
         float t = -1f;
         int step;
+        bool rageMode;
+        bool rageSecondGrunt;
+        UpperDirectorController upperDirector;
+        Vector3 rageDirPos;
+        const float RageIntroSec = 3.8f;
 
         public void Setup(Camera camera, Transform shutterTf, Light light, Transform[] figures, Transform[] left, Transform[] right,
             GameObject overlayRoot, RectTransform top, RectTransform bottom, Image fadeImage, TMP_Text subtitleText)
@@ -54,10 +59,22 @@ namespace PlanErfuellt
             Show(false);
         }
 
-        void OnEnable() => EventBus.Arrest += Begin;
-        void OnDisable() => EventBus.Arrest -= Begin;
+        void OnEnable()
+        {
+            EventBus.Arrest += BeginSiberia;
+            EventBus.DirectorRageArrest += BeginRage;
+        }
 
-        void Begin()
+        void OnDisable()
+        {
+            EventBus.Arrest -= BeginSiberia;
+            EventBus.DirectorRageArrest -= BeginRage;
+        }
+
+        void BeginSiberia() => Begin(false);
+        void BeginRage() => Begin(true);
+
+        void Begin(bool rage)
         {
             var gm = GameManager.Instance;
             var c = gm.Config.siberia;
@@ -68,10 +85,24 @@ namespace PlanErfuellt
             barBottom.anchorMax = new Vector2(1f, c.letterbox);
             cam.fieldOfView = c.camFov;
             subtitle.text = "";
+            rageMode = rage;
+            rageSecondGrunt = false;
             t = 0f;
             step = 0;
             Show(true);
-            Pose(0f, c);
+            if (rageMode)
+            {
+                upperDirector = FindAnyObjectByType<UpperDirectorController>();
+                rageDirPos = upperDirector != null ? upperDirector.StartRageCinematic() : new Vector3(-5.5f, 3.63f, 4.0f);
+                string rageLine = gm.Texts.Get("siberia.directorRage");
+                subtitle.text = gm.Texts.Get("ui.hud.subtitleSpeaker") + rageLine;
+                AudioService.Instance?.Play("director_grunt", 1.12f, 1.0f);
+                PoseRage(0f);
+            }
+            else
+            {
+                Pose(0f, c);
+            }
         }
 
         void Show(bool on)
@@ -94,32 +125,65 @@ namespace PlanErfuellt
             var gm = GameManager.Instance;
             var c = gm.Config.siberia;
             t += Time.unscaledDeltaTime;
-            Pose(t, c);
 
-            // Ereignisse in Reihenfolge
-            if (step == 0 && t >= c.directorSec)
+            // Phase 1 (nur bei 100 % Wut): kurzer Zoom hoch zum dampfenden, knallroten Direktor am Geländer (D194)
+            if (rageMode && t < RageIntroSec)
+            {
+                if (!rageSecondGrunt && t >= 1.65f)
+                {
+                    rageSecondGrunt = true;
+                    AudioService.Instance?.Play("director_grunt", 1.18f, 1.0f);
+                }
+                PoseRage(t);
+                return;
+            }
+
+            float gt = rageMode ? t - RageIntroSec : t;
+            Pose(gt, c);
+
+            // Ereignisse am Rolltor TOR 3 in Reihenfolge
+            if (step == 0 && gt >= c.directorSec)
             {
                 step++;
-                string line = gm.Texts.Get("siberia.director");
-                var director = FindAnyObjectByType<Director>();
-                if (director != null) director.Say(line);
-                subtitle.text = gm.Texts.Get("ui.hud.subtitleSpeaker") + line;
+                if (!rageMode)
+                {
+                    string line = gm.Texts.Get("siberia.director");
+                    var director = FindAnyObjectByType<Director>();
+                    if (director != null) director.Say(line);
+                    subtitle.text = gm.Texts.Get("ui.hud.subtitleSpeaker") + line;
+                }
             }
-            if (step == 1 && t >= c.openStartSec)
+            if (step == 1 && gt >= c.openStartSec)
             {
                 step++;
                 if (AudioService.Instance != null) AudioService.Instance.Play("crank", 0.6f);
             }
-            if (step == 2 && t >= c.line1Sec) Line(0, gm);
-            if (step == 3 && t >= c.line2Sec) Line(1, gm);
-            if (step == 4 && t >= c.endSec)
+            if (step == 2 && gt >= c.line1Sec) Line(0, gm);
+            if (step == 3 && gt >= c.line2Sec) Line(1, gm);
+            if (step == 4 && gt >= c.endSec)
             {
                 step++;
                 t = -1f;
                 Show(false);
+                if (upperDirector != null) upperDirector.EndRageCinematic();
                 if (hud != null) hud.alpha = 1f;
-                DayCycle.Instance.GameOver(GameOverKind.Siberia);
+                DayCycle.Instance.GameOver(rageMode ? GameOverKind.Fired : GameOverKind.Siberia);
             }
+        }
+
+        void PoseRage(float time)
+        {
+            float fadeIn = 1f - Mathf.Clamp01(time / 0.35f);
+            float cutBlink = Mathf.Clamp01((time - (RageIntroSec - 0.18f)) / 0.18f);
+            fade.color = new Color(0f, 0f, 0f, Mathf.Max(fadeIn, cutBlink));
+
+            float k = Smooth(Mathf.Clamp01(time / RageIntroSec));
+            var look = rageDirPos + new Vector3(0f, 1.85f, 0f);
+            var startPos = rageDirPos + new Vector3(0f, 1.05f, -3.6f);
+            var endPos = rageDirPos + new Vector3(0f, 1.65f, -1.75f);
+            var shake = new Vector3(Mathf.Sin(time * 42f), Mathf.Cos(time * 37f), 0f) * (0.04f * (0.4f + k));
+            cam.transform.position = Vector3.Lerp(startPos, endPos, k) + shake;
+            cam.transform.rotation = Quaternion.LookRotation(look - cam.transform.position);
         }
 
         /// <summary>Debug/Test: zu einem Zeitpunkt der laufenden Sequenz springen.</summary>

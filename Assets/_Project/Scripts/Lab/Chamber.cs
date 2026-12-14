@@ -18,6 +18,7 @@ namespace PlanErfuellt
         [SerializeField] AnimalLabel label;
         [SerializeField] Light glowLight;
         [SerializeField] ChamberDoors doors;
+        [SerializeField] ParticleSystem exitSteam;
 
         readonly AnimalStats stats = new AnimalStats();
         readonly List<RiskEvent> riskEvents = new List<RiskEvent>();
@@ -28,6 +29,7 @@ namespace PlanErfuellt
         bool labelBuilt;
         AnimalVisuals model;
         float x, exitZ, drop, pop = 1f, sink, destroyTimer;
+        float spinVel, spinAngle, spinHold;
 
         GameManager GM => GameManager.Instance;
         GameState S => GM.State;
@@ -89,6 +91,7 @@ namespace PlanErfuellt
 
         /// <summary>Hubtüren (Look-Pass). Ohne Türen läuft das Tier wie im Prototyp direkt durch.</summary>
         public void SetDoors(ChamberDoors d) => doors = d;
+        public void SetExitSteam(ParticleSystem ps) => exitSteam = ps;
 
         void Start()
         {
@@ -285,6 +288,21 @@ namespace PlanErfuellt
             float y = a.standY + stats.floatHeight + bob + (State == AnimalState.Enter ? drop : 0f) - (State == AnimalState.Destroy ? sink : 0f);
             model.transform.localPosition = new Vector3(x - CenterX, y, exitZ);
 
+            // Alberner Zentrifugen-Kreisel: Tier dreht sich nach zentrifugiertem Serum wie verrückt um sich selbst (D195)
+            if (spinVel > 1f)
+            {
+                if (spinHold > 0f) spinHold -= dt;
+                else spinVel = Mathf.Max(0f, spinVel - dt * 185f);
+                spinAngle = (spinAngle + spinVel * dt) % 360f;
+                float tilt = Mathf.Clamp(spinVel / 55f, 0f, 12f);
+                float rad = spinAngle * Mathf.Deg2Rad * 2f;
+                model.transform.localRotation = Quaternion.Euler(Mathf.Sin(rad) * tilt * 0.65f, spinAngle, Mathf.Cos(rad) * tilt);
+            }
+            else if (model.transform.localRotation != Quaternion.identity)
+            {
+                model.transform.localRotation = Quaternion.Slerp(model.transform.localRotation, Quaternion.identity, Mathf.Min(1f, dt * 8f));
+            }
+
             glowLight.color = model.GlowColor;
             glowLight.intensity = model.Glow * v.lightFactor * model.Pulse * model.GlowBoost;
             glowLight.enabled = glowLight.intensity > 0.01f;
@@ -372,6 +390,10 @@ namespace PlanErfuellt
             model.ResetLook();
             x = CloneX;
             exitZ = 0f;
+            spinVel = 0f;
+            spinAngle = 0f;
+            spinHold = 0f;
+            model.transform.localRotation = Quaternion.identity;
             pop = 0f;
             drop = Cfg.animal.enterDropHeight;
             sink = 0f;
@@ -425,6 +447,16 @@ namespace PlanErfuellt
             S.lastSprayed = serum;
             EventBus.RaiseLeverPulled(0);
             EventBus.RaiseSerumSprayed(SerumTexts.Color(serum, Cfg));
+
+            // Zentrifugiertes oder Ultimativ-Serum: Tier dreht sich wie ein Kreisel um den eigenen Mittelpunkt (D195)
+            if (serum.IsConcentrated || serum.stage == SerumStage.Centrifuged || serum.IsUltimate)
+            {
+                float speed = serum.IsUltimate
+                    ? 1080f
+                    : 380f + serum.conc * 540f + Mathf.Min(10, serum.dose.Total) * 32f;
+                spinVel = Mathf.Max(spinVel, speed) + (spinVel > 10f ? 150f : 0f);
+                spinHold = serum.IsUltimate ? 6.0f : 4.2f;
+            }
 
             if (serum.IsUltimate)
             {
@@ -507,6 +539,9 @@ namespace PlanErfuellt
             float meat = stats.Meat(Cfg);
             float quality = stats.Quality(Cfg);
             Production.Deliver(S, Cfg, 'f', meat, quality);
+            if (exitSteam != null) exitSteam.Emit(24);
+            AudioService.Instance?.Play("steam", 1.05f, 0.65f);
+            AudioService.Instance?.Play("ding", 0.95f, 0.45f);
             GM.Toast("ui.toasts.processed", ToastKind.Good, ("n", meat.ToString("0.0", German)));
             Records.Report(RecordLogic.Rate, stats.maxRate);
             Records.Report(RecordLogic.Meat, meat);

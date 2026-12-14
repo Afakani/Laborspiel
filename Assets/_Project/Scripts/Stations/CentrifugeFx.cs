@@ -8,6 +8,7 @@ namespace PlanErfuellt
     /// </summary>
     public class CentrifugeFx : MonoBehaviour
     {
+        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
 
         [SerializeField] Transform rotor;
@@ -23,6 +24,7 @@ namespace PlanErfuellt
         MaterialPropertyBlock mpb;
         Vector3 housingPos;
         CameraShake shake;
+        Renderer[] tubeRenderers = new Renderer[0];
 
         public void Setup(Transform rotorT, Transform housingT, Renderer lampR, ParticleSystem shardFx, ParticleSystem acidFx)
         {
@@ -38,6 +40,13 @@ namespace PlanErfuellt
             mpb = new MaterialPropertyBlock();
             housingPos = housing.localPosition;
             shake = FindAnyObjectByType<CameraShake>();
+            if (rotor != null)
+            {
+                var list = new System.Collections.Generic.List<Renderer>();
+                foreach (var r in rotor.GetComponentsInChildren<Renderer>(true))
+                    if (r.name == "Tube") list.Add(r);
+                tubeRenderers = list.ToArray();
+            }
         }
 
         void OnEnable() => EventBus.Machine += OnMachine;
@@ -73,6 +82,21 @@ namespace PlanErfuellt
             lamp.GetPropertyBlock(mpb);
             mpb.SetColor(EmissionId, c * k);
             lamp.SetPropertyBlock(mpb);
+
+            // Röhrchen im Rotor in Farbe des eingelegten Serums leuchten lassen (D195)
+            if (job != null && job.serum != null && tubeRenderers.Length > 0)
+            {
+                var sc = SerumTexts.Color(job.serum, cfg);
+                float boost = 0.7f + rpm * 1.4f;
+                foreach (var tr in tubeRenderers)
+                {
+                    if (tr == null) continue;
+                    tr.GetPropertyBlock(mpb);
+                    mpb.SetColor(BaseColorId, sc);
+                    mpb.SetColor(EmissionId, sc * boost);
+                    tr.SetPropertyBlock(mpb);
+                }
+            }
         }
     }
 }

@@ -43,6 +43,7 @@ namespace PlanErfuellt
         public static event Action<GameOverKind> GameOver;
         /// <summary>Spielende Sibirien beginnt (Zwischensequenz am Rolltor).</summary>
         public static event Action Arrest;
+        public static event Action DirectorRageArrest;
         public static event Action<MachineEvent> Machine;
         public static event Action<UltimateSerum, bool> UltimateSprayed;
         public static event Action<string> Station;
@@ -85,6 +86,7 @@ namespace PlanErfuellt
         /// <summary>Spielende (Endbildschirm).</summary>
         public static void RaiseGameOver(GameOverKind kind) => GameOver?.Invoke(kind);
         public static void RaiseArrest() => Arrest?.Invoke();
+        public static void RaiseDirectorRageArrest() => DirectorRageArrest?.Invoke();
         /// <summary>Zentrifuge oder Kryokammer meldet etwas (Überdrehzahl, fertig, Eisblock …).</summary>
         public static void RaiseMachine(MachineEvent e) => Machine?.Invoke(e);
         /// <summary>Ultimatives Serum wurde aufs Tier gesprüht (first = erstes Mal im Spiel, GDD 10).</summary>
@@ -128,6 +130,7 @@ namespace PlanErfuellt
             Overfulfilled = null;
             GameOver = null;
             Arrest = null;
+            DirectorRageArrest = null;
         }
     }
 }

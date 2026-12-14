@@ -240,7 +240,9 @@ namespace PlanErfuellt
             }
             if (r.fired && !s.levelMode)
             {
-                GameOver(GameOverKind.Fired);
+                // Direktor rastet oben aus und ruft persönlich die Stasi (D194)
+                SetMode(DayMode.Arrest);
+                EventBus.RaiseDirectorRageArrest();
                 return;
             }
             finalAfterDay = r.final;
@@ -356,7 +358,11 @@ namespace PlanErfuellt
                 Handle(e);
                 if (Mode != DayMode.Play) return;
             }
-            if (!s.levelMode && s.anger >= cfg.anger.max) GameOver(GameOverKind.Fired);
+            if (!s.levelMode && s.anger >= cfg.anger.max)
+            {
+                SetMode(DayMode.Arrest);
+                EventBus.RaiseDirectorRageArrest();
+            }
         }
 
         void Handle(DayEvent e)
