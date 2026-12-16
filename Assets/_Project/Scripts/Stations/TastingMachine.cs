@@ -3,48 +3,46 @@ using UnityEngine;
 namespace PlanErfuellt
 {
     /// <summary>
-    /// Verkostungsautomat (GDD 6.6), ab Plan 2: gegen Gebühr Siegel „STAATLICH GEPRÜFT“ (+Qualität) und ein Spruch
-    /// je nach Qualität. Der Stempel bewegt sich (TastingFx).
+    /// Verkostungsautomat (D201): Eigenes Serum aus dem gewählten Inventar-Slot selbst verkosten!
+    /// Löst je nach Mischung (A = Wachstum, B = Laktation, C = Stabilisator, bis 4×4) lustige Ego-Effekte aus
+    /// (Größe, Verlangsamung, Kotzen, Regenbogen-Bildschirm). Ab Plan 1 frei nutzbar.
     /// </summary>
     public class TastingMachine : Interactable
     {
         public override InteractAction Action => InteractAction.Carry;
 
-        Chamber chamber;
-
-        Chamber Chamber => chamber != null ? chamber : chamber = FindAnyObjectByType<Chamber>();
-
         public override void GetPrompt(out string text, out bool canUse, out float holdTime)
         {
-            var t = Cfg.machinesFixed.tasting;
-            if (State.planIdx < t.unlockPlanIdx)
+            var serum = PultTankLogic.SelectedSerum(State);
+            if (serum == null)
             {
-                text = Texts.Format("ui.prompts.tastingLocked", ("n", t.unlockPlanIdx + 1));
+                text = "Verkostung – Serum-Tank im Inventar wählen (1–6)";
                 canUse = false;
                 holdTime = DisabledHold;
                 return;
             }
-            var c = Chamber;
-            if (c != null && c.State == AnimalState.Ok && c.Stats.stamped)
-            {
-                text = Texts.Get("ui.prompts.tastingDone");
-                canUse = false;
-                holdTime = DisabledHold;
-                return;
-            }
-            text = Texts.Format("ui.prompts.tasting", ("cost", t.cost), ("bonus", t.qualityBonus));
-            canUse = c != null && c.State == AnimalState.Ok;
-            holdTime = canUse ? Cfg.interaction.hold.tasting : DisabledHold;
+            string formula = serum.IsUltimate ? serum.ultimateId : $"{serum.dose.A}-{serum.dose.B}-{serum.dose.C}";
+            text = $"Serum selbst verkosten ({formula})";
+            canUse = true;
+            holdTime = Cfg.interaction.hold.tasting;
         }
 
         public override void Execute()
         {
-            var c = Chamber;
-            if (c == null) return;
-            if (!StationLogic.Taste(State, Cfg, c.Stats, c.State == AnimalState.Ok).Report(GM)) return;
-            float q = c.Stats.Quality(Cfg);
-            GM.Toast("ui.toasts.tasting", ToastKind.Good, ("text", Texts.Pick(StationLogic.TastingList(q, Cfg))),
-                ("n", Mathf.RoundToInt(Cfg.machinesFixed.tasting.qualityBonus)));
+            var serum = PultTankLogic.SelectedSerum(State);
+            if (serum == null) return;
+            // Tank aus dem Inventar verbrauchen (im Kreativ-Modus bleibt der Tank erhalten)
+            if (!State.creativeMode && State.selectedSerum >= 0 && State.selectedSerum < State.serums.Count)
+                State.serums.RemoveAt(State.selectedSerum);
+
+            var fx = SerumTastingLogic.Evaluate(serum);
+            PlayerSerumEffects.Instance?.Apply(fx);
+
+            var kind = fx.ultimate || fx.soberCure ? ToastKind.Good
+                : fx.neutralized ? ToastKind.Info
+                : fx.effB >= 2 ? ToastKind.Bad
+                : ToastKind.Info;
+            EventBus.RaiseToast(fx.toast, kind);
             EventBus.RaiseStation("tasting");
         }
     }

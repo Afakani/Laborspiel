@@ -33,41 +33,76 @@ namespace PlanErfuellt
                 });
             }
 
-            // Geheimakte
+            // Geheimakte (entdeckte + „???“-Platzhalter für unentdeckte als Sammler-Motivation, D200)
             foreach (var u in cfg.ultimates)
             {
-                if (!s.discoveredRecipes.Contains("U:" + u.id)) continue;
                 var r = u.Recipe;
-                list.Add(new LogbookEntry
+                if (s.discoveredRecipes.Contains("U:" + u.id))
                 {
-                    section = LogbookSection.Secret,
-                    title = u.displayName,
-                    sub = t.Format("ui.logbook.secretRecipe", ("a", r.A), ("b", r.B), ("c", r.C)),
-                    pros = new List<string>(u.pros),
-                    cons = new List<string>(u.cons),
-                    sketch = r,
-                    kind = AnimalKind.Cow,
-                    ultimateId = u.id
-                });
+                    list.Add(new LogbookEntry
+                    {
+                        section = LogbookSection.Secret,
+                        title = u.displayName,
+                        sub = t.Format("ui.logbook.secretRecipe", ("a", r.A), ("b", r.B), ("c", r.C)),
+                        pros = new List<string>(u.pros),
+                        cons = new List<string>(u.cons),
+                        sketch = r,
+                        kind = AnimalKind.Cow,
+                        ultimateId = u.id
+                    });
+                }
+                else
+                {
+                    list.Add(new LogbookEntry
+                    {
+                        section = LogbookSection.Secret,
+                        title = "??? (Geheimprojekt)",
+                        sub = $"Noch versiegelt · Hinweis: Gesamtdosis {r.Total}",
+                        pros = new List<string> { "Geheime Kombination aus A-17, B-08 und C-04 finden, um diese Akte zu öffnen." },
+                        cons = new List<string>(),
+                        sketch = Dose.Zero,
+                        kind = AnimalKind.Cow,
+                        ultimateId = u.id,
+                        locked = true
+                    });
+                }
             }
 
-            // Kuriositäten
+            // Kuriositäten (entdeckte + „???“-Platzhalter mit Tier-Hinweis)
             foreach (var f in cfg.funRecipes)
             {
-                if (!s.foundFunRecipes.Contains(f.id)) continue;
                 var d = new Dose(f.total[0], f.total[1], f.total[2]);
-                list.Add(new LogbookEntry
+                if (s.foundFunRecipes.Contains(f.id))
                 {
-                    section = LogbookSection.Curiosity,
-                    title = f.displayName,
-                    sub = t.Format("ui.logbook.funLine", ("kind", t.Get(f.animal == AnimalKind.Cow ? "ui.common.kindCow" : "ui.common.kindHen")),
-                        ("a", d.A), ("b", d.B), ("c", d.C)),
-                    pros = new List<string>(f.pros),
-                    cons = new List<string>(f.cons),
-                    sketch = d,
-                    kind = f.animal,
-                    funId = f.id
-                });
+                    list.Add(new LogbookEntry
+                    {
+                        section = LogbookSection.Curiosity,
+                        title = f.displayName,
+                        sub = t.Format("ui.logbook.funLine", ("kind", t.Get(f.animal == AnimalKind.Cow ? "ui.common.kindCow" : "ui.common.kindHen")),
+                            ("a", d.A), ("b", d.B), ("c", d.C)),
+                        pros = new List<string>(f.pros),
+                        cons = new List<string>(f.cons),
+                        sketch = d,
+                        kind = f.animal,
+                        funId = f.id
+                    });
+                }
+                else
+                {
+                    string kindName = t.Get(f.animal == AnimalKind.Cow ? "ui.common.kindCow" : "ui.common.kindHen");
+                    list.Add(new LogbookEntry
+                    {
+                        section = LogbookSection.Curiosity,
+                        title = "??? (Kuriosität)",
+                        sub = $"Noch unentdeckt · Versuchstier: {kindName}",
+                        pros = new List<string> { $"Experimentiere mit ungewöhnlichen Mischungen an diesem Tier ({d.Total} Dosen gesamt)." },
+                        cons = new List<string>(),
+                        sketch = Dose.Zero,
+                        kind = f.animal,
+                        funId = f.id,
+                        locked = true
+                    });
+                }
             }
 
             // Rekordtafel

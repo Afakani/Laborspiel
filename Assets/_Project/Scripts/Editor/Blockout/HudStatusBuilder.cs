@@ -11,12 +11,12 @@ namespace PlanErfuellt.EditorTools
     /// </summary>
     public static class HudStatusBuilder
     {
-        static readonly Color Panel = new Color(0.094f, 0.055f, 0.039f, 0.9f);
-        static readonly Color Red = new Color(0.82f, 0.1f, 0.1f);
+        static readonly Color Panel = new Color(0.06f, 0.05f, 0.04f, 0.88f);
+        static readonly Color Red = new Color(0.76f, 0.14f, 0.12f, 0.92f);
         static readonly Color Cream = new Color(0.96f, 0.93f, 0.82f);
-        static readonly Color Muted = new Color(0.79f, 0.66f, 0.54f);
+        static readonly Color Muted = new Color(0.74f, 0.66f, 0.54f);
         static readonly Color Gold = new Color(1f, 0.82f, 0.29f);
-        static readonly Color Line = new Color(0.48f, 0.35f, 0.23f);
+        static readonly Color Trim = new Color(0.46f, 0.37f, 0.23f, 0.72f);
 
         static TMP_FontAsset font, mono;
 
@@ -29,26 +29,35 @@ namespace PlanErfuellt.EditorTools
 
         static void BuildTopBar(Transform canvas)
         {
-            var bar = Rect(canvas, "TopBar", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 56f));
-            bar.gameObject.AddComponent<Image>().color = Panel;
-            var under = Rect(bar, "RedLine", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 3f));
-            under.gameObject.AddComponent<Image>().color = Red;
+            // Schlanke durchgehende Kopfleiste (36 px, D196): unter 40 px bleibt sie frei vom klobigen 9-Slice-Schild
+            var bar = Rect(canvas, "TopBar", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 36f));
+            var barImg = bar.gameObject.AddComponent<Image>();
+            barImg.color = Panel;
+            barImg.raycastTarget = false;
 
-            var logoBg = Rect(bar, "LogoBg", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(20f, 0f), new Vector2(64f, 34f));
-            logoBg.gameObject.AddComponent<Image>().color = Red;
-            var logo = Text(logoBg, "Logo", 22, Color.white, Vector2.zero, new Vector2(64f, 34f), TextAlignmentOptions.Center, font, new Vector2(0.5f, 0.5f));
-            var brand = Text(bar, "Brand", 20, Cream, new Vector2(96f, 0f), new Vector2(520f, 40f), TextAlignmentOptions.Left, font, new Vector2(0f, 0.5f));
-            brand.characterSpacing = 6f;
+            // Dezente Messing-Unterkante + schmaler Sowjet-Rot-Akzent ganz links
+            var under = Rect(bar, "TrimLine", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 2f));
+            var underImg = under.gameObject.AddComponent<Image>();
+            underImg.color = Trim;
+            underImg.raycastTarget = false;
 
-            var cashLabel = Text(bar, "CashLabel", 16, Muted, new Vector2(-150f, 0f), new Vector2(80f, 40f), TextAlignmentOptions.Right, font, new Vector2(0.5f, 0.5f));
-            var cash = Text(bar, "Cash", 30, Gold, new Vector2(10f, 0f), new Vector2(220f, 44f), TextAlignmentOptions.Left, mono, new Vector2(0.5f, 0.5f));
-            var rate = Text(bar, "Rate", 18, Gold, new Vector2(170f, 0f), new Vector2(140f, 40f), TextAlignmentOptions.Left, mono, new Vector2(0.5f, 0.5f));
+            var accent = Rect(bar, "LeftAccent", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(4f, 0f));
+            var accentImg = accent.gameObject.AddComponent<Image>();
+            accentImg.color = Red;
+            accentImg.raycastTarget = false;
 
-            var day = Text(bar, "Day", 18, Cream, new Vector2(-170f, 0f), new Vector2(220f, 40f), TextAlignmentOptions.Right, font, new Vector2(1f, 0.5f));
-            var plan = Text(bar, "Plan", 18, Cream, new Vector2(-24f, 0f), new Vector2(140f, 40f), TextAlignmentOptions.Right, font, new Vector2(1f, 0.5f));
+            // Links: TAG 1 · PLAN 1/5 (oder im Level-Modus LEVEL n/max + Fortschritt)
+            var leftInfo = Text(bar, "LeftInfo", 18, Cream, new Vector2(20f, 0f), new Vector2(560f, 32f), TextAlignmentOptions.Left, font, new Vector2(0f, 0.5f));
+            leftInfo.characterSpacing = 1.5f;
 
-            // Geld-Zahlen steigen rechts neben der Rate auf (MoneyPopupUI)
-            var popup = Text(bar, "MoneyPopup", 24, Gold, new Vector2(330f, -14f), new Vector2(200f, 34f), TextAlignmentOptions.Left, mono, new Vector2(0.5f, 0.5f));
+            // Mitte: Restzeit (prominent, Farbcodierung zur Laufzeit)
+            var clock = Text(bar, "Clock", 22, Cream, new Vector2(0f, 0f), new Vector2(160f, 32f), TextAlignmentOptions.Center, mono, new Vector2(0.5f, 0.5f));
+
+            // Rechts: aktive Rate (wenn > 0) + Geld (oder ∞ SM · KREATIV) in einem rechtsbündigen Feld für perfekten Abstand
+            var cash = Text(bar, "Cash", 19, Gold, new Vector2(-20f, 0f), new Vector2(460f, 32f), TextAlignmentOptions.Right, mono, new Vector2(1f, 0.5f));
+
+            // Geld-Zahlen steigen rechts unterhalb der Kasse auf (MoneyPopupUI)
+            var popup = Text(bar, "MoneyPopup", 20, Gold, new Vector2(-20f, -34f), new Vector2(220f, 30f), TextAlignmentOptions.Right, mono, new Vector2(1f, 0.5f));
             var pop = bar.gameObject.AddComponent<MoneyPopupUI>();
             var pso = new SerializedObject(pop);
             pso.FindProperty("template").objectReferenceValue = popup;
@@ -56,13 +65,9 @@ namespace PlanErfuellt.EditorTools
 
             var hud = bar.gameObject.AddComponent<HudTopBar>();
             var so = new SerializedObject(hud);
-            so.FindProperty("logo").objectReferenceValue = logo;
-            so.FindProperty("brand").objectReferenceValue = brand;
-            so.FindProperty("cashLabel").objectReferenceValue = cashLabel;
+            so.FindProperty("leftInfo").objectReferenceValue = leftInfo;
+            so.FindProperty("clock").objectReferenceValue = clock;
             so.FindProperty("cash").objectReferenceValue = cash;
-            so.FindProperty("rate").objectReferenceValue = rate;
-            so.FindProperty("day").objectReferenceValue = day;
-            so.FindProperty("plan").objectReferenceValue = plan;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

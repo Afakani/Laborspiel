@@ -27,6 +27,12 @@ namespace PlanErfuellt
 
         /// <summary>Faktor auf die Laufgeschwindigkeit (Infektion: schnell/bleischwer).</summary>
         public float SpeedMultiplier { get; set; } = 1f;
+        /// <summary>Zusätzliche Effekte durch Selbst-Verkostung eigener Seren (D201).</summary>
+        public float TastingSpeedMultiplier { get; set; } = 1f;
+        public float TastingHeightOffset { get; set; }
+        public float TastingWobbleDeg { get; set; }
+        public float TastingWobbleFreq { get; set; } = 1.6f;
+        public float TastingFovOffset { get; set; }
         /// <summary>Steuerung invertiert (Infektion).</summary>
         public bool InvertControls { get; set; }
         /// <summary>Schwanken der Kamera in Grad (Infektion „Der Boden schwankt“) und Frequenz.</summary>
@@ -38,6 +44,7 @@ namespace PlanErfuellt
         public bool IsMoving { get; private set; }
         public float BobPhase => bobPhase;
         public Camera Camera => cam;
+        public Transform CameraRig => cameraRig;
 
         void Awake()
         {
@@ -89,8 +96,8 @@ namespace PlanErfuellt
             }
 
             float inv = InvertControls ? -1f : 1f;
-            // Sprinten mit Shift (eigener Faktor aus player.sprintMultiplier), zusätzlich zu Infektionseffekten
-            float mf = SpeedMultiplier * (InputReader.SprintHeld ? P.sprintMultiplier : 1f);
+            // Sprinten mit Shift (eigener Faktor aus player.sprintMultiplier), zusätzlich zu Infektions- & Verkostungseffekten
+            float mf = SpeedMultiplier * TastingSpeedMultiplier * (InputReader.SprintHeld ? P.sprintMultiplier : 1f);
 
             // Drehen: Tasten (zeitbasiert) und Maus (pixelbasiert)
             yaw += InputReader.Turn * P.turnSpeedDeg * dt * inv * (mf > 1f ? P.fastTurnBoost : 1f);
@@ -130,7 +137,14 @@ namespace PlanErfuellt
             ClampToArea();
             IsMoving = vel.sqrMagnitude > 0.01f;
             sideSpeed = m.x * P.walkSpeed * mf;
-            if (IsMoving) bobPhase += dt * P.bob.phaseSpeed * mf;
+            if (IsMoving)
+            {
+                float prevSin = Mathf.Sin(bobPhase);
+                bobPhase += dt * P.bob.phaseSpeed * mf;
+                // Leise Schrittgeräusche synchron zum Tiefpunkt des Kopfwippens (04_Game_Feel.pdf, D204)
+                if (grounded && prevSin >= -0.75f && Mathf.Sin(bobPhase) < -0.75f)
+                    AudioService.Instance?.Play("step", 1f, 0.28f);
+            }
         }
 
         void LateUpdate()
@@ -145,16 +159,22 @@ namespace PlanErfuellt
             roll = Mathf.Lerp(roll, -sideSpeed * b.rollPerSpeedDeg, Mathf.Min(1f, dt * b.rollSmoothing));
             cameraRig.localPosition = new Vector3(
                 Mathf.Cos(bobPhase * 0.5f) * b.ampX * bobAmp,
-                eyeHeight + Mathf.Sin(bobPhase) * b.ampY * bobAmp + Mathf.Sin(t * b.breatheFreq) * b.breatheAmp,
+                eyeHeight + TastingHeightOffset + Mathf.Sin(bobPhase) * b.ampY * bobAmp + Mathf.Sin(t * b.breatheFreq) * b.breatheAmp,
                 0f) + ShakeOffset;
-            float wobble = WobbleDeg * Mathf.Sin(t * WobbleFreq * Mathf.PI * 2f);
+            float wobble = WobbleDeg * Mathf.Sin(t * WobbleFreq * Mathf.PI * 2f)
+                + TastingWobbleDeg * Mathf.Sin(t * TastingWobbleFreq * Mathf.PI * 2f);
             cameraRig.localRotation = Quaternion.Euler(pitch + wobble * 0.3f, 0f, roll + wobble);
 
-            // Sichtfeld wie im Prototyp: bei schmalen Fenstern weiter, höchstens fovMax
-            if (!Mathf.Approximately(cam.aspect, lastAspect))
+            // Sichtfeld wie im Prototyp: bei schmalen Fenstern weiter, höchstens fovMax (+ Verkostungs-FOV-Pumpen)
+            float baseFov = Mathf.Min(P.fovMax, P.fov * Mathf.Max(1f, P.fovAspectRef / cam.aspect));
+            if (!Mathf.Approximately(cam.aspect, lastAspect) || Mathf.Abs(TastingFovOffset) > 0.01f)
             {
                 lastAspect = cam.aspect;
-                cam.fieldOfView = Mathf.Min(P.fovMax, P.fov * Mathf.Max(1f, P.fovAspectRef / cam.aspect));
+                cam.fieldOfView = Mathf.Clamp(baseFov + TastingFovOffset, 45f, 112f);
+            }
+            else if (!Mathf.Approximately(cam.fieldOfView, baseFov))
+            {
+                cam.fieldOfView = baseFov;
             }
         }
 

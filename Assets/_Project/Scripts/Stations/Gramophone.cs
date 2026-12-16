@@ -3,31 +3,51 @@ using UnityEngine;
 namespace PlanErfuellt
 {
     /// <summary>
-    /// Grammophon als Propaganda-Radio (D154): Kurbel halten → Marsch-Polka für musicSec, dazu alle lineEverySec eine
-    /// Durchsage als Untertitel (radio.lines). Reine Stimmung ohne Spielwirkung. Darstellung in GramophoneFx.
+    /// Grammophon als Propaganda-Radio (D154/D204): Kurbel halten → echte Schellack-Platte (3 Tracks) für musicSec
+    /// mit Anlauf-/Ausleier-Effekt, kurzes Klicken wechselt die Platte, dazu alle lineEverySec eine Durchsage.
     /// </summary>
     public class Gramophone : Interactable
     {
+        static readonly string[] TrackNames =
+        {
+            "Kombinat-Polka",
+            "Fünfjahresplan-Marsch",
+            "Walzer der Milchquote"
+        };
+
         float lineTimer;
+        int trackIdx;
 
         public override void GetPrompt(out string text, out bool canUse, out float holdTime)
         {
             if (StationLogic.MusicPlaying(State))
             {
-                text = Texts.Format("ui.prompts.gramophonePlaying", ("sec", Mathf.CeilToInt(State.musicLeft)));
-                canUse = false;
-                holdTime = DisabledHold;
+                string next = TrackNames[(trackIdx + 1) % TrackNames.Length];
+                text = $"Platte wechseln → {next} ({Mathf.CeilToInt(State.musicLeft)} s)";
+                canUse = true;
+                holdTime = 0.12f;
                 return;
             }
-            text = Texts.Get("ui.prompts.gramophoneCrank");
+            text = $"{Texts.Get("ui.prompts.gramophoneCrank")} ({TrackNames[trackIdx]})";
             canUse = true;
             holdTime = Cfg.machinesFixed.gramophone.crankSec;
         }
 
         public override void Execute()
         {
+            bool wasPlaying = StationLogic.MusicPlaying(State);
+            if (wasPlaying)
+            {
+                trackIdx = (trackIdx + 1) % TrackNames.Length;
+                State.musicLeft = Cfg.machinesFixed.gramophone.musicSec;
+                AudioService.Instance?.SetGramophoneTrack(trackIdx, true);
+                EventBus.RaiseToast($"Grammophon: Platte gewechselt – „{TrackNames[trackIdx]}“", ToastKind.Info);
+                EventBus.RaiseStation("gramophone");
+                return;
+            }
             if (!StationLogic.Crank(State, Cfg).Report(GM)) return;
-            GM.Toast("ui.toasts.gramophone", ToastKind.Good);
+            AudioService.Instance?.SetGramophoneTrack(trackIdx, true);
+            EventBus.RaiseToast($"Grammophon läuft: „{TrackNames[trackIdx]}“", ToastKind.Good);
             lineTimer = 0f;
             EventBus.RaiseStation("gramophone");
             if (Random.value < Cfg.machinesFixed.gramophone.directorCommentChance)

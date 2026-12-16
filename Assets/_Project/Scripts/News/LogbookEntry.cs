@@ -15,5 +15,7 @@ namespace PlanErfuellt
         public AnimalKind kind;
         public string ultimateId;
         public string funId;
+        /// <summary>Noch unentdeckter Eintrag (zeigt „???“-Platzhalter als Sammler-Ansporn, D200).</summary>
+        public bool locked;
     }
 }

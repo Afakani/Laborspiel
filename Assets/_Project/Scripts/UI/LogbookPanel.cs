@@ -48,7 +48,21 @@ namespace PlanErfuellt
         {
             var t = GM.Texts;
             var s = GM.State;
-            title.text = t.Get("ui.logbook.title");
+            var cfg = GM.Config;
+            int combos = 0, secrets = 0;
+            if (s != null)
+            {
+                foreach (var k in s.discoveredRecipes)
+                {
+                    if (k.StartsWith("U:")) secrets++;
+                    else combos++;
+                }
+            }
+            int secretsMax = cfg.ultimates != null ? cfg.ultimates.Count : 0;
+            int funFound = s != null ? s.foundFunRecipes.Count : 0;
+            int funMax = cfg.funRecipes != null ? cfg.funRecipes.Count : 0;
+
+            title.text = $"{t.Get("ui.logbook.title")}  ·  {combos} Rezepte · {secrets}/{secretsMax} Geheim · {funFound}/{funMax} Kuriositäten";
             string controls = "Steuerung: [LMB] Hebel/Knöpfe · [F] Tank aufnehmen & einsetzen · [1–6/Rad] Inventar · [TAB] Checkboard";
             if (s != null && s.quota != null)
             {

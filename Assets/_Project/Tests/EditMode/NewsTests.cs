@@ -105,13 +105,15 @@ namespace PlanErfuellt.Tests
         public void LogbookShowsOnlyDiscovered()
         {
             var s = GameState.Create(cfg);
-            Assert.AreEqual(0, LogbookLogic.Build(s, cfg, texts).Count);
+            var initial = LogbookLogic.Build(s, cfg, texts);
+            Assert.AreEqual(0, initial.FindAll(e => !e.locked).Count, "zu Beginn keine entsperrten Einträge");
+            Assert.AreEqual(cfg.ultimates.Count + cfg.funRecipes.Count, initial.Count, "unentdeckte Geheimakten & Kuriositäten als ???-Platzhalter");
             s.discoveredRecipes.Add("2-1-0");
             s.discoveredRecipes.Add("1-0-0");
             s.discoveredRecipes.Add("U:" + UltimateIds.Omega);
             s.foundFunRecipes.Add(UltimateIds.SingingCow);
             s.records[RecordLogic.DayMilk] = 123f;
-            var list = LogbookLogic.Build(s, cfg, texts);
+            var list = LogbookLogic.Build(s, cfg, texts).FindAll(e => !e.locked);
             Assert.AreEqual(5, list.Count);
             Assert.AreEqual(LogbookSection.Combo, list[0].section);
             Assert.AreEqual(new Dose(1, 0, 0).Key, list[0].sketch.Key, "nach Gesamtdosis sortiert");

@@ -52,9 +52,8 @@ namespace PlanErfuellt
             float k = stampLeft > 0f ? Mathf.Sin(stampLeft / cfg.machineFx.stampSec * Mathf.PI) : 0f;
             stampArm.localRotation = armRest * Quaternion.Euler(stampDeg * k, 0f, 0f);
 
-            bool unlocked = gm.State.planIdx >= cfg.machinesFixed.tasting.unlockPlanIdx;
-            bool ready = chamber != null && chamber.State == AnimalState.Ok && !chamber.Stats.stamped;
-            float e = !unlocked ? 0.05f : ready ? 0.6f + 0.5f * Mathf.Sin(t * 5f) : 0.3f;
+            bool ready = PultTankLogic.SelectedSerum(gm.State) != null;
+            float e = ready ? 0.65f + 0.45f * Mathf.Sin(t * 5f) : 0.25f;
             lamp.GetPropertyBlock(mpb);
             mpb.SetColor(EmissionId, lampColor * e);
             lamp.SetPropertyBlock(mpb);

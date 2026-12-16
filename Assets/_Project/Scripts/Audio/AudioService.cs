@@ -18,10 +18,14 @@ namespace PlanErfuellt
         readonly Dictionary<string, List<AudioClip>> bank = new Dictionary<string, List<AudioClip>>();
         AudioSource[] voices;
         int nextVoice;
-        AudioSource siren, whir, announce;
+        AudioSource siren, whir, announce, gramophoneSrc, ambience;
+        AudioLowPassFilter lowPass;
         Chamber chamber;
+        Transform centrifugeT, mixingT, gramophoneT, directorT;
         float mooTimer, beatTimer, distressTimer;
         int beat;
+        int gramTrack;
+        float gramSpinUp;
 
         GameManager GM => GameManager.Instance;
         AudioConfig C => GM.Config.audio;
@@ -49,7 +53,30 @@ namespace PlanErfuellt
             siren = NewSource("Siren", Clip("siren_loop"), true);
             whir = NewSource("Whir", Clip("whir_loop"), true);
             announce = NewSource("Announce", null, false);
+            gramophoneSrc = NewSource("GramophoneMusic", TrackClip(0), true);
+            ambience = NewSource("HallAmbience", Clip("ambience_loop"), true);
             chamber = FindAnyObjectByType<Chamber>();
+            var cent = FindAnyObjectByType<Centrifuge>();
+            if (cent != null) centrifugeT = cent.transform;
+            var mix = FindAnyObjectByType<MixingStation>();
+            if (mix != null) mixingT = mix.transform;
+            var gram = FindAnyObjectByType<Gramophone>();
+            if (gram != null) gramophoneT = gram.transform;
+            var dir = FindAnyObjectByType<UpperDirectorController>();
+            if (dir != null) directorT = dir.transform;
+
+            // Lowpass-Filter an der Hauptkamera für dumpfen Ton bei Infektion / Serum-Rausch (D204)
+            if (Camera.main != null)
+            {
+                lowPass = Camera.main.GetComponent<AudioLowPassFilter>();
+                if (lowPass == null) lowPass = Camera.main.gameObject.AddComponent<AudioLowPassFilter>();
+                lowPass.cutoffFrequency = 22000f;
+            }
+
+            // 3D Spatial Audio für die ortsfesten Dauerquellen (D200/D204)
+            if (chamber != null) Configure3D(siren, chamber.transform.position + Vector3.up * 2.5f, 0.8f, 4f, 26f);
+            if (centrifugeT != null) Configure3D(whir, centrifugeT.position + Vector3.up * 1.1f, 0.9f, 2f, 18f);
+            if (gramophoneT != null) Configure3D(gramophoneSrc, gramophoneT.position + Vector3.up * 1.25f, 0.82f, 3.2f, 24f);
             mooTimer = C.mooEveryMin;
         }
 
@@ -90,19 +117,63 @@ namespace PlanErfuellt
             var s = go.AddComponent<AudioSource>();
             s.playOnAwake = false;
             s.spatialBlend = 0f;
+            s.dopplerLevel = 0f;
+            s.rolloffMode = AudioRolloffMode.Logarithmic;
             s.loop = loop;
             s.clip = clip;
             return s;
         }
 
+        static void Configure3D(AudioSource s, Vector3 pos, float blend, float minDist, float maxDist)
+        {
+            if (s == null) return;
+            s.transform.position = pos;
+            s.spatialBlend = blend;
+            s.minDistance = minDist;
+            s.maxDistance = maxDist;
+            s.dopplerLevel = 0f;
+            s.rolloffMode = AudioRolloffMode.Logarithmic;
+        }
+
         AudioClip Clip(string id) =>
             bank.TryGetValue(id, out var list) && list.Count > 0 ? list[Random.Range(0, list.Count)] : null;
+
+        AudioClip TrackClip(int index)
+        {
+            if (!bank.TryGetValue("gram_track", out var list) || list.Count == 0) return null;
+            return list[Mathf.Abs(index) % list.Count];
+        }
+
+        /// <summary>Wählt eine der 3 Schellack-Platten für das Grammophon und startet den Anlauf-Effekt.</summary>
+        public void SetGramophoneTrack(int index, bool spinUp = true)
+        {
+            gramTrack = index;
+            if (spinUp) gramSpinUp = 0.7f;
+            if (gramophoneSrc == null) return;
+            var c = TrackClip(index);
+            if (c != null && gramophoneSrc.clip != c)
+            {
+                gramophoneSrc.Stop();
+                gramophoneSrc.clip = c;
+            }
+        }
 
         float Level(bool music) =>
             AudioLogic.Channel(music, C, GameSettings.Master, GameSettings.Music, GameSettings.Sfx, GameSettings.Muted);
 
-        /// <summary>Klang abspielen (Id = Dateiname). pitch = Tonhöhenfaktor, volume relativ, delay in Sekunden.</summary>
+        /// <summary>Klang 2D abspielen (UI, Durchsagen, allgemeine Effekte).</summary>
         public void Play(string id, float pitch = 1f, float volume = 1f, float delay = 0f, bool music = false)
+        {
+            PlayInternal(id, false, Vector3.zero, 0f, 3f, 20f, pitch, volume, delay, music);
+        }
+
+        /// <summary>Klang räumlich im 3D-Raum abspielen (Maschinen, Kammer, Grammophon, Direktor).</summary>
+        public void PlayAt(string id, Vector3 worldPos, float pitch = 1f, float volume = 1f, float delay = 0f, bool music = false, float blend = 0.85f, float minDist = 2.5f, float maxDist = 22f)
+        {
+            PlayInternal(id, true, worldPos, blend, minDist, maxDist, pitch, volume, delay, music);
+        }
+
+        void PlayInternal(string id, bool spatial, Vector3 worldPos, float blend, float minDist, float maxDist, float pitch, float volume, float delay, bool music)
         {
             if (string.IsNullOrEmpty(id) || voices == null) return;
             if (id == AudioLogic.Voice)
@@ -116,6 +187,11 @@ namespace PlanErfuellt
             var s = voices[nextVoice];
             nextVoice = (nextVoice + 1) % voices.Length;
             s.Stop();
+            if (spatial) Configure3D(s, worldPos, blend, minDist, maxDist);
+            else s.spatialBlend = 0f;
+            // Subtile Pitch-Variation bei häufigen SFX gegen Roboter-Effekt (06_Audio.pdf, D204)
+            if (Mathf.Approximately(pitch, 1f) && (id == "click" || id == "latch" || id == "bubble" || id == "hiss" || id == "step"))
+                pitch = Random.Range(0.94f, 1.06f);
             s.clip = clip;
             s.pitch = pitch;
             s.volume = level;
@@ -149,23 +225,31 @@ namespace PlanErfuellt
         {
             if (chamber == null || !chamber.HasLivingAnimal && chamber.State != AnimalState.Enter) return;
             var s = chamber.Stats;
+            Vector3 pos = chamber.transform.position + Vector3.up * 1.4f;
             if (s.kind == AnimalKind.Hen)
             {
-                Play("cluck", pitchFactor, 1f, delay);
-                if (scared) Play("cluck", pitchFactor * 1.1f, 1f, delay + 0.18f);
+                PlayAt("cluck", pos, pitchFactor, 1f, delay, false, 0.8f, 3.5f, 24f);
+                if (scared) PlayAt("cluck", pos, pitchFactor * 1.1f, 1f, delay + 0.18f, false, 0.8f, 3.5f, 24f);
                 return;
             }
             float p = AudioLogic.MooPitch(s.dose.A, C) * pitchFactor;
-            Play("moo", p, 1f, delay);
-            if (scared || AudioLogic.MooWobble(s.dose.B, s.IsUltimate, C)) Play("moo_wobble", p, 1f, delay);
+            PlayAt("moo", pos, p, 1f, delay, false, 0.8f, 3.5f, 24f);
+            if (scared || AudioLogic.MooWobble(s.dose.B, s.IsUltimate, C)) PlayAt("moo_wobble", pos, p, 1f, delay, false, 0.8f, 3.5f, 24f);
         }
 
         void Grumble(string text)
         {
             float anger = GM.State.anger;
             int n = AudioLogic.GrumbleCount(text, C);
+            bool hasDir = directorT != null;
+            Vector3 pos = hasDir ? directorT.position + Vector3.up * 1.6f : Vector3.zero;
             for (int i = 0; i < n; i++)
-                Play("grumble", AudioLogic.GrumblePitch(anger, Random.value, C), AudioLogic.GrumbleVolume(anger, C), i * C.grumbleGapSec);
+            {
+                float p = AudioLogic.GrumblePitch(anger, Random.value, C);
+                float v = AudioLogic.GrumbleVolume(anger, C);
+                if (hasDir) PlayAt("grumble", pos, p, v, i * C.grumbleGapSec, false, 0.7f, 4.5f, 28f);
+                else Play("grumble", p, v, i * C.grumbleGapSec);
+            }
         }
 
         void OnToastKey(string key)
@@ -174,8 +258,17 @@ namespace PlanErfuellt
             if (id != null) Play(id, 1f, 1f, id == AudioLogic.Voice ? C.cloneVoiceDelay : 0f);
         }
 
-        void OnMixed(Serum s) => Play("bubble");
-        void OnSprayed(Color c) => Play("hiss");
+        void OnMixed(Serum s)
+        {
+            if (mixingT != null) PlayAt("bubble", mixingT.position + Vector3.up * 1.1f, 1f, 1f, 0f, false, 0.85f, 2f, 16f);
+            else Play("bubble");
+        }
+
+        void OnSprayed(Color c)
+        {
+            if (chamber != null) PlayAt("hiss", chamber.transform.position + Vector3.up * 2f, 1f, 1f, 0f, false, 0.8f, 3.5f, 24f);
+            else Play("hiss");
+        }
         void OnLever(int lever) => Play("click");
         void OnPause(bool paused) => AudioListener.pause = paused;
 
@@ -201,22 +294,68 @@ namespace PlanErfuellt
             float dt = gm.Clock.DeltaTime;
             var s = gm.State;
 
-            // Sirene bei INSTABIL, Surren der Zentrifuge
+            // Sirene bei INSTABIL, Surren der Zentrifuge, subtile Hallen-Ambience
             Loop(siren, play && chamber != null && chamber.State == AnimalState.Unstable, 1f);
             bool spin = play && s.centrifuge != null && s.centrifuge.spinning;
             Loop(whir, spin, spin ? AudioLogic.WhirPitch(s.centrifuge.rpm, C) : 1f);
+            Loop(ambience, play, 1f, 0.22f);
 
-            if (!play) return;
+            // Lowpass-Filter bei Infektion oder aktivem Serum-Rausch (06_Audio.pdf, D204)
+            if (lowPass != null)
+            {
+                bool muffled = play && (s.infected || (PlayerSerumEffects.Instance != null && PlayerSerumEffects.Instance.Active));
+                float targetHz = muffled ? 1450f : 22000f;
+                lowPass.cutoffFrequency = Mathf.Lerp(lowPass.cutoffFrequency, targetHz, Mathf.Min(1f, Time.unscaledDeltaTime * 5f));
+            }
 
-            // Marschmusik, solange das Grammophon läuft
+            if (!play)
+            {
+                if (gramophoneSrc != null && gramophoneSrc.isPlaying) gramophoneSrc.Stop();
+                return;
+            }
+
+            // Echte Schellack-Platten räumlich vom Grammophon mit Anlauf- & Ausleier-Effekt (D204)
             if (s.musicLeft > 0f)
             {
-                beatTimer -= dt;
-                if (beatTimer <= 0f)
+                var track = TrackClip(gramTrack);
+                if (track != null && gramophoneSrc != null)
                 {
-                    beatTimer = C.marchBeatSec;
-                    Play("march_note", AudioLogic.MarchPitch(beat++, C), 1f, 0f, true);
+                    if (gramophoneSrc.clip != track) gramophoneSrc.clip = track;
+                    if (gramSpinUp > 0f) gramSpinUp = Mathf.Max(0f, gramSpinUp - dt);
+                    float upK = 1f - gramSpinUp / 0.7f;
+                    float pitch = Mathf.Lerp(0.58f, 1f, upK);
+                    float volMult = 0.85f;
+                    if (s.musicLeft < 2.5f)
+                    {
+                        float downK = Mathf.Clamp01(s.musicLeft / 2.5f);
+                        pitch *= Mathf.Lerp(0.46f, 1f, downK);
+                        volMult *= Mathf.Lerp(0.15f, 1f, downK);
+                    }
+                    float lvl = Level(true) * volMult;
+                    if (lvl > 0f)
+                    {
+                        gramophoneSrc.pitch = pitch;
+                        gramophoneSrc.volume = lvl;
+                        if (!gramophoneSrc.isPlaying) gramophoneSrc.Play();
+                    }
+                    else if (gramophoneSrc.isPlaying) gramophoneSrc.Stop();
                 }
+                else
+                {
+                    // Fallback auf alte Einzelnoten, falls keine Track-WAVs vorhanden sind
+                    beatTimer -= dt;
+                    if (beatTimer <= 0f)
+                    {
+                        beatTimer = C.marchBeatSec;
+                        float mp = AudioLogic.MarchPitch(beat++, C);
+                        if (gramophoneT != null) PlayAt("march_note", gramophoneT.position + Vector3.up * 1.2f, mp, 1f, 0f, true, 0.85f, 2.5f, 20f);
+                        else Play("march_note", mp, 1f, 0f, true);
+                    }
+                }
+            }
+            else if (gramophoneSrc != null && gramophoneSrc.isPlaying)
+            {
+                gramophoneSrc.Stop();
             }
 
             // Angst vor der Krise: klagt in kurzen Abständen, höher und wackelig (akustische Warnung)
@@ -245,10 +384,10 @@ namespace PlanErfuellt
             }
         }
 
-        void Loop(AudioSource src, bool on, float pitch)
+        void Loop(AudioSource src, bool on, float pitch, float volMult = 1f)
         {
             if (src == null || src.clip == null) return;
-            float level = Level(false);
+            float level = Level(false) * volMult;
             if (on && level > 0f)
             {
                 src.pitch = pitch;

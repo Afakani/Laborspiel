@@ -69,12 +69,17 @@ namespace PlanErfuellt.EditorTools
 
             AddInteraction(root, s.id);
 
-            // Schilder ausdünnen (D169): groß nur für Hauptstationen, kompakt für Nebenstationen
+            // Schilder sauber staffeln & wandgebundene Stationen nicht in Wände/Nachbarschilder drehen (D169/D200)
             if (!string.IsNullOrEmpty(s.signKey) && s.id != "mixing")
             {
-                bool major = s.id == "clone" || s.id == "processing" || s.id == "angerScale" || s.id == "terminal" || s.id == "storage";
-                float fontSize = major ? 3.0f : 1.9f;
-                BlockoutKit.Sign(root.transform, "Sign", s.signKey, new Vector3(0f, s.signHeight - s.y, SignOffsetZ(s.id)), fontSize, SignColor(s.id), M.SignPlate, true);
+                bool fixedWall = s.id == "terminal" || s.id == "storage" || s.id == "gramophone" || s.id == "processing" || s.id == "centrifuge" || s.id == "cryo" || s.id == "tasting";
+                float fontSize = s.id == "clone" ? 2.5f
+                    : s.id == "processing" ? 2.15f
+                    : (s.id == "terminal" || s.id == "storage") ? 1.7f
+                    : 1.75f;
+                float signY = s.signHeight - s.y;
+                if (s.id == "terminal") signY -= 0.45f;
+                BlockoutKit.Sign(root.transform, "Sign", s.signKey, new Vector3(0f, signY, SignOffsetZ(s.id)), fontSize, SignColor(s.id), M.SignPlate, !fixedWall);
             }
             return root;
         }
@@ -179,7 +184,11 @@ namespace PlanErfuellt.EditorTools
         }
 
         /// <summary>Schild vor dem Rohr der Rohrpost, damit das Rohr es nicht durchschneidet.</summary>
-        static float SignOffsetZ(string id) => id == "rohrpost" ? -0.45f : 0f;
+        static float SignOffsetZ(string id) =>
+            id == "terminal" ? 0.84f :
+            id == "storage" ? 0.88f :
+            id == "tasting" ? 0.56f :
+            id == "rohrpost" ? -0.45f : 0f;
 
         static Color SignColor(string id)
         {
@@ -220,11 +229,14 @@ namespace PlanErfuellt.EditorTools
         static void CentrifugeFx(Transform v)
         {
             foreach (var t in v.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
-            var shards = LookDevChamberFx.Emitter(v, "Shards", new Vector3(0f, 1.3f, 0f), LookDevMaterials.Steam, new Color(0.85f, 0.95f, 1f, 0.95f),
+            var drum = v.Find("DrumUnit") ?? v;
+            var rotor = drum.Find("Rotor") ?? v.Find("Rotor");
+            var lampTf = v.Find("ControlConsole/Lamp/Bulb") ?? v.Find("ControlPanel/Lamp/Bulb");
+            var shards = LookDevChamberFx.Emitter(v, "Shards", new Vector3(0.42f, 1.85f, -0.02f), LookDevMaterials.Steam, new Color(0.85f, 0.95f, 1f, 0.95f),
                 0.5f, 1.0f, 2.5f, 4.5f, 0.03f, 0.07f, 1.4f, ParticleSystemShapeType.Sphere, new Vector3(0.3f, 0f, 0f), 0.6f);
-            var acid = LookDevChamberFx.Emitter(v, "Acid", new Vector3(0f, 1.3f, 0f), LookDevMaterials.Slime, new Color(0.75f, 1f, 0.2f, 0.9f),
+            var acid = LookDevChamberFx.Emitter(v, "Acid", new Vector3(0.42f, 1.85f, -0.02f), LookDevMaterials.Slime, new Color(0.75f, 1f, 0.2f, 0.9f),
                 0.5f, 0.9f, 1.5f, 3f, 0.08f, 0.16f, 1.2f, ParticleSystemShapeType.Sphere, new Vector3(0.3f, 0f, 0f), 0.5f);
-            v.gameObject.AddComponent<PlanErfuellt.CentrifugeFx>().Setup(v.Find("Rotor"), v, v.Find("ControlPanel/Lamp/Bulb").GetComponent<Renderer>(), shards, acid);
+            v.gameObject.AddComponent<PlanErfuellt.CentrifugeFx>().Setup(rotor, drum, lampTf != null ? lampTf.GetComponent<Renderer>() : null, shards, acid);
         }
 
         /// <summary>Kryokammer (Phase 8): leuchtendes Fenster, Kältenebel, blinkende Lampe, vereistes Fenster als Eisblock.</summary>
@@ -705,24 +717,28 @@ namespace PlanErfuellt.EditorTools
         /// <summary>Whiteboard im Lager (D157, statt Chips im HUD): Bestand je Serum mit Farbpunkt, Gegenmittel, Regal.</summary>
         static void SerumBoard(Transform v)
         {
-            var ink = M.Hex("#1F2A44");
-            LookDevKit.Box(v, "Frame", new Vector3(0f, 0f, 0.02f), new Vector3(2.1f, 1.5f, 0.05f), LookDevMaterials.SteelFrame);
-            LookDevKit.Plane(v, "Board", new Vector3(0f, 0f, -0.01f), new Vector2(2.0f, 1.4f), BlockoutKit.Mat("LD_Whiteboard", M.Hex("#F2F1EC"), 0f, 0.75f));
-            LookDevKit.Label(v, "Title", "ui.signs.serumBoard", new Vector3(0f, 0.52f, -0.02f), 1.7f, M.Hex("#B3261E"));
-            LookDevKit.Box(v, "Tray", new Vector3(0f, -0.74f, -0.05f), new Vector3(1.9f, 0.04f, 0.1f), LookDevMaterials.SteelFrame);
+            // Dunkle sowjetische Stahl-/Kreidetafel statt grell-weißem Whiteboard (D203)
+            var textCol = M.CreamText;
+            LookDevKit.Box(v, "Frame", new Vector3(0f, 0f, 0.025f), new Vector3(2.14f, 1.54f, 0.06f), LookDevMaterials.SteelDark);
+            LookDevKit.Plane(v, "Board", new Vector3(0f, 0f, -0.01f), new Vector2(1.98f, 1.38f), BlockoutKit.Mat("LD_ChalkBoard", M.Hex("#18201B"), 0f, 0.18f));
+            LookDevKit.Box(v, "HeaderBar", new Vector3(0f, 0.53f, -0.015f), new Vector3(1.94f, 0.24f, 0.01f), LookDevMaterials.RedPaint);
+            LookDevKit.Label(v, "Title", "ui.signs.serumBoard", new Vector3(0f, 0.53f, -0.025f), 1.65f, M.Gold);
+            LookDevKit.Box(v, "Tray", new Vector3(0f, -0.76f, -0.06f), new Vector3(1.96f, 0.045f, 0.11f), LookDevMaterials.SteelFrame);
+            LookDevKit.Bolts(v, new Vector3(-0.98f, 0.68f, -0.012f), new Vector3(0.98f, 0.68f, -0.012f), 2, Vector3.back, LookDevMaterials.Brass, 0.02f);
+            LookDevKit.Bolts(v, new Vector3(-0.98f, -0.68f, -0.012f), new Vector3(0.98f, -0.68f, -0.012f), 2, Vector3.back, LookDevMaterials.Brass, 0.02f);
             var lines = new TMPro.TMP_Text[5];
             var dots = new Renderer[3];
             for (int i = 0; i < 5; i++)
             {
-                float y = 0.26f - i * 0.21f;
-                var label = LookDevKit.Label(v, "Line_" + i, "ui.signs.serumBoard", new Vector3(0.1f, y, -0.02f), 1.25f, ink);
+                float y = 0.24f - i * 0.21f;
+                var label = LookDevKit.Label(v, "Line_" + i, "ui.signs.serumBoard", new Vector3(0.12f, y, -0.02f), 1.25f, textCol);
                 lines[i] = label.GetComponentInChildren<TMPro.TMP_Text>();
                 Object.DestroyImmediate(label.GetComponent<StationSign>());
                 lines[i].alignment = TMPro.TextAlignmentOptions.Left;
                 lines[i].rectTransform.sizeDelta = new Vector2(1.5f, 0.2f);
                 lines[i].text = "–";
                 if (i < 3)
-                    dots[i] = BlockoutKit.Sphere(v, "Dot_" + i, new Vector3(-0.78f, y, -0.03f), 0.05f, LookDevMaterials.WhitePaint, false).GetComponent<Renderer>();
+                    dots[i] = BlockoutKit.Sphere(v, "Dot_" + i, new Vector3(-0.78f, y, -0.03f), 0.055f, LookDevMaterials.WhitePaint, false).GetComponent<Renderer>();
             }
             v.gameObject.AddComponent<SerumBoardFx>().Setup(lines, dots);
         }
@@ -741,7 +757,7 @@ namespace PlanErfuellt.EditorTools
                 BlockoutKit.MeshObj(v, "BrassRing", MeshFactory.Torus(0.64f, 0.05f), new Vector3(0f, y, 0f), LookDevMaterials.Brass);
             LookDevKit.Cyl(v, "TopPipe", new Vector3(0f, 8.4f, 0f), 0.12f, 0.6f, LookDevMaterials.SteelDark);
             var lampGo = BlockoutKit.Sphere(v, "Lamp", new Vector3(0f, 6.5f, -1.13f), 0.13f, M.LampGreen, false);
-            BlockoutKit.Sign(v, "Plate", "ui.signs.cloneUnit", new Vector3(0f, 7.6f, -1.1f), 1.6f, M.CreamText, M.SignPlate, false);
+            // Doppeltes „Plate“-Schild entfernt (Station_clone trägt bereits sein Haupt-Schild, D200)
 
             // Animierter Klon-Energiestrahl, 3 Scan-Ringe, Klon-Licht & Dampfstoß (D188)
             var beamMat = LookDevKit.Glass("LD_CloneBeam", new Color(0.24f, 0.96f, 0.78f, 0.14f), 0.85f);

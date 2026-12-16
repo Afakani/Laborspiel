@@ -24,6 +24,7 @@ namespace PlanErfuellt
         [SerializeField] Color paperSecret = new Color(1f, 0.88f, 0.55f);
         [SerializeField] Color paperFun = new Color(1f, 0.85f, 0.93f);
         [SerializeField] Color paperRecords = new Color(0.9f, 0.93f, 0.85f);
+        [SerializeField] Color paperLocked = new Color(0.76f, 0.74f, 0.68f);
         [Header("Layout (Texte wachsen mit, nichts überlappt)")]
         [SerializeField] float textLeftSketch = 184f;
         [SerializeField] float textLeftPlain = 24f;
@@ -54,7 +55,7 @@ namespace PlanErfuellt
             title.text = e.title;
             sub.text = e.sub;
             body.text = lists;
-            paper.color = e.section switch
+            paper.color = e.locked ? paperLocked : e.section switch
             {
                 LogbookSection.Secret => paperSecret,
                 LogbookSection.Curiosity => paperFun,
@@ -65,8 +66,17 @@ namespace PlanErfuellt
             sketchRoot.gameObject.SetActive(sketch);
             LayoutText(sketch);
             if (!sketch) return;
-            LogbookLogic.SketchShape(e.sketch, cfg, out float scale, out int udders, out bool dashed);
             animal.sprite = e.kind == AnimalKind.Hen ? henSprite : cowSprite;
+            if (e.locked)
+            {
+                animal.color = new Color(0.18f, 0.16f, 0.14f, 0.72f);
+                animal.rectTransform.localScale = Vector3.one * 0.72f;
+                udder.gameObject.SetActive(false);
+                frame.gameObject.SetActive(false);
+                return;
+            }
+            animal.color = Color.white;
+            LogbookLogic.SketchShape(e.sketch, cfg, out float scale, out int udders, out bool dashed);
             animal.rectTransform.localScale = Vector3.one * scale / (1f + cfg.animalVisuals.growPerA * cfg.animalVisuals.growCapA);
             udder.gameObject.SetActive(e.kind == AnimalKind.Cow && udders > 0);
             udder.rectTransform.localScale = Vector3.one * (0.6f + 0.25f * udders);

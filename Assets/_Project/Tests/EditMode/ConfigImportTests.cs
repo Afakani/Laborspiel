@@ -38,7 +38,7 @@ namespace PlanErfuellt.Tests
             Assert.AreEqual(0.4f, cfg.formulas.acid.quality, 0.0001f);
             Assert.AreEqual(2.4f, cfg.warnings.@float[1], 0.0001f);
             Assert.AreEqual(1.6f, cfg.inspection.mult.boss, 0.0001f);
-            Assert.AreEqual(0.75f, cfg.machinesFixed.centrifuge.zones.green[0], 0.0001f);
+            Assert.AreEqual(0.78f, cfg.machinesFixed.centrifuge.zones.green[0], 0.0001f);
             Assert.AreEqual("Wachstum", cfg.substances[0].displayName);
         }
 

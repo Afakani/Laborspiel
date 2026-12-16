@@ -62,14 +62,79 @@ namespace PlanErfuellt.EditorTools
                 l.shadows = LightShadows.Soft;
             }
 
+            // Gezieltes Führungs-Spotlight auf den Lagereingang (Level Design / Lighting, D200)
+            if (L.rooms != null)
+            {
+                var st = System.Array.Find(L.rooms, r => r.id == "storage");
+                if (st != null)
+                {
+                    var spot = NewLight(lights, "Spot_StorageEntry", LightType.Spot, LightmapBakeType.Baked, LabMaterials.Hex("#FFE0A6"), 26f, 11f);
+                    spot.spotAngle = 62f;
+                    spot.innerSpotAngle = 32f;
+                    spot.shadows = LightShadows.Soft;
+                    spot.transform.position = new Vector3(st.doorX, 4.6f, -L.room.backWallZ + 2.2f);
+                    spot.transform.LookAt(new Vector3(st.doorX, 0.5f, -L.room.backWallZ - 1.4f));
+                }
+            }
+
             // Kühles Fensterlicht (gebacken)
             var win = L.window;
             var wl = NewLight(lights, "Window_Fill", LightType.Point, LightmapBakeType.Baked, LabMaterials.Hex("#8C9AB8"), 9f, 12f);
             wl.transform.position = new Vector3(win.x - 1.5f, win.y, -win.z);
 
             BuildProbes(root, L);
+            BuildHallDust(lights, L);
             BuildVolume(root);
             ApplyRenderSettings();
+        }
+
+        /// <summary>Schwebende Staubpartikel in den warmen Hallen-Lichtkegeln (D200, 1 Draw Call).</summary>
+        static void BuildHallDust(Transform parent, LayoutConfig L)
+        {
+            var go = new GameObject("HallDustMotes");
+            go.transform.SetParent(parent, false);
+            float zMid = -(L.room.frontWallZ + L.room.backWallZ) * 0.5f;
+            float depth = Mathf.Max(6f, L.room.backWallZ - L.room.frontWallZ - 2f);
+            float width = Mathf.Max(8f, L.room.sideWallX * 2f - 2.5f);
+            go.transform.position = new Vector3(0f, 3.3f, zMid);
+
+            var ps = go.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.loop = true;
+            main.prewarm = true;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(6f, 11f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.03f, 0.09f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.025f, 0.06f);
+            main.startColor = new ParticleSystem.MinMaxGradient(
+                new Color(1f, 0.9f, 0.68f, 0.14f),
+                new Color(1f, 0.96f, 0.82f, 0.28f));
+            main.maxParticles = 95;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+
+            var em = ps.emission;
+            em.rateOverTime = 11f;
+
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(width, 5.2f, depth);
+
+            var col = ps.colorOverLifetime;
+            col.enabled = true;
+            var grad = new Gradient();
+            grad.SetKeys(
+                new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.25f), new GradientAlphaKey(1f, 0.75f), new GradientAlphaKey(0f, 1f) });
+            col.color = grad;
+
+            var noise = ps.noise;
+            noise.enabled = true;
+            noise.strength = 0.08f;
+            noise.frequency = 0.25f;
+
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.sharedMaterial = LookDevMaterials.HazeWarm;
         }
 
         static Light NewLight(Transform parent, string name, LightType type, LightmapBakeType mode, Color color, float intensity, float range)

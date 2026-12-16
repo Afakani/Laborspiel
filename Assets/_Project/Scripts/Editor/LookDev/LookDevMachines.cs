@@ -41,53 +41,86 @@ namespace PlanErfuellt.EditorTools
             WarnLamp(v, new Vector3(0.2f, 0.85f, -0.02f), M.LampGreen);
         }
 
-        // ---------- Zentrifuge (1,7 × 1,8 × 1,7) ----------
+        // ---------- Zentrifuge als echte Labor-Station (2,6 × 2,0 × 1,6, D202) ----------
 
         public static void Centrifuge(Transform v)
         {
-            // Trommel mit Emaille, Stahlbändern, Füßen
-            LookDevKit.Obj(v, "Body", LookDevKit.Lathe("CentBody", new[] { new Vector2(0.72f, 0.12f), new Vector2(0.8f, 0.2f), new Vector2(0.82f, 0.5f), new Vector2(0.8f, 0.86f), new Vector2(0.74f, 0.92f) }, 48),
-                Vector3.zero, L.EnamelCream);
-            foreach (float y in new[] { 0.28f, 0.78f })
-                BlockoutKit.MeshObj(v, "Band", MeshFactory.Torus(0.825f, 0.03f), new Vector3(0f, y, 0f), L.SteelDark);
-            for (int i = 0; i < 4; i++)
+            // Massiver Stahl-Arbeitstisch / Sockel mit Schwingungsdämpfern, Frontklappen & Warnstreifen
+            LookDevKit.Box(v, "TableBase", new Vector3(0f, 0.42f, 0f), new Vector3(2.56f, 0.74f, 1.48f), L.SteelPanel);
+            LookDevKit.Box(v, "TableTop", new Vector3(0f, 0.82f, 0f), new Vector3(2.64f, 0.08f, 1.56f), L.SteelDark);
+            LookDevKit.Box(v, "HazardKick", new Vector3(0f, 0.07f, -0.745f), new Vector3(2.54f, 0.14f, 0.02f), L.Hazard);
+            foreach (float sx in new[] { -1.16f, 1.16f })
+            foreach (float sz in new[] { -0.62f, 0.62f })
+                LookDevKit.Cyl(v, "RubberFoot", new Vector3(sx, 0.03f, sz), 0.11f, 0.06f, L.Rubber, null, true, 16);
+            foreach (float fx in new[] { -0.78f, 0.42f })
             {
-                float a = (45f + i * 90f) * Mathf.Deg2Rad;
-                LookDevKit.Box(v, "Foot", new Vector3(Mathf.Cos(a) * 0.62f, 0.06f, Mathf.Sin(a) * 0.62f), new Vector3(0.18f, 0.12f, 0.18f), L.SteelDark);
+                LookDevKit.Box(v, "DoorPanel", new Vector3(fx, 0.45f, -0.745f), new Vector3(0.95f, 0.52f, 0.02f), L.SteelFrame);
+                LookDevKit.Bolts(v, new Vector3(fx - 0.42f, 0.67f, -0.758f), new Vector3(fx + 0.42f, 0.67f, -0.758f), 2, Vector3.back, L.Brass, 0.014f);
             }
-            LookDevKit.Cyl(v, "Rim", new Vector3(0f, 0.94f, 0f), 0.8f, 0.05f, L.SteelPanel, null, true, 48);
-            LookDevKit.BoltCircle(v, 0.76f, 0.97f, 16, L.Brass, true, 0.018f);
 
-            // Rotor mit Röhrchen (dreht sich später)
-            var rotor = BlockoutKit.Group(v, "Rotor", new Vector3(0f, 0.98f, 0f));
-            LookDevKit.Cyl(rotor, "Hub", new Vector3(0f, 0.08f, 0f), 0.12f, 0.16f, L.Chrome, null, false, 24);
+            // Rückwand-Stahlrahmen mit vertikalen Rohren & Flanschen (echter Industrie-Aufbau)
+            LookDevKit.Box(v, "BackPlate", new Vector3(0f, 1.42f, 0.72f), new Vector3(2.52f, 1.18f, 0.06f), L.SteelDark);
+            foreach (float px in new[] { -1.18f, 1.18f })
+                LookDevKit.Box(v, "BackPost", new Vector3(px, 1.45f, 0.72f), new Vector3(0.1f, 1.24f, 0.12f), L.SteelFrame);
+            LookDevKit.Box(v, "TopBar", new Vector3(0f, 2.02f, 0.72f), new Vector3(2.58f, 0.1f, 0.14f), L.SteelFrame);
+            foreach (float rx in new[] { -0.55f, 0.85f })
+            {
+                LookDevKit.Cyl(v, "RearPipe", new Vector3(rx, 1.55f, 0.62f), 0.045f, 1.35f, L.GreenPaint, null, true, 12);
+                LookDevKit.Cyl(v, "PipeFlange", new Vector3(rx, 1.85f, 0.62f), 0.075f, 0.04f, L.Brass, null, true, 12);
+            }
+
+            // Integriertes Steuerpult links (x = -0.82): Manometer, Brems-Hebel, Status-LEDs
+            var console = BlockoutKit.Group(v, "ControlConsole", new Vector3(-0.82f, 0.86f, -0.15f));
+            LookDevKit.Box(console, "Housing", new Vector3(0f, 0.2f, 0.08f), new Vector3(0.78f, 0.4f, 0.68f), L.SteelFrame);
+            var slope = BlockoutKit.Group(console, "Slope", new Vector3(0f, 0.4f, -0.05f));
+            slope.localEulerAngles = new Vector3(-28f, 0f, 0f);
+            LookDevKit.Box(slope, "Face", Vector3.zero, new Vector3(0.74f, 0.04f, 0.56f), L.SteelDark);
+            Dial(slope, new Vector3(-0.2f, 0.04f, 0.1f), 0.085f);
+            Dial(slope, new Vector3(0.02f, 0.04f, 0.1f), 0.085f);
+            Knob(slope, new Vector3(-0.22f, 0.04f, -0.14f));
+            Knob(slope, new Vector3(-0.08f, 0.04f, -0.14f));
+            // Großer Brems-Hebel rechts auf dem Steuerpult
+            LookDevKit.Box(slope, "BrakeSlot", new Vector3(0.22f, 0.03f, -0.05f), new Vector3(0.08f, 0.03f, 0.24f), L.Rubber);
+            LookDevKit.Cyl(slope, "BrakeStem", new Vector3(0.22f, 0.14f, -0.02f), 0.018f, 0.22f, L.Chrome, new Vector3(14f, 0f, 0f), true, 10);
+            BlockoutKit.Sphere(slope, "BrakeKnob", new Vector3(0.22f, 0.25f, 0.01f), 0.045f, M.StopButton, false);
+            // Ampel-LEDs (Gelb, Grün, Rot) oben an der Rückwand
+            WarnLamp(console, new Vector3(-0.2f, 0.55f, 0.48f), M.LampAmber, 0.045f);
+            WarnLamp(console, new Vector3(0f, 0.55f, 0.48f), M.LampGreen, 0.045f);
+            WarnLamp(console, new Vector3(0.2f, 0.55f, 0.48f), M.StopButton, 0.045f);
+
+            // Schwerlast-Zentrifugen-Trommel rechts auf dem Tisch (x = +0.42, y = +0.58)
+            var drum = BlockoutKit.Group(v, "DrumUnit", new Vector3(0.42f, 0.58f, -0.02f));
+            LookDevKit.Obj(drum, "Body", LookDevKit.Lathe("CentBody", new[] { new Vector2(0.64f, 0.26f), new Vector2(0.72f, 0.34f), new Vector2(0.74f, 0.62f), new Vector2(0.72f, 0.88f), new Vector2(0.66f, 0.94f) }, 48),
+                Vector3.zero, L.EnamelCream);
+            foreach (float y in new[] { 0.44f, 0.78f })
+                BlockoutKit.MeshObj(drum, "Band", MeshFactory.Torus(0.745f, 0.028f), new Vector3(0f, y, 0f), L.SteelDark);
+            LookDevKit.Cyl(drum, "Rim", new Vector3(0f, 0.94f, 0f), 0.72f, 0.05f, L.SteelPanel, null, true, 48);
+            LookDevKit.BoltCircle(drum, 0.68f, 0.97f, 16, L.Brass, true, 0.016f);
+
+            // Rotor mit Röhrchen (Name „Rotor“ und „Tube“ bleiben für CentrifugeFx exakt erhalten!)
+            var rotor = BlockoutKit.Group(drum, "Rotor", new Vector3(0f, 0.98f, 0f));
+            LookDevKit.Cyl(rotor, "Hub", new Vector3(0f, 0.08f, 0f), 0.11f, 0.16f, L.Chrome, null, false, 24);
             var tubeMats = new[] { M.LiquidA, M.LiquidB, M.LiquidC, M.LiquidA, M.LiquidB, M.LiquidC };
             for (int i = 0; i < 6; i++)
             {
                 var arm = BlockoutKit.Group(rotor, "Arm", Vector3.zero, i * 60f);
-                LookDevKit.Box(arm, "Spoke", new Vector3(0.25f, 0.06f, 0f), new Vector3(0.36f, 0.04f, 0.06f), L.SteelPanel, null, false);
-                LookDevKit.Cyl(arm, "Holder", new Vector3(0.47f, 0.18f, 0f), 0.065f, 0.3f, L.Chrome, new Vector3(0f, 0f, 29f), false, 16);
-                BlockoutKit.Cyl(arm, "Tube", new Vector3(0.47f, 0.2f, 0f), 0.05f, 0.4f, tubeMats[i], false, new Vector3(0f, 0f, 29f));
+                LookDevKit.Box(arm, "Spoke", new Vector3(0.22f, 0.06f, 0f), new Vector3(0.32f, 0.04f, 0.055f), L.SteelPanel, null, false);
+                LookDevKit.Cyl(arm, "Holder", new Vector3(0.41f, 0.17f, 0f), 0.06f, 0.28f, L.Chrome, new Vector3(0f, 0f, 29f), false, 16);
+                BlockoutKit.Cyl(arm, "Tube", new Vector3(0.41f, 0.19f, 0f), 0.046f, 0.38f, tubeMats[i], false, new Vector3(0f, 0f, 29f));
             }
 
             // Glaskuppel mit Scharnier und Griff
-            var dome = LookDevKit.Obj(v, "Dome", LookDevKit.Lathe("CentDome", new[] { new Vector2(0.8f, 0f), new Vector2(0.78f, 0.18f), new Vector2(0.66f, 0.42f), new Vector2(0.42f, 0.6f), new Vector2(0.0f, 0.68f) }, 48, true),
+            var dome = LookDevKit.Obj(drum, "Dome", LookDevKit.Lathe("CentDome", new[] { new Vector2(0.72f, 0f), new Vector2(0.7f, 0.16f), new Vector2(0.6f, 0.38f), new Vector2(0.38f, 0.54f), new Vector2(0.0f, 0.62f) }, 48, true),
                 new Vector3(0f, 0.96f, 0f), L.GlassClear, null, true, false);
             dome.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
-            LookDevKit.Box(v, "Hinge", new Vector3(0f, 1.0f, 0.8f), new Vector3(0.3f, 0.08f, 0.08f), L.SteelDark);
-            LookDevKit.Cyl(v, "Handle", new Vector3(0f, 1.62f, 0f), 0.05f, 0.06f, L.Chrome, null, true, 16);
+            LookDevKit.Box(drum, "Hinge", new Vector3(0f, 1.0f, 0.72f), new Vector3(0.28f, 0.08f, 0.08f), L.SteelDark);
+            LookDevKit.Cyl(drum, "Handle", new Vector3(0f, 1.56f, 0f), 0.05f, 0.06f, L.Chrome, null, true, 16);
 
-            // Bedienfeld vorn
-            var panel = BlockoutKit.Group(v, "ControlPanel", new Vector3(0f, 0.55f, -0.8f));
-            LookDevKit.Box(panel, "Plate", new Vector3(0f, 0f, -0.02f), new Vector3(0.55f, 0.32f, 0.04f), L.SteelDark);
-            Dial(panel, new Vector3(-0.14f, 0.03f, -0.045f), 0.09f);
-            Knob(panel, new Vector3(0.08f, 0.05f, -0.05f));
-            Knob(panel, new Vector3(0.18f, 0.05f, -0.05f));
-            WarnLamp(panel, new Vector3(0.13f, -0.09f, -0.05f), M.LampAmber, 0.04f);
-            LookDevKit.Bolts(panel, new Vector3(-0.25f, 0.13f, -0.045f), new Vector3(0.25f, 0.13f, -0.045f), 2, Vector3.back, L.Brass, 0.012f);
+            // Kabelkanal zwischen Steuerpult und Trommel
+            LookDevKit.Obj(v, "CableBridge", LookDevKit.Tube("CentCable", new Vector3(-0.42f, 0.92f, 0.05f), new Vector3(-0.28f, 0.96f, 0.05f), new Vector3(-0.18f, 0.96f, 0.05f), new Vector3(-0.08f, 0.92f, 0.05f), 0.032f, 12, 8), Vector3.zero, L.Rubber);
         }
 
-        // ---------- Kryokammer (1,3 × 1,9 × 1,1) ----------
+        // ---------- Kryokammer (1,5 × 2,1 × 1,1) ----------
 
         public static void Cryo(Transform v)
         {
@@ -199,7 +232,8 @@ namespace PlanErfuellt.EditorTools
         public static void Terminal(Transform v)
         {
             LookDevKit.Box(v, "Base", new Vector3(0f, 0.55f, 0.05f), new Vector3(1.46f, 1.1f, 0.9f), L.GreenPaint);
-            LookDevKit.Box(v, "Kick", new Vector3(0f, 0.08f, -0.39f), new Vector3(1.46f, 0.16f, 0.02f), L.Hazard);
+            // Warnstreifen sauber vor der Base (z = -0.415 statt -0.39 -> kein Z-Fighting, D203)
+            LookDevKit.Box(v, "Kick", new Vector3(0f, 0.08f, -0.415f), new Vector3(1.46f, 0.16f, 0.02f), L.Hazard);
             LookDevKit.Box(v, "Desk", new Vector3(0f, 1.12f, -0.05f), new Vector3(1.5f, 0.05f, 1.0f), L.SteelDark);
             // Tastatur und Knöpfe
             LookDevKit.Box(v, "Keyboard", new Vector3(-0.1f, 1.17f, -0.25f), new Vector3(0.8f, 0.05f, 0.28f), L.BlackPaint, new Vector3(8f, 0f, 0f));
