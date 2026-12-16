@@ -31,7 +31,8 @@ namespace PlanErfuellt
         string lastScreenText;
 
         public override string Key => "pult.tankSlot";
-        public override InteractAction Action => InteractAction.Carry;
+        public override InteractAction Action => InteractAction.Use;
+        public override Vector3 FocusWorldPos => transform.TransformPoint(new Vector3(SlotLocalX, 1.25f, 0.08f));
 
         public void SetupVisuals(Renderer liquid, Transform liqPivot, Transform cap, Renderer ring,
             TextMeshPro screen, Renderer led, Transform keyboard)
@@ -160,7 +161,7 @@ namespace PlanErfuellt
             }
             else
             {
-                txt = "INJEKTOR B-12\nSTATUS: LEER\n\n> [F] TANK\n  EINSETZEN";
+                txt = "INJEKTOR B-12\nSTATUS: LEER\n\n> [LMB] TANK\n  EINSETZEN";
             }
             if (txt == lastScreenText) return;
             lastScreenText = txt;
@@ -206,7 +207,7 @@ namespace PlanErfuellt
                 return;
             }
 
-            var sel = PultTankLogic.SelectedSerum(s);
+            var sel = PultTankLogic.SelectedSerum(s) ?? (s.serums.Count > 0 ? s.serums[0] : null);
             canUse = sel != null;
             text = canUse
                 ? Texts.Format("ui.prompts.pultTankInsert", ("name", SerumTexts.Name(sel, cfg, Texts, s)))
@@ -225,10 +226,16 @@ namespace PlanErfuellt
                     EventBus.RaiseSerumRackChanged();
                 }
             }
-            else if (PultTankLogic.TryInsertSelected(s))
+            else
             {
-                AudioService.Instance?.Play("latch", 1.15f, 0.85f);
-                EventBus.RaiseSerumRackChanged();
+                // Auto-Fallback: wenn gewählter Slot leer ist, ersten vorhandenen Tank im Inventar einsetzen (D208)
+                if (PultTankLogic.SelectedSerum(s) == null && s.serums.Count > 0)
+                    s.selectedSerum = 0;
+                if (PultTankLogic.TryInsertSelected(s))
+                {
+                    AudioService.Instance?.Play("latch", 1.15f, 0.85f);
+                    EventBus.RaiseSerumRackChanged();
+                }
             }
         }
     }

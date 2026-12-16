@@ -19,6 +19,8 @@ namespace PlanErfuellt
 
         public virtual string Key => stationId;
         public virtual InteractAction Action => InteractAction.Use;
+        /// <summary>3D-Fokuspunkt für die Fadenkreuz-Zielwahl in InteractionSystem (D207).</summary>
+        public virtual Vector3 FocusWorldPos => transform.position + Vector3.up * 1.0f;
 
         protected GameManager GM => GameManager.Instance;
         protected GameConfig Cfg => GM.Config;

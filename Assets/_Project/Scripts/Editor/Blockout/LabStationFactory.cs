@@ -228,10 +228,12 @@ namespace PlanErfuellt.EditorTools
         /// <summary>Zentrifuge (Phase 8): Rotor, wackelndes Gehäuse, Zonenlampe, Glassplitter und Säure bei Überdrehzahl.</summary>
         static void CentrifugeFx(Transform v)
         {
-            foreach (var t in v.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
+            // Nur die wackelnde Trommel-Einheit non-static lassen, damit Tisch/Rohre/Pult vom StaticMeshMerger gebündelt werden (D207)
             var drum = v.Find("DrumUnit") ?? v;
+            foreach (var t in drum.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
             var rotor = drum.Find("Rotor") ?? v.Find("Rotor");
             var lampTf = v.Find("ControlConsole/Lamp/Bulb") ?? v.Find("ControlPanel/Lamp/Bulb");
+            if (lampTf != null) lampTf.gameObject.isStatic = false;
             var shards = LookDevChamberFx.Emitter(v, "Shards", new Vector3(0.42f, 1.85f, -0.02f), LookDevMaterials.Steam, new Color(0.85f, 0.95f, 1f, 0.95f),
                 0.5f, 1.0f, 2.5f, 4.5f, 0.03f, 0.07f, 1.4f, ParticleSystemShapeType.Sphere, new Vector3(0.3f, 0f, 0f), 0.6f);
             var acid = LookDevChamberFx.Emitter(v, "Acid", new Vector3(0.42f, 1.85f, -0.02f), LookDevMaterials.Slime, new Color(0.75f, 1f, 0.2f, 0.9f),

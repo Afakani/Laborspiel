@@ -71,9 +71,9 @@ namespace PlanErfuellt
                 shownText = text;
                 shownUse = source.CanUse;
                 shownAction = source.CurrentAction;
-                // Taste vor dem Text: [LMB] zum Bedienen oder [F] zum Aufheben/Einsetzen (D170)
+                // Einheitlich [LMB] vor dem Text (D207)
                 var t = GameManager.Instance.Texts;
-                string key = shownAction == InteractAction.Carry ? KeyBindings.Display("Player/Interact") : t.Get("ui.prompts.lmb");
+                string key = t.Get("ui.prompts.lmb");
                 label.text = shownUse ? t.Format("ui.prompts.keyHint", ("key", key), ("text", text)) : text;
                 label.color = shownUse ? activeText : disabledText;
                 frame.color = shownUse ? activeFrame : disabledFrame;

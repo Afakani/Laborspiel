@@ -41,6 +41,7 @@ namespace PlanErfuellt
         }
 
         float LocalX => kind == AnimalKind.Cow ? CowLocalX : HenLocalX;
+        public override Vector3 FocusWorldPos => transform.TransformPoint(new Vector3(LocalX, 1.02f, -0.72f));
 
         public override bool TryGetScore(Vector2 p, out float score)
         {

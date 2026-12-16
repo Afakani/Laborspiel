@@ -10,7 +10,8 @@ namespace PlanErfuellt
     public class MixingOutput : Interactable
     {
         public override string Key => "mixing.output";
-        public override InteractAction Action => InteractAction.Carry;
+        public override InteractAction Action => InteractAction.Use;
+        public override Vector3 FocusWorldPos => transform.TransformPoint(new Vector3(MixingControls.OutputX, 1.08f, 0f));
 
         public override bool TryGetScore(Vector2 p, out float score)
         {
@@ -30,6 +31,8 @@ namespace PlanErfuellt
         public override void Execute()
         {
             if (!MixingLogic.TakeOutput(State, Cfg).Report(GM)) return;
+            // Aufgenommenen Tank automatisch im Inventar auswählen, damit man ihn sofort in der Hand sieht (D208)
+            if (State.serums.Count > 0) State.selectedSerum = State.serums.Count - 1;
             EventBus.RaiseSerumRackChanged();
             if (AudioService.Instance != null) AudioService.Instance.Play("ding", 0.6f);
         }

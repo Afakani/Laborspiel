@@ -41,6 +41,7 @@ namespace PlanErfuellt
         }
 
         float LocalX => kind == Kind.Lever ? MixingControls.LeverX[index] : kind == Kind.Start ? MixingControls.StartX : MixingControls.ResetX;
+        public override Vector3 FocusWorldPos => transform.TransformPoint(new Vector3(LocalX, 1.08f, -0.15f));
 
         public override bool TryGetScore(Vector2 p, out float score)
         {

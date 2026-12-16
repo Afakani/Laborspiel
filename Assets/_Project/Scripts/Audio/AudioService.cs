@@ -300,12 +300,15 @@ namespace PlanErfuellt
             Loop(whir, spin, spin ? AudioLogic.WhirPitch(s.centrifuge.rpm, C) : 1f);
             Loop(ambience, play, 1f, 0.22f);
 
-            // Lowpass-Filter bei Infektion oder aktivem Serum-Rausch (06_Audio.pdf, D204)
+            // Lowpass-Filter nur aktivieren, wenn Infektion oder Serum-Rausch läuft (spart DSP beim Drehen, D207)
             if (lowPass != null)
             {
                 bool muffled = play && (s.infected || (PlayerSerumEffects.Instance != null && PlayerSerumEffects.Instance.Active));
                 float targetHz = muffled ? 1450f : 22000f;
-                lowPass.cutoffFrequency = Mathf.Lerp(lowPass.cutoffFrequency, targetHz, Mathf.Min(1f, Time.unscaledDeltaTime * 5f));
+                bool active = muffled || lowPass.cutoffFrequency < 21800f;
+                if (lowPass.enabled != active) lowPass.enabled = active;
+                if (active)
+                    lowPass.cutoffFrequency = Mathf.Lerp(lowPass.cutoffFrequency, targetHz, Mathf.Min(1f, Time.unscaledDeltaTime * 5f));
             }
 
             if (!play)

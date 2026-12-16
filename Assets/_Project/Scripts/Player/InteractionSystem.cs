@@ -9,9 +9,17 @@ namespace PlanErfuellt
     public class InteractionSystem : MonoBehaviour
     {
         IInteractable current;
+        Transform camTf;
         string holdKey;
         float held;
         bool holding, consumed;
+
+        void Start()
+        {
+            var cam = GetComponentInChildren<Camera>();
+            if (cam != null) camTf = cam.transform;
+            else if (Camera.main != null) camTf = Camera.main.transform;
+        }
 
         /// <summary>Aktuelles Ziel oder null.</summary>
         public IInteractable Current => current;
@@ -46,8 +54,8 @@ namespace PlanErfuellt
                 PromptText = text;
                 CanUse = ok;
 
-                // Eingabe je nach Aktionstyp: Linksklick (Bedienen) oder F (Aufheben/Einsetzen)
-                bool pressed = current.Action == InteractAction.Carry ? InputReader.InteractHeld : InputReader.UseHeld;
+                // Alles einheitlich mit Linksklick bedienen/aufheben/einsetzen (F bleibt Fallback für Tests, D207)
+                bool pressed = InputReader.UseHeld || InputReader.InteractHeld;
                 if (pressed) holding = true;
                 else
                 {
@@ -63,7 +71,7 @@ namespace PlanErfuellt
                         held = 0f;
                     }
                     held += gm.Clock.DeltaTime;
-                    if (held >= hold)
+                    if (hold <= 0.02f || held >= hold)
                     {
                         current.Execute();
                         consumed = true;
@@ -72,22 +80,42 @@ namespace PlanErfuellt
                 }
                 else held = 0f;
 
-                Progress = ok && holding && !consumed && hold > 0f ? Mathf.Clamp01(held / hold) : 0f;
+                Progress = ok && holding && !consumed && hold > 0.05f ? Mathf.Clamp01(held / hold) : 0f;
             }
         }
 
-        static IInteractable PickTarget(Vector2 p)
+        IInteractable PickTarget(Vector2 p)
         {
             IInteractable best = null;
             float bestScore = float.MaxValue;
             var list = Interactable.All;
+            bool hasCam = camTf != null;
+            Vector3 camPos = hasCam ? camTf.position : Vector3.zero;
+            Vector3 camFwd = hasCam ? camTf.forward : Vector3.forward;
+
             for (int i = 0; i < list.Count; i++)
             {
-                if (!LevelLogic.StationOn(list[i].Key) ) continue;
-                if (list[i].TryGetScore(p, out var s) && s < bestScore)
+                var item = list[i];
+                if (!LevelLogic.StationOn(item.Key)) continue;
+                if (!item.TryGetScore(p, out var s)) continue;
+
+                // Fadenkreuz-Blickrichtung stark gewichten, damit man exakt das trifft, worauf man zielt (D207)
+                if (hasCam)
+                {
+                    Vector3 to = item.FocusWorldPos - camPos;
+                    float dist = to.magnitude;
+                    if (dist > 0.05f)
+                    {
+                        float dot = Vector3.Dot(camFwd, to / dist);
+                        // Ziele unter dem Fadenkreuz (dot ~ 1) gewinnen klar; Ziele hinter dem Rücken werden stark abgewertet
+                        s = s * 0.35f + (1f - dot) * 4.5f;
+                        if (dot < 0.25f) s += 4f;
+                    }
+                }
+                if (s < bestScore)
                 {
                     bestScore = s;
-                    best = list[i];
+                    best = item;
                 }
             }
             return best;

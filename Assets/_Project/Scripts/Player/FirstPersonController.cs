@@ -99,8 +99,7 @@ namespace PlanErfuellt
             // Sprinten mit Shift (eigener Faktor aus player.sprintMultiplier), zusätzlich zu Infektions- & Verkostungseffekten
             float mf = SpeedMultiplier * TastingSpeedMultiplier * (InputReader.SprintHeld ? P.sprintMultiplier : 1f);
 
-            // Drehen: Tasten (zeitbasiert) und Maus (pixelbasiert)
-            yaw += InputReader.Turn * P.turnSpeedDeg * dt * inv * (mf > 1f ? P.fastTurnBoost : 1f);
+            // Drehen: nur per Maus (Q/E-Drehen auf Wunsch entfernt, D207)
             if (Cursor.lockState == CursorLockMode.Locked)
             {
                 var d = InputReader.LookDelta;

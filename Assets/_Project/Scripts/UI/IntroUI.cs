@@ -52,13 +52,7 @@ namespace PlanErfuellt
                 if (page > 0) ShowPage(page - 1);
                 else ShowBriefing(false);
             });
-            // Level-Modus: eigener Knopf über „Neues Spiel“ (Kopie des Knopfes, damit das Menü nicht neu gebaut werden muss)
-            levelMode = Instantiate(newGame, newGame.transform.parent);
-            levelMode.name = "LevelMode";
-            levelMode.onClick.RemoveAllListeners();
-            levelMode.transform.SetSiblingIndex(newGame.transform.GetSiblingIndex());
-            levelMode.onClick.AddListener(() => DayCycle.Instance.StartLevelMode());
-            // Kreativ-Modus: eigener Knopf direkt darunter (D174)
+            // Kreativ-Modus: eigener Knopf direkt über „Neues Spiel“ (D174, Level-Modus auf Wunsch entfernt D208)
             creativeMode = Instantiate(newGame, newGame.transform.parent);
             creativeMode.name = "CreativeMode";
             creativeMode.onClick.RemoveAllListeners();
@@ -129,7 +123,6 @@ namespace PlanErfuellt
             caption.text = t.Get("ui.signs.directorCaption");
             footer.text = t.Get("ui.menu.footer");
             Label(newGame, t.Get("ui.menu.newGame"));
-            Label(levelMode, t.Get("ui.levels.menuButton"));
             Label(creativeMode, t.Get("ui.menu.creativeMode"));
             Label(settings, t.Get("ui.intro.settings"));
             Label(quit, t.Get("ui.intro.quit"));

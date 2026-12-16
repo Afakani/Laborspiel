@@ -132,7 +132,7 @@ namespace PlanErfuellt.EditorTools
             screenText.textWrappingMode = TMPro.TextWrappingModes.Normal;
             screenText.overflowMode = TMPro.TextOverflowModes.Truncate;
             screenText.color = new Color(0.43f, 1f, 0.54f);
-            screenText.text = "INJEKTOR B-12\nTANK FEHLT\n[F] EINSETZEN";
+            screenText.text = "INJEKTOR B-12\nTANK FEHLT\n[LMB] EINSETZEN";
 
             // Schild vorn am Tisch
             LookDevKit.Box(root, "PcPlate", new Vector3(px, H - 0.11f, -D * 0.5f - 0.05f), new Vector3(0.52f, 0.12f, 0.02f), L.SteelDark);
@@ -167,12 +167,14 @@ namespace PlanErfuellt.EditorTools
             float lx = PultControl.AdvanceLocalX;
             var g = BlockoutKit.Group(root, "LeverBank", new Vector3(lx, H + 0.06f, 0.02f));
             LookDevKit.Box(g, "Housing", new Vector3(0f, 0.11f, 0f), new Vector3(0.50f, 0.22f, 0.66f), L.SteelPanel);
-            LookDevKit.Box(g, "Header", new Vector3(0f, 0.34f, 0.31f), new Vector3(0.50f, 0.22f, 0.04f), L.SteelDark);
-            LookDevKit.Label(g, "Name", "ui.signs.leverAdvance", new Vector3(0f, 0.36f, 0.285f), 0.55f, M.CreamText);
             LookDevKit.Box(g, "Slot", new Vector3(0f, 0.223f, -0.02f), new Vector3(0.09f, 0.01f, 0.36f), L.Rubber);
             LookDevKit.Box(g, "Plate", new Vector3(0f, 0.224f, -0.02f), new Vector3(0.26f, 0.006f, 0.44f), L.SteelDark);
             LookDevKit.Bolts(g, new Vector3(-0.10f, 0.23f, -0.21f), new Vector3(0.10f, 0.23f, -0.21f), 2, Vector3.up, L.Brass, 0.011f);
             LookDevKit.Bolts(g, new Vector3(-0.10f, 0.23f, 0.17f), new Vector3(0.10f, 0.23f, 0.17f), 2, Vector3.up, L.Brass, 0.011f);
+
+            // Schild WEITER vorn unten an der Tischfront wie bei MISCHEN/RESET/VERNICHTUNG (D207)
+            LookDevKit.Box(root, "AdvancePlate", new Vector3(lx, H - 0.11f, -D * 0.5f - 0.05f), new Vector3(0.46f, 0.12f, 0.02f), L.GreenPaint);
+            LookDevKit.Label(root, "AdvanceLabel", "ui.signs.leverAdvance", new Vector3(lx, H - 0.11f, -D * 0.5f - 0.062f), 0.6f, M.CreamText);
 
             var piv = BlockoutKit.Group(g, "Lever_Advance", new Vector3(0f, 0.23f, -0.02f));
             piv.localEulerAngles = new Vector3(20f, 0f, 0f);

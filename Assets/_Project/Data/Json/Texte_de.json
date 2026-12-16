@@ -127,7 +127,7 @@
     ],
     "tutorial": [
       {
-        "step": "Links zur MISCHSTATION gehen, Hebel mit Linksklick ziehen, mischen und Tank mit F aufnehmen.",
+        "step": "Links zur MISCHSTATION gehen, Hebel anklicken, mischen und fertigen Tank anklicken.",
         "say": "Genosse, das da links ist ein Hebel. Hebel gut. Explosion schlecht. Verstanden?"
       },
       {
@@ -135,7 +135,7 @@
         "say": "Jetzt eine Kuh. Kühe geben Milch. Das ist Wissenschaft."
       },
       {
-        "step": "Am PULT den Tank mit F einsetzen und mit Linksklick den GAS-HEBEL ziehen.",
+        "step": "Am PULT den Tank links per Linksklick einsetzen und am PC daneben sprühen.",
         "say": "Sprühen Sie, Genosse! Für das Volk!"
       },
       {
@@ -388,7 +388,7 @@
       "meterQuality": "QUALITÄT",
       "meterStability": "STABILITÄT",
       "subtitleSpeaker": "DIREKTOR: ",
-      "controls": "W A S D laufen · Shift sprinten · Maus oder Q/E drehen · Leertaste springen · F halten: Aktion · G: Gegenmittel selbst spritzen · L: Logbuch · B: Baumodus · M: Ton · P: Pause",
+      "controls": "W A S D laufen · Shift sprinten · Maus drehen · Leertaste springen · Linksklick: Bedienen/Aufheben · 1–6/Rad: Inventar · TAB: Checkboard · G: Gegenmittel · L: Logbuch · M: Ton · P: Pause",
       "chipSerums": "Seren im Regal",
       "chipAntidote": "Gegenmittel",
       "pauseHint": "P oder Esc: weiter",
@@ -426,8 +426,8 @@
       "beltBroken": "Förderband gerissen: zum Bandmotor ganz links, Linksklick halten.",
       "contaminated": "Kammer verseucht: am Pult reinigen (Linksklick).",
       "emptyChamber": "Links an der Klon-Station eine Kuh (Milch) oder ab Plan 2 ein Huhn (Eier) klonen.",
-      "spraySerum": "Am Pult den Serum-Tank mit F einsetzen und den GAS-HEBEL ziehen (Linksklick).",
-      "mixSerum": "An der Mischstation (links) ein Serum mischen und den Tank mit F aufnehmen.",
+      "spraySerum": "Am Pult den Serum-Tank per Linksklick einsetzen und am PC sprühen.",
+      "mixSerum": "An der Mischstation (links) ein Serum mischen und den Tank per Linksklick aufnehmen.",
       "meatOnlyProc": "Fleisch gibt es über den WEITER-Hebel am Pult zur Verarbeitung.",
       "buildPump": "TAB drücken: Checkboard hochhalten, um den aktuellen Plan zu prüfen.",
       "default": "Mehr Stoff = mehr Ertrag, aber weniger Stabilität. C-04 stabilisiert."
@@ -502,10 +502,10 @@
       "pultClean": "Kammer reinigen",
       "pultGas": "Serum starten · {name}",
       "pultGasNoAnimal": "Kein Tier in der Kammer",
-      "pultGasNoSerum": "Kein Tank eingesetzt – mit F am Pult einsetzen",
+      "pultGasNoSerum": "Kein Tank eingesetzt – links am Pult anklicken",
       "pultTankInsert": "Tank einsetzen · {name}",
       "pultTankRemove": "Tank entnehmen · {name}",
-      "pultTankEmpty": "Kein Serum gewählt – erst mischen und mit F aufnehmen",
+      "pultTankEmpty": "Kein Serum im Inventar – erst mischen und anklicken",
       "pultTankInvFull": "Inventar voll (6/6) – {name} bleibt im Pult",
       "pultAdvance": "WEITER · Tier zur Verarbeitung",
       "pultAdvanceDisabled": "Kein Tier bereit für Verarbeitung"
@@ -854,7 +854,7 @@
       "text2": "Ziel: 5 Pläne erfüllen. Vor jeder Schicht bestellen Sie am Terminal mit Stalinmünzen (SM). Nachlieferungen gibt es nicht. Ein verfehlter Tag wird wiederholt, aber der Direktor vergisst nichts.",
       "bullets": [
         "W A S D laufen · Shift sprinten · Maus oder Q E drehen · P Pause",
-        "F halten an Stationen: Mischstation (Serum mischen), Pult (klonen, Serum sprühen, Verarbeitung). Fleisch gibt es nur über die Verarbeitung.",
+        "Linksklick an Stationen: Klon-Station (Kuh/Huhn), Mischstation (mischen & Tank nehmen), Pult (Tank einsetzen, sprühen, WEITER). Fleisch gibt es über WEITER.",
         "Jede Kombination hat Vor- und Nachteile – das Logbuch merkt sich, was du getestet hast. Später: Zentrifuge und Kryokammer für ultimative Seren.",
         "Je mehr Stoff, desto mehr Ertrag, aber die Stabilität sinkt. Bei 0 % wird das Tier instabil: VERNICHTUNG drücken, sonst explodiert es.",
         "Wer von der Explosion getroffen wird, ist infiziert: 2 Tage Zeit, sich mit G ein Gegenmittel zu spritzen. Bis dahin spielen die Sinne verrückt.",
@@ -875,7 +875,7 @@
         },
         {
           "title": "So entsteht die Ware",
-          "text": "1.  KLON-STATION (ganz links): Kuh- oder Huhn-Knopf drücken (Linksklick). Das Tier materialisiert sich und fährt in die Kammer.\n\n2.  MISCHSTATION: 3 Hebel ziehen (A-17 Fleisch · B-08 Milch/Eier · C-04 Stabilität) – das Glasgefäß mischt live vor. Dann MISCHEN drücken und den fertigen Tank mit F aufnehmen.\n\n3.  PULT: Tank mit F einsetzen, dann per Linksklick auf den PC sprühen. Zum Schluss den WEITER-Hebel ziehen (gibt FLEISCH)."
+          "text": "1.  KLON-STATION (ganz links): Kuh- oder Huhn-Knopf anklicken. Das Tier materialisiert sich und fährt in die Kammer.\n\n2.  MISCHSTATION: 3 Hebel anklicken (A-17 Fleisch · B-08 Milch/Eier · C-04 Stabilität) – das Glasgefäß mischt live vor. Dann MISCHEN klicken und den fertigen Tank anklicken.\n\n3.  PULT: Tank links einsetzen, dann am PC sprühen. Zum Schluss den WEITER-Hebel anklicken (gibt FLEISCH)."
         },
         {
           "title": "Gefahren",
@@ -1030,11 +1030,11 @@
       "distance": "{m} m",
       "steps": [
         {
-          "text": "Lauf zur MISCHSTATION links. W A S D laufen, Shift sprinten, Linksklick zum Bedienen, F zum Aufheben und Einsetzen, TAB für dein Checkboard.",
+          "text": "Lauf zur MISCHSTATION links. W A S D laufen, Shift sprinten, alles per Linksklick bedienen und aufheben, TAB für dein Checkboard.",
           "say": "Genosse, dort steht die Mischstation. Laufen Sie! Die Partei sieht zu."
         },
         {
-          "text": "Mische das Serum: Hebel A-17 genau {a}×, B-08 genau {b}×, C-04 {c}× per Linksklick ziehen – dann MISCHEN drücken und den fertigen Tank mit F aufnehmen.",
+          "text": "Mische das Serum: Hebel A-17 genau {a}×, B-08 genau {b}×, C-04 {c}× anklicken – dann MISCHEN klicken und den fertigen Tank anklicken.",
           "say": "Genosse, das da ist ein Hebel. Hebel gut. Explosion schlecht. Verstanden?"
         },
         {
@@ -1042,7 +1042,7 @@
           "say": "Jetzt eine Kuh. Kühe geben Milch. Das ist Wissenschaft."
         },
         {
-          "text": "Am PULT: Tank mit F in den SERUM-TANK-Steckplatz einsetzen, dann per Linksklick auf den PC daneben sprühen.",
+          "text": "Am PULT: Tank links per Linksklick in den SERUM-TANK-Steckplatz einsetzen, dann auf den PC daneben klicken zum Sprühen.",
           "say": "Sprühen Sie, Genosse! Für das Volk!"
         },
         {
@@ -1088,8 +1088,8 @@
         "infected": "Sie sind INFIZIERT! Mit G ein Gegenmittel spritzen (eins im Lager nötig). Sonst ist nach der Frist Schluss.",
         "noCloth": "Keine LAKEN mehr! Ohne Laken sieht der Kommissar jede Mutation. Im LAGER am Terminal für morgen bestellen.",
         "anger": "Der Direktor oben am Geländer läuft schon knallrot an! Bring ihm Kaviar die Treppe hoch ins DIREKTOR-BÜRO, bevor er dich feuert.",
-        "centrifuge": "Tipp: Die ZENTRIFUGE verstärkt Seren. Tank mit F einlegen und bei GRÜN mit Linksklick bremsen: Wirkung +50 %.",
-        "cryo": "Tipp: Die KRYOKAMMER ist frei. Tank mit F einlegen (+20 Stabilität) – im Zeitfenster mit F herausnehmen!",
+        "centrifuge": "Tipp: Die ZENTRIFUGE (rechts vom Pult) verstärkt Seren. Tank per Linksklick einlegen und bei GRÜN wieder klicken: Wirkung +50 %.",
+        "cryo": "Tipp: Die KRYOKAMMER (rechts vom Pult) ist frei. Tank per Linksklick einlegen (+20 Stabilität) – im Zeitfenster wieder entnehmen!",
         "ultimate": "Goldene Seren: 2-3-5 oder 4-1-4 mischen, in der Zentrifuge bei GRÜN bremsen, dann in der Kryokammer einfrieren.",
         "rooms": "Tipp: Hinten liegen Nebenzimmer – Lager (Bestellen), Kantine (Seren stärker), Umkleide (Schutzkittel), Schlafraum.",
         "inspectionSoon": "Gleich kommt der KOMMISSAR! Er betritt die Halle RECHTS und läuft zur Kammer. Stell dich seitlich an die KAMMER und wirf mit Linksklick ein LAKEN über."
@@ -1193,7 +1193,7 @@
       "eggs": "{n} t Eier",
       "meat": "{n} t Fleisch",
       "time": "Zeit: {min} Minuten. Überschuss zahlt extra.",
-      "steps": "1.  Klon-Station links: Kuh (Milch) oder Huhn (Eier) klonen (Linksklick)\n2.  Mischstation: Hebel ziehen, MISCHEN drücken, Tank mit F nehmen\n3.  Pult: Tank mit F einsetzen, per Linksklick am PC sprühen\n4.  Pult: WEITER-Hebel ziehen (gibt Fleisch) · Checkboard: TAB",
+      "steps": "1.  Klon-Station links: Kuh (Milch) oder Huhn (Eier) anklicken\n2.  Mischstation: Hebel klicken, MISCHEN, fertigen Tank anklicken\n3.  Pult: Tank links einsetzen, am PC sprühen\n4.  Pult: WEITER-Hebel anklicken (gibt Fleisch) · Checkboard: TAB",
       "inspectionLater": "Der Kommissar kommt ab Tag {n}.",
       "inspection": "Kommissar möglich: sofort seitlich an die Kammer und per Linksklick ein Laken überwerfen. Laken im Lager: {n}.",
       "inspectionNoCloth": "KEIN LAKEN im Lager! Kommt der Kommissar, droht der Skandal. Im Lager für morgen Laken bestellen.",

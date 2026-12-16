@@ -52,6 +52,7 @@ namespace PlanErfuellt
         }
 
         float LocalX => kind == Kind.Stop ? StopLocalX : kind == Kind.Gas ? GasLocalX : AdvanceLocalX;
+        public override Vector3 FocusWorldPos => transform.TransformPoint(new Vector3(LocalX, 1.15f, -0.04f));
 
         public override bool TryGetScore(Vector2 p, out float score)
         {
