@@ -172,6 +172,12 @@ namespace PlanErfuellt.EditorTools
             BlockoutKit.Box(v, "Mouth", new Vector3(0f, 1.05f, -0.33f), new Vector3(0.4f, 0.07f, 0.01f), M.Hole);
             LookDevKit.Box(v, "Tray", new Vector3(0f, 0.45f, -0.36f), new Vector3(0.5f, 0.05f, 0.14f), L.Chrome);
             LookDevKit.Box(v, "TrayBack", new Vector3(0f, 0.55f, -0.32f), new Vector3(0.5f, 0.25f, 0.02f), L.SteelDark);
+            // Probierbecher mit buntem Strohhalm auf der Ablage (Affordance: selbst trinken/verkosten, D210)
+            var cup = BlockoutKit.Group(v, "TasteCup", new Vector3(-0.08f, 0.475f, -0.37f));
+            LookDevKit.Cyl(cup, "Glass", new Vector3(0f, 0.09f, 0f), 0.055f, 0.18f, L.GlassClear, null, true, 16);
+            LookDevKit.Cyl(cup, "Liquid", new Vector3(0f, 0.065f, 0f), 0.048f, 0.12f, M.LiquidA, null, true, 14);
+            LookDevKit.Cyl(cup, "StrawStem", new Vector3(0.015f, 0.14f, 0f), 0.008f, 0.22f, L.RailYellow, new Vector3(0f, 0f, -12f), true, 8);
+            LookDevKit.Cyl(cup, "StrawBend", new Vector3(0.055f, 0.255f, 0f), 0.008f, 0.075f, L.RedPaint, new Vector3(0f, 0f, -65f), true, 8);
             // Trichter oben, Stempelarm, Lampe, Anzeige
             LookDevKit.Obj(v, "Funnel", LookDevKit.Lathe("TasteFunnel", new[] { new Vector2(0.05f, 0f), new Vector2(0.06f, 0.12f), new Vector2(0.2f, 0.32f), new Vector2(0.22f, 0.36f) }, 24, true),
                 new Vector3(0f, 1.73f, 0.05f), L.Chrome);

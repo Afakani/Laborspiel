@@ -22,7 +22,10 @@ namespace PlanErfuellt
         [SerializeField] Transform pcKeyboard;
 
         Serum lastVisual;
-        Material liquidMat, ringMat, ledMat;
+        Material liquidMat, ringMat, ledMat, ghostMat, pulseMat;
+        Renderer ghostRenderer, pulseRenderer;
+        Transform pulseTf;
+        float pulseStartZ = 0.36f, pulseLen = 2.2f, pipePulseT = -1f;
         float fillLevel;
         float clampPos = 1f; // 0 = unten eingerastet, 1 = oben offen
         float sprayFlash;
@@ -46,7 +49,20 @@ namespace PlanErfuellt
             pcKeyboard = keyboard;
         }
 
-        void Start() => SyncVisual(true);
+        void Start()
+        {
+            var gTf = transform.Find("Visual/Console/Tanks/TankSlot/GhostTank");
+            if (gTf != null) ghostRenderer = gTf.GetComponent<Renderer>();
+            pulseTf = transform.Find("Visual/Console/Tanks/PipePulse");
+            if (pulseTf != null)
+            {
+                pulseRenderer = pulseTf.GetComponent<Renderer>();
+                pulseStartZ = pulseTf.localPosition.z;
+                var cond = transform.Find("Visual/Console/Tanks/FloorConduit");
+                if (cond != null) pulseLen = Mathf.Max(0.8f, cond.localScale.z);
+            }
+            SyncVisual(true);
+        }
 
         protected override void OnEnable()
         {
@@ -64,10 +80,12 @@ namespace PlanErfuellt
 
         void OnChanged() => SyncVisual(false);
 
-        void OnSprayed(Color _)
+        void OnSprayed(Color c)
         {
             sprayFlash = 0.75f;
             kbPress = 0.25f;
+            activeColor = c;
+            pipePulseT = 0f;
         }
 
         void LateUpdate()
@@ -81,6 +99,45 @@ namespace PlanErfuellt
             bool loaded = gm.State.pultTank != null;
             if (sprayFlash > 0f) sprayFlash = Mathf.Max(0f, sprayFlash - dt);
             if (kbPress > 0f) kbPress = Mathf.Max(0f, kbPress - dt);
+
+            // Ghost-Tank-Silhouette: pulsiert im leeren Steckplatz in Farbe des Tanks im Inventar (D210)
+            if (ghostRenderer != null)
+            {
+                var invTank = !loaded ? (PultTankLogic.SelectedSerum(gm.State) ?? (gm.State.serums.Count > 0 ? gm.State.serums[0] : null)) : null;
+                bool showGhost = invTank != null;
+                if (ghostRenderer.enabled != showGhost) ghostRenderer.enabled = showGhost;
+                if (showGhost)
+                {
+                    var gc = SerumTexts.Color(invTank, gm.Config);
+                    float a = 0.16f + 0.14f * (0.5f + 0.5f * Mathf.Sin(Time.time * 4.5f));
+                    if (ghostMat == null) { ghostMat = new Material(ghostRenderer.sharedMaterial); ghostRenderer.sharedMaterial = ghostMat; }
+                    if (ghostMat.HasProperty("_BaseColor")) ghostMat.SetColor("_BaseColor", new Color(gc.r, gc.g, gc.b, a));
+                    if (ghostMat.HasProperty("_EmissionColor")) ghostMat.SetColor("_EmissionColor", gc * (0.55f + 0.35f * Mathf.Sin(Time.time * 4.5f)));
+                }
+            }
+
+            // Leuchtender Farbimpuls durch das Bodenrohr vom Pult direkt in Kammer B-12 (D210)
+            if (pulseRenderer != null && pulseTf != null)
+            {
+                if (pipePulseT >= 0f)
+                {
+                    pipePulseT += dt / 0.65f;
+                    if (pipePulseT >= 1f)
+                    {
+                        pipePulseT = -1f;
+                        pulseRenderer.enabled = false;
+                    }
+                    else
+                    {
+                        if (!pulseRenderer.enabled) pulseRenderer.enabled = true;
+                        var p = pulseTf.localPosition;
+                        p.z = pulseStartZ + pulseLen * pipePulseT;
+                        pulseTf.localPosition = p;
+                        ApplyEmissive(pulseRenderer, ref pulseMat, activeColor, 2.8f);
+                    }
+                }
+                else if (pulseRenderer.enabled) pulseRenderer.enabled = false;
+            }
 
             // Flüssigkeit fährt beim Einsetzen weich hoch, pulsiert leicht, und läuft beim Sprühen schnell ab
             float targetFill = loaded ? 1f : 0f;
@@ -234,6 +291,7 @@ namespace PlanErfuellt
                 if (PultTankLogic.TryInsertSelected(s))
                 {
                     AudioService.Instance?.Play("latch", 1.15f, 0.85f);
+                    pipePulseT = 0f;
                     EventBus.RaiseSerumRackChanged();
                 }
             }

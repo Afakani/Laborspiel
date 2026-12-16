@@ -20,6 +20,8 @@ namespace PlanErfuellt
         [SerializeField] float arcHeight = 0.45f;
 
         MaterialPropertyBlock mpb;
+        ParticleSystem steamPs;
+        ParticleSystem.MainModule steamMain;
         Vector3 baseScale;
         Color color = Color.white;
         bool had;
@@ -30,6 +32,36 @@ namespace PlanErfuellt
             mpb = new MaterialPropertyBlock();
             baseScale = vial.localScale;
             vial.gameObject.SetActive(false);
+            BuildSteamFx();
+        }
+
+        void BuildSteamFx()
+        {
+            var go = new GameObject("OutputSteam");
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = restPos + Vector3.up * 0.14f;
+            steamPs = go.AddComponent<ParticleSystem>();
+            steamPs.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            steamMain = steamPs.main;
+            steamMain.playOnAwake = false;
+            steamMain.loop = true;
+            steamMain.startLifetime = new ParticleSystem.MinMaxCurve(0.8f, 1.4f);
+            steamMain.startSpeed = new ParticleSystem.MinMaxCurve(0.22f, 0.48f);
+            steamMain.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.18f);
+            steamMain.gravityModifier = -0.08f;
+            steamMain.maxParticles = 32;
+            var em = steamPs.emission;
+            em.rateOverTime = 12f;
+            var sh = steamPs.shape;
+            sh.shapeType = ParticleSystemShapeType.Cone;
+            sh.angle = 18f;
+            sh.radius = 0.06f;
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default");
+            var mat = new Material(shader);
+            mat.SetColor("_BaseColor", new Color(1f, 1f, 1f, 0.55f));
+            r.sharedMaterial = mat;
         }
 
         void LateUpdate()
@@ -65,16 +97,26 @@ namespace PlanErfuellt
                 {
                     float k = t - flightTime;
                     float bounce = k < 0.35f ? Mathf.Abs(Mathf.Sin(k * Mathf.PI / 0.35f)) * 0.08f * (1f - k / 0.35f) : 0f;
-                    vial.localPosition = restPos + Vector3.up * (bounce + 0.012f * Mathf.Sin(Time.time * 3f));
-                    vial.localRotation = Quaternion.Euler(0f, Time.time * 60f, 0f);
-                    Tint(1.1f + 0.5f * Mathf.Sin(Time.time * 4f));
+                    // Schwebt einladend pulsierend über der Ablage + farbiges Dampffähnchen (D211)
+                    vial.localPosition = restPos + Vector3.up * (0.045f + bounce + 0.022f * Mathf.Sin(Time.time * 3.6f));
+                    vial.localRotation = Quaternion.Euler(0f, Time.time * 75f, 0f);
+                    Tint(1.4f + 0.7f * Mathf.Sin(Time.time * 4.5f));
+                    if (steamPs != null)
+                    {
+                        steamMain.startColor = new Color(color.r, color.g, color.b, 0.55f);
+                        if (!steamPs.isPlaying) steamPs.Play();
+                    }
                 }
             }
-            else if (vanish > 0f)
+            else
             {
-                vanish -= dt;
-                vial.localScale = baseScale * Mathf.Max(0f, vanish / 0.2f);
-                if (vanish <= 0f) vial.gameObject.SetActive(false);
+                if (steamPs != null && steamPs.isPlaying) steamPs.Stop();
+                if (vanish > 0f)
+                {
+                    vanish -= dt;
+                    vial.localScale = baseScale * Mathf.Max(0f, vanish / 0.2f);
+                    if (vanish <= 0f) vial.gameObject.SetActive(false);
+                }
             }
         }
 

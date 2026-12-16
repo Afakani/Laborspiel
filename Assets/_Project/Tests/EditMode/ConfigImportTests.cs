@@ -24,7 +24,7 @@ namespace PlanErfuellt.Tests
         public void DayTargets()
         {
             Assert.AreEqual(5, cfg.day.plans);
-            Assert.AreEqual(300f, cfg.day.dayLengthSec);
+            Assert.AreEqual(420f, cfg.day.dayLengthSec);
             Assert.AreEqual(5, cfg.day.targets.Length);
             Assert.AreEqual(900f, cfg.day.targets[4].m);
             Assert.AreEqual(140f, cfg.day.targets[4].f);

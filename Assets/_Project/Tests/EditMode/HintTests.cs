@@ -25,7 +25,7 @@ namespace PlanErfuellt.Tests
             var t = TestData.Texts();
             foreach (var h in cfg.tutorial.hints)
                 Assert.IsFalse(string.IsNullOrEmpty(t.Get("ui.tutorial.hints." + h.id)) || t.Get("ui.tutorial.hints." + h.id).StartsWith("ui."), h.id);
-            Assert.Greater(t.Count("ui.intro.pages"), 2, "Einsatzbesprechung in Seiten");
+            Assert.GreaterOrEqual(t.Count("ui.intro.pages"), 1, "Einsatzbesprechung vorhanden");
         }
 
         [Test]

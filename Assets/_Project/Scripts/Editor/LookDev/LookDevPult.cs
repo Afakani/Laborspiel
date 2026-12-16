@@ -66,6 +66,12 @@ namespace PlanErfuellt.EditorTools
             var liquid = LookDevKit.Cyl(liqPivot, "Liquid", new Vector3(0f, 0.29f, 0f), 0.195f, 0.58f, M.LiquidA, null, false, 32);
             liquid.GetComponent<MeshRenderer>().enabled = false;
 
+            // Durchscheinende Tank-Silhouette (Schlüssel-im-Schloss-Affordance, wenn Tank im Inventar bereit, D210)
+            var ghostMat = LookDevKit.Glass("LD_GhostTank", new Color(0.4f, 1f, 0.6f, 0.26f), 0.85f);
+            var ghost = LookDevKit.Cyl(t, "GhostTank", new Vector3(0f, 0.45f, 0f), 0.185f, 0.56f, ghostMat, null, false, 24);
+            ghost.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            ghost.GetComponent<MeshRenderer>().enabled = false;
+
             // Animierte Pneumatik-Klemme / Tank-Deckel (fährt beim Einsetzen runter auf den Tank)
             var cap = BlockoutKit.Group(t, "TankCap", new Vector3(0f, 0.22f, 0f));
             LookDevKit.Cyl(cap, "CapBody", new Vector3(0f, 0.78f, 0f), 0.235f, 0.11f, L.SteelPanel, null, false, 24);
@@ -86,6 +92,11 @@ namespace PlanErfuellt.EditorTools
             LookDevKit.Box(g, "FloorConduit", new Vector3(0f, -H - 0.02f, 0.36f + conduitLen * 0.5f), new Vector3(0.30f, 0.08f, conduitLen), L.SteelDark);
             LookDevKit.Cyl(g, "FloorPipeL", new Vector3(-0.075f, -H + 0.03f, 0.36f + conduitLen * 0.5f), 0.032f, conduitLen, L.Brass, new Vector3(90f, 0f, 0f), true, 10);
             LookDevKit.Cyl(g, "FloorPipeR", new Vector3(0.075f, -H + 0.03f, 0.36f + conduitLen * 0.5f), 0.032f, conduitLen, L.SteelPanel, new Vector3(90f, 0f, 0f), true, 10);
+            // Leuchtender Farbimpuls durch das Bodenrohr Richtung Kammer B-12 (D210)
+            var pulseMat = BlockoutKit.Emissive("LD_PipePulse", M.Hex("#46D14F"), 2.4f, false);
+            var pulse = BlockoutKit.Sphere(g, "PipePulse", new Vector3(0f, -H + 0.055f, 0.36f), 0.095f, pulseMat, false);
+            pulse.transform.localScale = new Vector3(0.18f, 0.11f, 0.34f);
+            pulse.GetComponent<MeshRenderer>().enabled = false;
         }
 
         // ---------- Retro-Klotz-PC im Mischstations-Stil (Linksklick -> Serum sprühen, D186) ----------

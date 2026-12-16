@@ -21,6 +21,10 @@ namespace PlanErfuellt
         MaterialPropertyBlock mpb;
         Color windowEmission;
         float iceLeft;
+        Transform doorTf;
+        Vector3 doorBasePos;
+        Quaternion doorBaseRot;
+        bool wasReady;
 
         public void Setup(Renderer windowR, Renderer lampR, ParticleSystem mistFx, GameObject ice)
         {
@@ -35,6 +39,12 @@ namespace PlanErfuellt
             mpb = new MaterialPropertyBlock();
             windowEmission = window.sharedMaterial.GetColor(EmissionId);
             iceBlock.SetActive(false);
+            doorTf = transform.Find("Door");
+            if (doorTf != null)
+            {
+                doorBasePos = doorTf.localPosition;
+                doorBaseRot = doorTf.localRotation;
+            }
         }
 
         void OnEnable() => EventBus.Machine += OnMachine;
@@ -67,8 +77,21 @@ namespace PlanErfuellt
             mpb.SetColor(EmissionId, (unlocked ? lampColor : lockedColor) * l);
             lamp.SetPropertyBlock(mpb);
 
+            bool ready = job != null && job.Ready;
+            if (ready && !wasReady) AudioService.Instance?.Play("ding", 1.25f, 0.9f);
+            wasReady = ready;
+
+            // Im Entnahmefenster springt die Kryo-Tür einen Spalt auf & dichter Kältenebel strömt heraus (D211)
+            if (doorTf != null)
+            {
+                var targetPos = ready ? doorBasePos + new Vector3(-0.08f, 0f, -0.14f) : doorBasePos;
+                var targetRot = ready ? doorBaseRot * Quaternion.Euler(0f, -26f, 0f) : doorBaseRot;
+                doorTf.localPosition = Vector3.Lerp(doorTf.localPosition, targetPos, Mathf.Min(1f, Time.deltaTime * 8f));
+                doorTf.localRotation = Quaternion.Slerp(doorTf.localRotation, targetRot, Mathf.Min(1f, Time.deltaTime * 8f));
+            }
+
             var em = mist.emission;
-            em.rateOverTime = freezing && gm.Clock.DeltaTime > 0f ? mistRate : 0f;
+            em.rateOverTime = gm.Clock.DeltaTime > 0f ? (ready ? mistRate * 2.4f : freezing ? mistRate : 0f) : 0f;
 
             if (iceLeft > 0f)
             {

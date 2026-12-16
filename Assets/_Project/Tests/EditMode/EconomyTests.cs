@@ -94,7 +94,7 @@ namespace PlanErfuellt.Tests
             Assert.Greater(cfg.prices.cloneCow, cfg.prices.cloneHen);
             Assert.Greater(OrderLogic.CloneCost(cfg, AnimalKind.Cow), 0f);
             Assert.Greater(cfg.day.overfulfilPayBonus, 0f, "Überschuss zahlt mehr");
-            Assert.AreEqual(300f, cfg.day.dayLengthSec, "Schicht 5 Minuten");
+            Assert.AreEqual(420f, cfg.day.dayLengthSec, "Schicht 7 Minuten");
             Assert.AreEqual(OrderLogic.Items, cfg.day.standardOrder.Length);
             Assert.Greater(cfg.start.cloths, 0);
         }

@@ -93,6 +93,10 @@ namespace PlanErfuellt
         public void SetDoors(ChamberDoors d) => doors = d;
         public void SetExitSteam(ParticleSystem ps) => exitSteam = ps;
 
+        GameObject contamSlime;
+        ParticleSystem cleanSteam;
+        Material slimeMat;
+
         void Start()
         {
             cowModel.gameObject.SetActive(false);
@@ -100,6 +104,77 @@ namespace PlanErfuellt
             label.Show(false);
             glowLight.intensity = 0f;
             glowLight.enabled = false;
+            BuildContaminationFx();
+        }
+
+        void OnDestroy()
+        {
+            if (slimeMat != null) Destroy(slimeMat);
+        }
+
+        /// <summary>Grüne Schleimflecken vorn auf der Kammer-Scheibe bei Verseuchung + weißer Reinigungs-Dampf (D210).</summary>
+        void BuildContaminationFx()
+        {
+            float r = Cfg != null ? Cfg.layout.chamber.radius : 2.1f;
+            contamSlime = new GameObject("ContamSlime");
+            contamSlime.transform.SetParent(transform, false);
+            contamSlime.transform.localPosition = new Vector3(0f, 0f, -r - 0.03f);
+
+            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            slimeMat = new Material(shader);
+            slimeMat.SetColor("_BaseColor", new Color(0.28f, 0.88f, 0.2f, 1f));
+            slimeMat.SetFloat("_Smoothness", 0.92f);
+            slimeMat.EnableKeyword("_EMISSION");
+            slimeMat.SetColor("_EmissionColor", new Color(0.18f, 0.72f, 0.14f) * 0.75f);
+
+            var spots = new[]
+            {
+                (new Vector3(-0.75f, 1.95f, 0f), new Vector3(0.55f, 0.42f, 0.03f)),
+                (new Vector3(0.45f, 2.35f, 0f), new Vector3(0.68f, 0.50f, 0.03f)),
+                (new Vector3(-0.15f, 1.45f, 0f), new Vector3(0.82f, 0.48f, 0.03f)),
+                (new Vector3(0.85f, 1.65f, 0f), new Vector3(0.45f, 0.55f, 0.03f)),
+                (new Vector3(-0.95f, 2.55f, 0f), new Vector3(0.42f, 0.36f, 0.03f)),
+                (new Vector3(0.15f, 2.85f, 0f), new Vector3(0.52f, 0.34f, 0.03f)),
+                (new Vector3(-0.45f, 0.95f, 0f), new Vector3(0.58f, 0.32f, 0.03f))
+            };
+            for (int i = 0; i < spots.Length; i++)
+            {
+                var blob = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                Destroy(blob.GetComponent<Collider>());
+                blob.name = "Slime_" + i;
+                blob.transform.SetParent(contamSlime.transform, false);
+                blob.transform.localPosition = spots[i].Item1;
+                blob.transform.localScale = spots[i].Item2;
+                var mr = blob.GetComponent<MeshRenderer>();
+                mr.sharedMaterial = slimeMat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            contamSlime.SetActive(false);
+
+            var steamGo = new GameObject("CleanSteam");
+            steamGo.transform.SetParent(transform, false);
+            steamGo.transform.localPosition = new Vector3(0f, 1.85f, -r - 0.12f);
+            cleanSteam = steamGo.AddComponent<ParticleSystem>();
+            cleanSteam.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = cleanSteam.main;
+            main.playOnAwake = false;
+            main.loop = true;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.9f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 2.2f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.28f, 0.55f);
+            main.startColor = new Color(0.92f, 0.96f, 1f, 0.45f);
+            main.maxParticles = 60;
+            var em = cleanSteam.emission;
+            em.rateOverTime = 26f;
+            var sh = cleanSteam.shape;
+            sh.shapeType = ParticleSystemShapeType.Box;
+            sh.scale = new Vector3(2.2f, 1.9f, 0.15f);
+            var rdr = steamGo.GetComponent<ParticleSystemRenderer>();
+            rdr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var pShader = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default");
+            var pMat = new Material(pShader);
+            pMat.SetColor("_BaseColor", new Color(0.95f, 0.98f, 1f, 0.4f));
+            rdr.sharedMaterial = pMat;
         }
 
         // ---------- Ablauf ----------
@@ -268,6 +343,23 @@ namespace PlanErfuellt
 
         void UpdateCleaning(float dt)
         {
+            if (contamSlime != null)
+            {
+                bool show = S.contaminated;
+                if (contamSlime.activeSelf != show) contamSlime.SetActive(show);
+                if (show)
+                {
+                    float frac = S.cleanTimer > 0f ? Mathf.Clamp01(S.cleanTimer / Mathf.Max(0.1f, Cfg.pult.cleanSec)) : 1f;
+                    contamSlime.transform.localScale = Vector3.one * (0.25f + 0.75f * frac);
+                }
+            }
+            if (cleanSteam != null)
+            {
+                bool steaming = S.contaminated && S.cleanTimer > 0f;
+                if (steaming && !cleanSteam.isPlaying) cleanSteam.Play();
+                else if (!steaming && cleanSteam.isPlaying) cleanSteam.Stop();
+            }
+
             if (S.cleanTimer <= 0f) return;
             S.cleanTimer -= dt;
             if (S.cleanTimer > 0f) return;

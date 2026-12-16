@@ -595,6 +595,13 @@ namespace PlanErfuellt.EditorTools
             LookDevKit.Plane(d, "Files", new Vector3(0.18f, top + 0.003f, 0.08f), new Vector2(0.28f, 0.36f), L.Paper, new Vector3(90f, 8f, 0f));
             LookDevKit.Plane(d, "Plan", new Vector3(-0.12f, top + 0.004f, 0.0f), new Vector2(0.28f, 0.36f), L.Checklist, new Vector3(90f, -12f, 0f));
             LookDevKit.Box(d, "Inkwell", new Vector3(0.45f, top + 0.04f, 0.24f), new Vector3(0.09f, 0.08f, 0.09f), L.BlackPaint);
+            // Goldenes Kaviar-Serviertablett mit Serviette & Besteck (Affordance: hier Kaviar ablegen, D210)
+            var tray = BlockoutKit.Group(d, "CaviarTray", new Vector3(0.46f, top + 0.012f, -0.14f));
+            LookDevKit.Cyl(tray, "Plate", Vector3.zero, 0.19f, 0.014f, L.Brass, null, true, 24);
+            LookDevKit.Cyl(tray, "Inner", new Vector3(0f, 0.009f, 0f), 0.145f, 0.006f, L.EnamelCream, null, true, 20);
+            LookDevKit.Box(tray, "Napkin", new Vector3(-0.22f, 0.004f, 0f), new Vector3(0.11f, 0.008f, 0.18f), L.RedPaint);
+            LookDevKit.Box(tray, "Fork", new Vector3(-0.22f, 0.012f, 0f), new Vector3(0.018f, 0.006f, 0.14f), L.Chrome);
+            LookDevKit.Box(tray, "Knife", new Vector3(0.22f, 0.008f, 0f), new Vector3(0.018f, 0.006f, 0.15f), L.Chrome);
             var plate = BlockoutKit.Group(d, "NamePlate", new Vector3(0f, top + 0.06f, -0.38f));
             LookDevKit.Box(plate, "Plate", Vector3.zero, new Vector3(0.55f, 0.1f, 0.04f), L.Brass, new Vector3(-15f, 0f, 0f));
             LookDevKit.Label(plate, "Text", "ui.rooms.director", new Vector3(0f, 0f, -0.03f), 0.75f, M.Hex("#2A2119"), new Vector3(-15f, 0f, 0f));

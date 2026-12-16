@@ -84,6 +84,14 @@ namespace PlanErfuellt
             var sb = new StringBuilder();
             sb.Append("<color=#").Append(Dim).Append('>').Append(t.Get("ui.mixing.terminalTitle")).Append("</color>\n");
             sb.Append("<color=#").Append(Dim).Append('>').Append(t.Format("ui.mixing.doses", ("a", d.A), ("b", d.B), ("c", d.C))).Append("</color>\n");
+            // Ampel-Anzeige für sofortiges Risiko-Verständnis ohne Formeln (D209)
+            if (d.Total > 0)
+            {
+                int stab = Formula.RoundHalfUp(Formula.Stability(d, cfg));
+                string ampCol = stab >= 70 ? "6DFF8A" : stab >= 40 ? "FFD24A" : "FF5544";
+                string ampTxt = stab >= 70 ? "SICHER" : stab >= 40 ? "RISKANT" : "EXPLOSIONSGEFAHR!";
+                sb.Append("<color=#").Append(ampCol).Append(">AMPEL: ").Append(ampTxt).Append(" (").Append(stab).Append("%)</color>\n");
+            }
             if (mixing)
                 sb.Append(t.Format("ui.mixing.mixing", ("sec", Mathf.CeilToInt(s.mixTimer)))).Append('\n');
             else if (d.Total == 0)
