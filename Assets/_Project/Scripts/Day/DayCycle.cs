@@ -164,12 +164,13 @@ namespace PlanErfuellt
             BeginDay();
         }
 
-        /// <summary>Kreativ-Modus aus dem Hauptmenü (D174): unendlich Geld und Mixstoffe zum freien Testen. Nicht gespeichert.</summary>
+        /// <summary>Kreativ-Modus aus dem Hauptmenü (D174/D216): Plan 4/5, unendlich Geld &amp; Mixstoffe, alle Stationen &amp; Ultimates freigeschaltet. Nicht gespeichert.</summary>
         public void StartCreativeMode()
         {
             var s = GM.State;
             s.levelMode = false;
             s.creativeMode = true;
+            s.planIdx = 3; // Plan 4 von 5 -> Kryokammer, Hühner, Fleisch & Ultimative Seren direkt freigeschaltet
             s.tutorialStep = -1;
             s.hintsOn = false;
             s.AddMoney(999999f - s.Money);

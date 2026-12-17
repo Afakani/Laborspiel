@@ -77,7 +77,7 @@ namespace PlanErfuellt
         {
             var c = cfg.machinesFixed.cryo;
             // Im geführten Tutorial ist die Kryokammer direkt zum Üben freigeschaltet (D212)
-            if (s.planIdx < c.unlockPlanIdx && !TutorialLogic.Active(s, cfg)) return Feedback.Error("ui.prompts.cryoLocked", ("n", c.unlockPlanIdx + 1));
+            if (s.planIdx < c.unlockPlanIdx && !s.creativeMode && !TutorialLogic.Active(s, cfg)) return Feedback.Error("ui.prompts.cryoLocked", ("n", c.unlockPlanIdx + 1));
             if (s.cryo != null) return Feedback.Error("ui.prompts.cryoFreezing", ("sec", Mathf.CeilToInt(s.cryo.freezeLeft)));
             int i = FindForCryo(s);
             if (i < 0) return Feedback.Error("ui.errors.noCryoSerum");
@@ -100,7 +100,7 @@ namespace PlanErfuellt
             {
                 serum.stage = SerumStage.Ready;
                 var ult = cfg.UltimateForRecipe(serum.dose);
-                if (s.planIdx >= cfg.machinesFixed.ultimate.unlockPlanIdx && ult != null)
+                if ((s.planIdx >= cfg.machinesFixed.ultimate.unlockPlanIdx || s.creativeMode) && ult != null)
                 {
                     serum.ultimateId = ult.id;
                     result = CryoResult.Ultimate;

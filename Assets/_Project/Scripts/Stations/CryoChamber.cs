@@ -16,7 +16,7 @@ namespace PlanErfuellt
             var hold = Cfg.interaction.hold;
             holdTime = DisabledHold;
             canUse = false;
-            if (State.planIdx < c.unlockPlanIdx && !TutorialLogic.Active(State, Cfg))
+            if (State.planIdx < c.unlockPlanIdx && !State.creativeMode && !TutorialLogic.Active(State, Cfg))
             {
                 text = Texts.Format("ui.prompts.cryoLocked", ("n", c.unlockPlanIdx + 1));
                 return;

@@ -64,7 +64,7 @@ namespace PlanErfuellt
             var fx = gm.Config.machineFx;
             var job = gm.State.cryo;
             float t = gm.Clock.Time;
-            bool unlocked = gm.State.planIdx >= gm.Config.machinesFixed.cryo.unlockPlanIdx || TutorialLogic.Active(gm.State, gm.Config);
+            bool unlocked = gm.State.planIdx >= gm.Config.machinesFixed.cryo.unlockPlanIdx || gm.State.creativeMode || TutorialLogic.Active(gm.State, gm.Config);
             bool freezing = job != null && !job.Ready;
 
             float w = freezing ? fx.cryoGlowFreezing + fx.cryoGlowPulse * Mathf.Sin(t * 3f) : job != null ? fx.cryoGlowFreezing : fx.cryoGlowIdle;
