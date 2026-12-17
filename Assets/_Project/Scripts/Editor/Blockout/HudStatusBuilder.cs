@@ -29,35 +29,35 @@ namespace PlanErfuellt.EditorTools
 
         static void BuildTopBar(Transform canvas)
         {
-            // Schlanke durchgehende Kopfleiste (36 px, D196): unter 40 px bleibt sie frei vom klobigen 9-Slice-Schild
-            var bar = Rect(canvas, "TopBar", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 36f));
+            // Gut lesbare durchgehende Kopfleiste (54 px, D215; von HudStyle 9-Slice ausgenommen)
+            var bar = Rect(canvas, "TopBar", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 54f));
             var barImg = bar.gameObject.AddComponent<Image>();
             barImg.color = Panel;
             barImg.raycastTarget = false;
 
             // Dezente Messing-Unterkante + schmaler Sowjet-Rot-Akzent ganz links
-            var under = Rect(bar, "TrimLine", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 2f));
+            var under = Rect(bar, "TrimLine", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 3f));
             var underImg = under.gameObject.AddComponent<Image>();
             underImg.color = Trim;
             underImg.raycastTarget = false;
 
-            var accent = Rect(bar, "LeftAccent", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(4f, 0f));
+            var accent = Rect(bar, "LeftAccent", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(6f, 0f));
             var accentImg = accent.gameObject.AddComponent<Image>();
             accentImg.color = Red;
             accentImg.raycastTarget = false;
 
-            // Links: TAG 1 · PLAN 1/5 (oder im Level-Modus LEVEL n/max + Fortschritt)
-            var leftInfo = Text(bar, "LeftInfo", 18, Cream, new Vector2(20f, 0f), new Vector2(560f, 32f), TextAlignmentOptions.Left, font, new Vector2(0f, 0.5f));
+            // Links: TAG 1 · PLAN 1/5
+            var leftInfo = Text(bar, "LeftInfo", 25, Cream, new Vector2(24f, 0f), new Vector2(640f, 46f), TextAlignmentOptions.Left, font, new Vector2(0f, 0.5f));
             leftInfo.characterSpacing = 1.5f;
 
             // Mitte: Restzeit (prominent, Farbcodierung zur Laufzeit)
-            var clock = Text(bar, "Clock", 22, Cream, new Vector2(0f, 0f), new Vector2(160f, 32f), TextAlignmentOptions.Center, mono, new Vector2(0.5f, 0.5f));
+            var clock = Text(bar, "Clock", 30, Cream, new Vector2(0f, 0f), new Vector2(220f, 46f), TextAlignmentOptions.Center, mono, new Vector2(0.5f, 0.5f));
 
-            // Rechts: aktive Rate (wenn > 0) + Geld (oder ∞ SM · KREATIV) in einem rechtsbündigen Feld für perfekten Abstand
-            var cash = Text(bar, "Cash", 19, Gold, new Vector2(-20f, 0f), new Vector2(460f, 32f), TextAlignmentOptions.Right, mono, new Vector2(1f, 0.5f));
+            // Rechts: aktive Rate (wenn > 0) + deutlich lesbare Kasse (SM)
+            var cash = Text(bar, "Cash", 28, Gold, new Vector2(-24f, 0f), new Vector2(620f, 46f), TextAlignmentOptions.Right, mono, new Vector2(1f, 0.5f));
 
             // Geld-Zahlen steigen rechts unterhalb der Kasse auf (MoneyPopupUI)
-            var popup = Text(bar, "MoneyPopup", 20, Gold, new Vector2(-20f, -34f), new Vector2(220f, 30f), TextAlignmentOptions.Right, mono, new Vector2(1f, 0.5f));
+            var popup = Text(bar, "MoneyPopup", 24, Gold, new Vector2(-24f, -54f), new Vector2(260f, 36f), TextAlignmentOptions.Right, mono, new Vector2(1f, 0.5f));
             var pop = bar.gameObject.AddComponent<MoneyPopupUI>();
             var pso = new SerializedObject(pop);
             pso.FindProperty("template").objectReferenceValue = popup;

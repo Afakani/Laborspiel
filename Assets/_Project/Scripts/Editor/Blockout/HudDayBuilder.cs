@@ -533,6 +533,30 @@ namespace PlanErfuellt.EditorTools
             var pso = new SerializedObject(path);
             pso.FindProperty("material").objectReferenceValue = LookDevKit.Additive("LD_TutorialArrow", "Arrow.png", new Color(0.35f, 1f, 0.4f, 0.9f), true);
             pso.ApplyModifiedPropertiesWithoutUndo();
+
+            // Grünes X-Ray-Highlight durch Wände (TutorialHighlight, D212)
+            var hl = holder.gameObject.AddComponent<TutorialHighlight>();
+            var hso = new SerializedObject(hl);
+            hso.FindProperty("xrayMaterial").objectReferenceValue = BuildTutorialXRayMaterial();
+            hso.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static Material BuildTutorialXRayMaterial()
+        {
+            const string path = "Assets/_Project/Art/Materials/LookDev/M_TutorialXRay.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            var sh = Shader.Find("Custom/TutorialXRay");
+            if (mat == null && sh != null)
+            {
+                mat = new Material(sh);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            else if (mat != null && sh != null && mat.shader != sh)
+            {
+                mat.shader = sh;
+                EditorUtility.SetDirty(mat);
+            }
+            return mat;
         }
 
         /// <summary>Bild aus einer eigenen Textur (RawImage, ändert die Import-Einstellung der 3D-Textur nicht).</summary>

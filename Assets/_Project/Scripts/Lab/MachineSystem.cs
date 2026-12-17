@@ -23,7 +23,12 @@ namespace PlanErfuellt
                 switch (e)
                 {
                     case MachineEvent.CentrifugeOverspeed:
-                        gm.Toast("ui.toasts.centrifugeOverspeed", ToastKind.Bad);
+                        if (TutorialLogic.Active(gm.State, gm.Config))
+                        {
+                            EventBus.RaiseSerumRackChanged();
+                            EventBus.RaiseToast("Zu schnell! Im Tutorial bekommst du deinen Tank zurück – nochmal versuchen.", ToastKind.Warn);
+                        }
+                        else gm.Toast("ui.toasts.centrifugeOverspeed", ToastKind.Bad);
                         break;
                     case MachineEvent.CentrifugeReturned:
                         EventBus.RaiseSerumRackChanged();
@@ -32,7 +37,12 @@ namespace PlanErfuellt
                         gm.Toast("ui.toasts.cryoReady", ToastKind.Warn, ("sec", Mathf.RoundToInt(gm.Config.machinesFixed.cryo.takeWindowSec)));
                         break;
                     case MachineEvent.CryoIceBlock:
-                        gm.Toast("ui.toasts.cryoIceBlock", ToastKind.Bad);
+                        if (TutorialLogic.Active(gm.State, gm.Config))
+                        {
+                            EventBus.RaiseSerumRackChanged();
+                            EventBus.RaiseToast("Zeitfenster verpasst! Im Tutorial bekommst du deinen Tank zurück – nochmal versuchen.", ToastKind.Warn);
+                        }
+                        else gm.Toast("ui.toasts.cryoIceBlock", ToastKind.Bad);
                         break;
                 }
                 EventBus.RaiseMachine(e);

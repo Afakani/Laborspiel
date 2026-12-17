@@ -51,8 +51,8 @@ namespace PlanErfuellt
         {
             var q = s.quota;
             if (q == null) return;
-            // Level-Modus: keine Uhr, die Zeit läuft nur als Stoppuhr (elapsed) hoch
-            if (!s.levelMode) q.left -= dt;
+            // Level-Modus & Tutorial-Tag: keine ablaufende Schichtuhr (entspanntes Üben im Tutorial, D212)
+            if (!s.levelMode && !TutorialLogic.Active(s, cfg)) q.left -= dt;
             q.elapsed += dt;
             if (!q.met && q.Reached && (!q.needInspection || s.inspectionDoneAt > float.NegativeInfinity))
             {

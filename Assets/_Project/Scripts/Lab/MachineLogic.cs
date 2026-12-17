@@ -76,7 +76,8 @@ namespace PlanErfuellt
         public static Feedback LoadCryo(GameState s, GameConfig cfg)
         {
             var c = cfg.machinesFixed.cryo;
-            if (s.planIdx < c.unlockPlanIdx) return Feedback.Error("ui.prompts.cryoLocked", ("n", c.unlockPlanIdx + 1));
+            // Im geführten Tutorial ist die Kryokammer direkt zum Üben freigeschaltet (D212)
+            if (s.planIdx < c.unlockPlanIdx && !TutorialLogic.Active(s, cfg)) return Feedback.Error("ui.prompts.cryoLocked", ("n", c.unlockPlanIdx + 1));
             if (s.cryo != null) return Feedback.Error("ui.prompts.cryoFreezing", ("sec", Mathf.CeilToInt(s.cryo.freezeLeft)));
             int i = FindForCryo(s);
             if (i < 0) return Feedback.Error("ui.errors.noCryoSerum");
@@ -130,6 +131,12 @@ namespace PlanErfuellt
                     z.rpm += dt * (c.rpmAccelBase + c.rpmAccelPerRpm * z.rpm);
                     if (z.rpm >= 1f)
                     {
+                        // Nur im Tutorial: Serum bei Überdrehzahl ins Inventar zurückgeben statt vernichten (D214)
+                        if (TutorialLogic.Active(s, cfg) && z.serum != null && s.serums.Count < cfg.mixing.rackSize)
+                        {
+                            s.serums.Add(z.serum);
+                            s.selectedSerum = s.serums.Count - 1;
+                        }
                         s.centrifuge = null;
                         events.Add(MachineEvent.CentrifugeOverspeed);
                     }
@@ -163,6 +170,12 @@ namespace PlanErfuellt
                     k.windowLeft -= dt;
                     if (k.windowLeft <= 0f)
                     {
+                        // Nur im Tutorial: Serum bei verpasstem Entnahmefenster zurückgeben statt als Eisblock verlieren (D214)
+                        if (TutorialLogic.Active(s, cfg) && k.serum != null && s.serums.Count < cfg.mixing.rackSize)
+                        {
+                            s.serums.Add(k.serum);
+                            s.selectedSerum = s.serums.Count - 1;
+                        }
                         s.cryo = null;
                         events.Add(MachineEvent.CryoIceBlock);
                     }

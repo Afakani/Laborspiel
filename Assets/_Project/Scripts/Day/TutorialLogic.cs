@@ -1,9 +1,9 @@
 namespace PlanErfuellt
 {
     /// <summary>
-    /// Geführte Einführung an Tag 1 (auf Wunsch ausgebaut): Schritte aus tutorial.steps, je mit Bedingung.
-    /// Lese-Schritte (watch, cloth, finish) gehen nach tutorial.readSec weiter. Zustand: GameState.tutorialStep
-    /// (-1 = aus) und tutorialTime (Zeit im aktuellen Schritt).
+    /// Vollständiger, geführter Einführungstag (D212): deckt alle Features ab (Mischen mit Einzel-Hebel-Highlight,
+    /// Zentrifuge, Kryokammer, Klonen, Pult-Tank, Sprühen, Verkostung, Verarbeiten, Checkboard, Bestellen im Lager)
+    /// und endet mit Schlafen im Bett – erst danach startet der echte Tag 1 / Plan 1.
     /// </summary>
     public static class TutorialLogic
     {
@@ -13,20 +13,56 @@ namespace PlanErfuellt
             public bool mixingOpen;
             public bool hasAnimal;
             public bool animalDosed;
+            public bool destroyed;
+            public bool centrifuged;
+            public bool cryoDone;
+            public bool tasted;
+            public bool checkboardOpened;
+            public bool slept;
         }
 
-        public static bool Active(GameState s, GameConfig cfg) => s.tutorialStep >= 0 && s.tutorialStep < cfg.tutorial.steps.Length;
+        public static bool Active(GameState s, GameConfig cfg) => s != null && cfg != null && s.tutorialStep >= 0 && s.tutorialStep < cfg.tutorial.steps.Length;
 
         public static TutorialStepConfig Current(GameState s, GameConfig cfg) => Active(s, cfg) ? cfg.tutorial.steps[s.tutorialStep] : null;
+
+        public static bool IsStep(GameState s, GameConfig cfg, string id)
+        {
+            var cur = Current(s, cfg);
+            return cur != null && cur.id == id;
+        }
+
+        static bool HasCentrifuged(GameState s)
+        {
+            if (s.pultTank != null && (s.pultTank.IsConcentrated || s.pultTank.stage == SerumStage.Centrifuged)) return true;
+            for (int i = 0; i < s.serums.Count; i++)
+                if (s.serums[i].IsConcentrated || s.serums[i].stage == SerumStage.Centrifuged) return true;
+            return false;
+        }
+
+        static bool HasFrozen(GameState s)
+        {
+            if (s.pultTank != null && (s.pultTank.frozen || s.pultTank.IsUltimate)) return true;
+            for (int i = 0; i < s.serums.Count; i++)
+                if (s.serums[i].frozen || s.serums[i].IsUltimate) return true;
+            return false;
+        }
 
         public static bool Done(string id, GameState s, Context c, GameConfig cfg) => id switch
         {
             "walkMixing" => c.mixingOpen || s.serums.Count > 0 || c.animalDosed,
-            "mix" => s.serums.Count > 0 || c.animalDosed,
+            "mix" => s.serums.Count > 0 || s.pultTank != null || c.animalDosed,
+            "centrifuge" => c.centrifuged || HasCentrifuged(s),
+            "cryo" => c.cryoDone || HasFrozen(s),
             "clone" => c.hasAnimal,
+            "pultTank" => s.pultTank != null || c.animalDosed,
             "spray" => c.animalDosed,
+            "taste" => c.tasted,
             "process" => s.totals.f > 0f,
+            "destroy" => c.destroyed,
+            "beltRepair" => !s.beltBroken,
+            "checkboard" => c.checkboardOpened,
             "order" => s.pendingOrder != null,
+            "sleep" => c.slept,
             _ => s.tutorialTime >= cfg.tutorial.readSec
         };
 
@@ -56,7 +92,7 @@ namespace PlanErfuellt
             // nur während einer Schicht (die Einführung läuft nur dort)
             if (!Active(s, cfg) || s.quota == null || d == null || d.Length < 3) return null;
             int mix = System.Array.FindIndex(cfg.tutorial.steps, x => x.id == "mix");
-            return s.tutorialStep <= mix ? new Dose(d[0], d[1], d[2]) : (Dose?)null;
+            return mix >= 0 && s.tutorialStep <= mix ? new Dose(d[0], d[1], d[2]) : (Dose?)null;
         }
 
         /// <summary>
@@ -69,6 +105,13 @@ namespace PlanErfuellt
             if (step == null || step.id != "order") return null;
             var r = OrderLogic.Recommended(s, cfg, false);
             return r != null && OrderLogic.Sum(cfg, r) <= s.Money ? r : null;
+        }
+
+        /// <summary>Einführung regulär abschließen (z. B. nach dem Schlafen im Bett).</summary>
+        public static void Complete(GameState s)
+        {
+            s.tutorialStep = -1;
+            s.tutorialTime = 0f;
         }
 
         /// <summary>Einführung abbrechen (Pause-Knopf), samt Hinweisen.</summary>

@@ -95,6 +95,7 @@ namespace PlanErfuellt.Tests
         public void OverspeedDestroysSerum()
         {
             var s = WithSerum(new Dose(1, 0, 0), SerumStage.Ready);
+            s.tutorialStep = -1;
             MachineLogic.LoadCentrifuge(s);
             events.Clear();
             for (int i = 0; i < 2000 && s.centrifuge != null; i++) MachineLogic.Tick(s, cfg, 0.01f, events);
@@ -104,9 +105,23 @@ namespace PlanErfuellt.Tests
         }
 
         [Test]
+        public void OverspeedReturnsSerumDuringTutorial()
+        {
+            var s = WithSerum(new Dose(1, 1, 1), SerumStage.Ready);
+            s.tutorialStep = 0;
+            MachineLogic.LoadCentrifuge(s);
+            events.Clear();
+            for (int i = 0; i < 2000 && s.centrifuge != null; i++) MachineLogic.Tick(s, cfg, 0.01f, events);
+            CollectionAssert.Contains(events, MachineEvent.CentrifugeOverspeed);
+            Assert.IsNull(s.centrifuge);
+            Assert.AreEqual(1, s.serums.Count, "Im Tutorial bleibt das Serum erhalten");
+        }
+
+        [Test]
         public void CryoLockedBeforePlanTwo()
         {
             var s = WithSerum(new Dose(1, 0, 0), SerumStage.Ready, cfg.machinesFixed.cryo.unlockPlanIdx - 1);
+            s.tutorialStep = -1;
             Assert.IsFalse(MachineLogic.LoadCryo(s, cfg).IsOk);
             s.planIdx = cfg.machinesFixed.cryo.unlockPlanIdx;
             Assert.IsTrue(MachineLogic.LoadCryo(s, cfg).IsOk);
@@ -117,6 +132,7 @@ namespace PlanErfuellt.Tests
         {
             var c = cfg.machinesFixed.cryo;
             var s = WithSerum(new Dose(1, 0, 0), SerumStage.Ready, c.unlockPlanIdx);
+            s.tutorialStep = -1;
             MachineLogic.LoadCryo(s, cfg);
             Assert.IsFalse(MachineLogic.TakeCryo(s, cfg, out _).IsOk, "noch nicht fertig");
             events.Clear();

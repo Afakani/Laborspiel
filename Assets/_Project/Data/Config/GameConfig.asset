@@ -1196,24 +1196,32 @@ MonoBehaviour:
   tutorial:
     readSec: 7
     steps:
-    - id: walkMixing
-      target: mixing
     - id: mix
       target: mixing
     - id: clone
       target: clone
+    - id: pultTank
+      target: pult
     - id: spray
       target: pult
-    - id: watch
-      target: chamber
     - id: process
       target: pult
+    - id: destroy
+      target: pult
+    - id: beltRepair
+      target: beltMotor
+    - id: centrifuge
+      target: centrifuge
+    - id: cryo
+      target: cryo
+    - id: taste
+      target: tasting
+    - id: checkboard
+      target: 
     - id: order
       target: terminal
-    - id: cloth
-      target: chamber
-    - id: finish
-      target: 
+    - id: sleep
+      target: bed
     hints:
     - id: inspectionSoon
       target: inspector
@@ -1253,7 +1261,7 @@ MonoBehaviour:
       info: 1
     hintInfoSec: 12
     hintMaxSec: 30
-    mixDose: 010000000100000000000000i
+    mixDose: 010000000100000001000000i
     nextStepPlans: 2
     nextSteps:
     - id: clean

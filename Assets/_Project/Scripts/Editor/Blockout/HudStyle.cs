@@ -14,7 +14,7 @@ namespace PlanErfuellt.EditorTools
     {
         const string TexDir = "Assets/_Project/Art/Textures/LookDev";
         const float MaxDark = 0.13f, MinAlpha = 0.8f, MinWidth = 100f, MinHeight = 40f;
-        static readonly string[] Skip = { "PanelLogbook", "NewsOverlay", "PauseOverlay" };
+        static readonly string[] Skip = { "PanelLogbook", "NewsOverlay", "PauseOverlay", "TopBar" };
         const string FullScreenName = "Screen";
 
         /// <summary>Schild-Sprite auf alle großen, dunklen, ungemusterten Flächen unter root legen.</summary>

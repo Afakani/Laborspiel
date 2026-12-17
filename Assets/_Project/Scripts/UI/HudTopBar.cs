@@ -72,13 +72,13 @@ namespace PlanErfuellt
                 shownRate = rate10;
                 shownCreative = s.creativeMode;
                 string cashText = s.creativeMode
-                    ? "∞ SM  <color=#8C7858>·</color>  <color=#9FD97B>KREATIV</color>"
-                    : t.Format("ui.common.money", ("n", money.ToString("N0", German)));
+                    ? "KASSE: ∞ SM  <color=#8C7858>·</color>  <color=#9FD97B>KREATIV</color>"
+                    : $"<size=20><color=#C0AE8E>KASSE</color></size>  {t.Format("ui.common.money", ("n", money.ToString("N0", German)))}";
                 // Rate nur bei > 0,0 t/s einblenden, damit die Leiste ruhig bleibt
                 if (rate10 > 0)
                 {
                     string ratePart = t.Format("ui.common.ratePerSec", ("n", (rate10 / 10f).ToString("0.0", German)));
-                    cashText = $"<size=16><color=#AEEB84>+{ratePart}</color></size>  <color=#8C7858>·</color>  {cashText}";
+                    cashText = $"<size=20><color=#AEEB84>+{ratePart}</color></size>  <color=#8C7858>·</color>  {cashText}";
                 }
                 Set(cash, ref lastCash, cashText);
             }

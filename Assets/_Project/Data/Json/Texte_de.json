@@ -486,6 +486,7 @@
       "coatOn": "Schutzkittel ist an",
       "bed": "Hinlegen – Schicht jetzt beenden",
       "bedNotMet": "Erst den Plan erfüllen, dann schlafen",
+      "bedTutorial": "Schlafen gehen – Einführung beenden & Tag 1 starten",
       "desk": "Kaviar persönlich abgeben ({n}): Wut −{anger}, {pct} % Brüll-Gefahr",
       "deskNone": "Ohne Kaviar lieber nicht stören",
       "keyHint": "[{key}] {text}",
@@ -523,7 +524,7 @@
       "unlockCryo": "Freigeschaltet: Kryokammer – Seren tiefkühlen (+20 Stabilität)",
       "unlockTasting": "Freigeschaltet: Verkostungsautomat (Qualität +15)",
       "unlockUltRumor": "Gerücht im Labor: Manche brodelnden Rohseren werden nach Zentrifuge UND Kryokammer zu etwas Besonderem …",
-      "tutorialDone": "Einführung abgeschlossen – ab Tag 2 gibt es Kontrollen und Sonderwünsche.",
+      "tutorialDone": "Einführung abgeschlossen! Ab jetzt startet dein echter Tag 1.",
       "delivery": "Lieferung eingetroffen: {list}",
       "cloned": "{kind} geklont · Tier {id}",
       "mixed": "Serum gemischt: {name} – am Kessel entnehmen",
@@ -667,7 +668,7 @@
       "rack": "SERUM-REGAL",
       "rackEmpty": "Regal leer – an der Mischstation ein Serum mischen.",
       "levers": "HEBEL",
-      "leverGas": "GAS-HEBEL – Serum sprühen",
+      "leverGas": "SPRAY-PC – Serum sprühen",
       "leverCloneCow": "KLON-HEBEL – Kuh – {cost} SM",
       "leverCloneHen": "KLON-HEBEL – Huhn – {cost} SM",
       "leverBelt": "FÖRDERBAND-HEBEL – Verarbeitung",
@@ -1010,40 +1011,56 @@
       "distance": "{m} m",
       "steps": [
         {
-          "text": "Lauf zur MISCHSTATION links. W A S D laufen, Shift sprinten, alles per Linksklick bedienen und aufheben, TAB für dein Checkboard.",
-          "say": "Genosse, dort steht die Mischstation. Laufen Sie! Die Partei sieht zu."
+          "text": "MISCHSTATION (grün markiert): Klicke Hebel WACHSTUM ({a}×), ERTRAG ({b}×), SCHUTZ ({c}×) – dann MISCHEN – dann den Tank aus der großen Kapsel nehmen.",
+          "say": "Willkommen, Genosse! Erst mischen wir ganz normal ein Serum. Folge einfach dem grünen Leuchten."
         },
         {
-          "text": "Mische das Serum: Hebel A-17 genau {a}×, B-08 genau {b}×, C-04 {c}× anklicken – dann MISCHEN klicken und den fertigen Tank anklicken.",
-          "say": "Genosse, das da ist ein Hebel. Hebel gut. Explosion schlecht. Verstanden?"
+          "text": "KLON-STATION links am Band: Drücke den grün markierten KUH-Knopf (Linksklick). Die Kuh fährt in Kammer B-12.",
+          "say": "Zeit für dein erstes Testobjekt! Kühe geben Milch. Das ist angewandte Wissenschaft."
         },
         {
-          "text": "Geh links zur KLON-STATION am Band und drücke den großen KUH-Knopf (Linksklick). Die Kuh fährt auf dem Band in die Kammer.",
-          "say": "Jetzt eine Kuh. Kühe geben Milch. Das ist Wissenschaft."
+          "text": "PULT vor der Kammer: Setze deinen Serum-Tank links in den grün markierten Steckplatz ein (Linksklick).",
+          "say": "Tank ins Pult! Ohne Tank sprüht der Injektor nur heiße Luft."
         },
         {
-          "text": "Am PULT: Tank links per Linksklick in den SERUM-TANK-Steckplatz einsetzen, dann auf den PC daneben klicken zum Sprühen.",
-          "say": "Sprühen Sie, Genosse! Für das Volk!"
+          "text": "Klicke auf den grün markierten SPRAY-PC am Pult (Linksklick) – das Serum wird auf die Kuh gesprüht!",
+          "say": "Sprühen Sie, Genosse! Für den Fünfjahresplan!"
         },
         {
-          "text": "Milch fließt. Zittert das Tier oder heult die Sirene, ist die Stabilität am Ende: am Pult VERNICHTUNG drücken!",
-          "say": "Beobachten Sie das Tier. Wenn es glüht, ist das … vermutlich normal."
+          "text": "Ziehe rechts am Pult den grün markierten WEITER-Hebel (Linksklick), um die Kuh zur Verarbeitung zu schicken.",
+          "say": "Ab in die Verarbeitung! Den Grundablauf hast du drauf – jetzt zu den Notfällen."
         },
         {
-          "text": "Fleisch gibt es nur aus der Verarbeitung: am Pult ganz rechts den WEITER-Hebel ziehen (Linksklick).",
-          "say": "Fleisch gibt es nur aus der Verarbeitung. Das Volk fragt nicht, woher."
+          "text": "NOTFALL! Die Kuh in Kammer B-12 ist instabil und zittert – drücke schnell den grün markierten roten VERNICHTUNG-Knopf am Pult (Linksklick)!",
+          "say": "Achtung, Genosse! Instabile Tiere explodieren und verseuchen die Kammer – sofort VERNICHTUNG drücken!"
         },
         {
-          "text": "Geh ins LAGER (Tür ganz links) und bestelle am Terminal für morgen genau: {list}. Oder einfach „Empfohlene Bestellung“ drücken.",
-          "say": "Denken Sie an morgen, Genosse. Wer nicht bestellt, bekommt Standardware."
+          "text": "FÖRDERBAND GERISSEN! Lauf ganz nach links zum rauchenden BANDMOTOR (grün markiert) und halte Linksklick zum Reparieren.",
+          "say": "Typisch sowjetische Wertarbeit – das Band ist gerissen! Einmal am Bandmotor links reparieren, Genosse."
         },
         {
-          "text": "Ab Tag 2 kommt der Kommissar: Er betritt die Halle RECHTS und läuft zur Kammer. 20 s vorher kommt eine Warnung. Dann seitlich an der Kammer ein LAKEN überwerfen (jedes Laken wird verbraucht).",
-          "say": "Der Kommissar darf nichts sehen. Laken kosten Geld. Sparen Sie nicht am falschen Ende."
+          "text": "ZENTRIFUGE (grün markiert): Du hast einen neuen Übungs-Tank – per Linksklick einlegen und den Balken im grünen Bereich stoppen!",
+          "say": "Jetzt in die Zentrifuge! Im grünen Bereich stoppen bringt Extra-Qualität – im Tutorial geht bei Fehlern nichts verloren."
         },
         {
-          "text": "Erfülle den Plan bis Schichtende: Milch, Eier und Fleisch. Überschuss zahlt extra!",
-          "say": "Gut, Genosse. Ab morgen kommt die Partei zu Besuch."
+          "text": "KRYOKAMMER (grün markiert): Serum tiefkühlen (Linksklick), kurz warten und im blauen Fenster wieder herausholen (+20 Stabilität).",
+          "say": "Tiefkühlen macht das Serum stabil. Im blauen Fenster wieder rausnehmen!"
+        },
+        {
+          "text": "VERKOSTUNGSAUTOMAT (grün durch die Wand): Erst Serum einfüllen (Linksklick), dann den fertigen Shake unten rausnehmen & trinken!",
+          "say": "Qualitätskontrolle am eigenen Körper. Keine Sorge, die Nebenwirkungen vergehen meistens."
+        },
+        {
+          "text": "Drücke [TAB], um dein CHECKBOARD hochzuklappen – dort siehst du jederzeit, wie viel Milch, Eier und Fleisch noch fehlen.",
+          "say": "Das Checkboard ist dein bester Freund. Mit TAB hast du den Plan immer im Blick."
+        },
+        {
+          "text": "Folge dem grünen Licht ins LAGER zum BESTELLTERMINAL (Linksklick) und drücke „Empfohlene Bestellung“ für morgen.",
+          "say": "Ohne Nachschub steht morgen das Werk still. Einmal bestellen, Genosse!"
+        },
+        {
+          "text": "Geschafft! Folge dem grünen Licht in den SCHLAFRAUM und leg dich ins Bett (Linksklick) – danach startet dein echter Tag 1!",
+          "say": "Ausgezeichnet! Schlaf dich aus, Genosse – morgen früh beginnt deine erste echte Schicht."
         }
       ],
       "hintTitle": "HINWEIS",
@@ -1054,7 +1071,7 @@
         "takeSerum": "Der Tank ist fertig: an der MISCHSTATION vom Auslass nehmen (F).",
         "clone": "Die Kammer ist leer: an der KLON-STATION ein Tier klonen (Linksklick).",
         "advance": "Das Tier produziert. Für das nächste Tier (und Fleisch) am PULT den WEITER-Hebel ziehen.",
-        "gas": "Tank steckt im Pult: GAS-HEBEL ziehen (Linksklick).",
+        "gas": "Tank steckt im Pult: SPRAY-PC anklicken (Linksklick).",
         "insert": "Tank im Inventar wählen (1–6) und am PULT einsetzen (F).",
         "waitMix": "Der Kessel mischt noch – gleich den Tank an der MISCHSTATION abholen.",
         "mix": "Kein Serum da: an der MISCHSTATION Hebel ziehen und MISCHEN drücken.",

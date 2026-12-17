@@ -658,7 +658,34 @@ namespace PlanErfuellt
             sink = 0f;
             SetState(AnimalState.Destroy);
             GM.Toast("ui.toasts.notStop", ToastKind.Warn);
+            EventBus.RaiseStation("destroy");
             return Feedback.Ok;
+        }
+
+        /// <summary>Spawnt für den Tutorial-Notfallschritt eine zitternde, instabile Demo-Kuh direkt in Kammer B-12 (D215).</summary>
+        public void SpawnTutorialUnstableCow()
+        {
+            stats.Reset(Cfg.animal.eggInterval);
+            labelBuilt = false;
+            stats.kind = AnimalKind.Cow;
+            stats.dose = new Dose(3, 3, 0);
+            stats.stability = 0f;
+            stats.unstableTimer = 999f;
+            model = cowModel;
+            cowModel.gameObject.SetActive(true);
+            henModel.gameObject.SetActive(false);
+            model.ResetLook();
+            x = CenterX;
+            exitZ = 0f;
+            spinVel = 0f;
+            spinAngle = 0f;
+            spinHold = 0f;
+            model.transform.localRotation = Quaternion.identity;
+            pop = 1f;
+            drop = 0f;
+            sink = 0f;
+            SetState(AnimalState.Unstable);
+            UpdateVisuals(0f);
         }
 
         public Feedback AntidoteToAnimal()

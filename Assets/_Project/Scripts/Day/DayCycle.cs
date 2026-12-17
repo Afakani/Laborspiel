@@ -24,6 +24,7 @@ namespace PlanErfuellt
         readonly List<DayEvent> events = new List<DayEvent>();
         float idleTimer, dayOverTimer, newsTime, levelEndTimer = -1f;
         bool finalAfterDay, newsAfterDay;
+        bool tutDestroyed, tutCentrifuged, tutCryoDone, tutTasted, tutCheckboard;
 
         public DayMode Mode { get; private set; }
         /// <summary>Laufende Sendung im Staats-TV (gültig in Mode News).</summary>
@@ -52,8 +53,33 @@ namespace PlanErfuellt
             if (Instance == this) Instance = null;
         }
 
-        void OnEnable() => EventBus.Overfulfilled += OnOverfulfilled;
-        void OnDisable() => EventBus.Overfulfilled -= OnOverfulfilled;
+        void OnEnable()
+        {
+            EventBus.Overfulfilled += OnOverfulfilled;
+            EventBus.Machine += OnMachine;
+            EventBus.Station += OnStation;
+        }
+
+        void OnDisable()
+        {
+            EventBus.Overfulfilled -= OnOverfulfilled;
+            EventBus.Machine -= OnMachine;
+            EventBus.Station -= OnStation;
+        }
+
+        void OnMachine(MachineEvent e)
+        {
+            if (e == MachineEvent.CentrifugeReturned) tutCentrifuged = true;
+        }
+
+        void OnStation(string id)
+        {
+            if (id == "tasting") tutTasted = true;
+            if (id == "cryo") tutCryoDone = true;
+            if (id == "destroy") tutDestroyed = true;
+        }
+
+        void ResetTutorialFlags() => tutDestroyed = tutCentrifuged = tutCryoDone = tutTasted = tutCheckboard = false;
 
         void Start() => ShowIntro();
 
@@ -77,10 +103,50 @@ namespace PlanErfuellt
         /// <summary>Einsatzbesprechung bestätigt → Tag 1 (mit oder ohne geführte Einführung).</summary>
         public void StartFromIntro(bool tutorial = true)
         {
+            ResetTutorialFlags();
             GM.State.levelMode = false;
             GM.State.creativeMode = false;
             if (!tutorial) GM.State.tutorialStep = -1;
             GM.State.hintsOn = tutorial;
+            BeginDay();
+        }
+
+        /// <summary>
+        /// Einführung im Bett abschließen (D212): Lieferung einer evtl. bestellten Ware ausliefern,
+        /// Tutorial-Status zurücksetzen und danach startet der echte Tag 1 / Plan 1 sauber von vorn.
+        /// </summary>
+        public void FinishTutorialAndStartDay1()
+        {
+            var s = GM.State;
+            var cfg = GM.Config;
+            TutorialLogic.Complete(s);
+            ResetTutorialFlags();
+            if (s.pendingOrder != null)
+            {
+                OrderLogic.Deliver(s, cfg);
+                s.NotifyInventoryChanged();
+            }
+            s.dayNum = 0;
+            s.planIdx = 0;
+            s.anger = 0f;
+            s.failStreak = 0;
+            s.totals.m = 0f;
+            s.totals.e = 0f;
+            s.totals.f = 0f;
+            s.pultTank = null;
+            s.mix = default;
+            s.mixOutput = null;
+            s.mixTimer = 0f;
+            s.cryo = null;
+            s.beltBroken = false;
+            s.contaminated = false;
+            s.serums.Clear();
+            if (chamber != null) chamber.Clear();
+            if (PlayerSerumEffects.Instance != null) PlayerSerumEffects.Instance.ClearImmediate();
+            TastingMachine.ResetAll();
+            EventBus.RaiseSerumRackChanged();
+            if (AudioService.Instance != null) AudioService.Instance.Play("fanfare", 1f, 0.8f);
+            GM.Toast("ui.toasts.tutorialDone", ToastKind.Good);
             BeginDay();
         }
 
@@ -289,6 +355,8 @@ namespace PlanErfuellt
         /// <summary>Endbildschirm: neues Spiel mit Intro.</summary>
         public void NewGame()
         {
+            ResetTutorialFlags();
+            TastingMachine.ResetAll();
             GM.NewGame();
             if (chamber != null) chamber.Clear();
             ShowIntro();
@@ -325,12 +393,18 @@ namespace PlanErfuellt
 
             events.Clear();
             DayLogic.Tick(s, cfg, dt, events);
+            if (ClipboardView.IsRaised) tutCheckboard = true;
             if (chamber != null)
                 TutorialLogic.Tick(s, cfg, new TutorialLogic.Context
                 {
                     mixingOpen = s.mix.Total > 0 || (interaction != null && interaction.Current is MixingLever),
                     hasAnimal = chamber.State != AnimalState.Empty,
-                    animalDosed = chamber.Stats.dose.Total > 0 || chamber.IsUltimate
+                    animalDosed = chamber.Stats.dose.Total > 0 || chamber.IsUltimate,
+                    destroyed = tutDestroyed,
+                    centrifuged = tutCentrifuged,
+                    cryoDone = tutCryoDone,
+                    tasted = tutTasted,
+                    checkboardOpened = tutCheckboard
                 }, dt, events);
             // Hinweise bei erstem Auftreten (Kontrolle, Band, Not-Stopp …); neuer Hinweis klingt kurz an
             string newHint = HintLogic.Tick(s, cfg, new HintLogic.Context { unstable = chamber != null && chamber.State == AnimalState.Unstable }, dt);
@@ -340,7 +414,7 @@ namespace PlanErfuellt
             if (warning != null) Alert(warning);
 
             bool busy = gm.PanelOpen || (player != null && player.IsMoving) || (interaction != null && interaction.IsHoldingActive);
-            if (!s.levelMode && DayLogic.TickIdle(ref idleTimer, busy, s, cfg, dt)) director.SayTier("director.idle");
+            if (!s.levelMode && !TutorialLogic.Active(s, cfg) && DayLogic.TickIdle(ref idleTimer, busy, s, cfg, dt)) director.SayTier("director.idle");
             // Level-Modus: kurz nach erreichtem Ziel endet das Level
             if (levelEndTimer > 0f)
             {
@@ -389,6 +463,32 @@ namespace PlanErfuellt
                     // Schritt geschafft: heller Klingelton, der Kasten blinkt (TutorialUI)
                     if (AudioService.Instance != null) AudioService.Instance.Play("coin", 1.5f);
                     director.Say(gm.Texts.Get($"ui.tutorial.steps[{s.tutorialStep}].say"));
+                    // Notfall-Übungen im Tutorial auslösen (D215)
+                    if (TutorialLogic.IsStep(s, gm.Config, "destroy") && chamber != null)
+                    {
+                        tutDestroyed = false;
+                        chamber.SpawnTutorialUnstableCow();
+                        if (AudioService.Instance != null) AudioService.Instance.Play("warn");
+                    }
+                    else if (TutorialLogic.IsStep(s, gm.Config, "beltRepair"))
+                    {
+                        s.beltBroken = true;
+                        if (AudioService.Instance != null) AudioService.Instance.Play("warn");
+                    }
+                    // Sicherstellen, dass für Zentrifuge / Kryo / Verkostung immer ein Tank im Inventar liegt (D212/D214)
+                    if ((TutorialLogic.IsStep(s, gm.Config, "centrifuge") && MachineLogic.FindForCentrifuge(s) < 0)
+                        || (TutorialLogic.IsStep(s, gm.Config, "cryo") && MachineLogic.FindForCryo(s) < 0))
+                    {
+                        s.serums.Add(new Serum(new Dose(1, 1, 1), SerumStage.Ready));
+                        s.selectedSerum = s.serums.Count - 1;
+                        EventBus.RaiseSerumRackChanged();
+                    }
+                    else if (TutorialLogic.IsStep(s, gm.Config, "taste") && s.serums.Count == 0)
+                    {
+                        s.serums.Add(new Serum(new Dose(0, 1, 0), SerumStage.Ready));
+                        s.selectedSerum = s.serums.Count - 1;
+                        EventBus.RaiseSerumRackChanged();
+                    }
                     break;
                 case DayEvent.TutorialDone:
                     gm.Toast("ui.toasts.tutorialDone", ToastKind.Good);

@@ -16,7 +16,7 @@ namespace PlanErfuellt
             var hold = Cfg.interaction.hold;
             holdTime = DisabledHold;
             canUse = false;
-            if (State.planIdx < c.unlockPlanIdx)
+            if (State.planIdx < c.unlockPlanIdx && !TutorialLogic.Active(State, Cfg))
             {
                 text = Texts.Format("ui.prompts.cryoLocked", ("n", c.unlockPlanIdx + 1));
                 return;
@@ -46,6 +46,7 @@ namespace PlanErfuellt
             {
                 if (!MachineLogic.TakeCryo(State, Cfg, out var result).Report(GM)) return;
                 EventBus.RaiseSerumRackChanged();
+                EventBus.RaiseStation("cryo");
                 var serum = State.serums[State.serums.Count - 1];
                 switch (result)
                 {

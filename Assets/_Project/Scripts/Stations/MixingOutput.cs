@@ -11,7 +11,7 @@ namespace PlanErfuellt
     {
         public override string Key => "mixing.output";
         public override InteractAction Action => InteractAction.Use;
-        public override Vector3 FocusWorldPos => transform.TransformPoint(new Vector3(MixingControls.OutputX, 1.08f, 0f));
+        public override Vector3 FocusWorldPos => transform.TransformPoint(new Vector3(MixingControls.OutputX, 1.48f, -0.35f));
 
         public override bool TryGetScore(Vector2 p, out float score)
         {

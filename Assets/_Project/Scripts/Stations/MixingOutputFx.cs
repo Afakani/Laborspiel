@@ -3,35 +3,31 @@ using UnityEngine;
 namespace PlanErfuellt
 {
     /// <summary>
-    /// Anzeige zum Auslass: Das fertige Serum springt in einem Bogen aus dem Kessel auf die Ablage, hüpft kurz,
-    /// leuchtet in Serumfarbe und dreht sich, bis es entnommen wird (dann schrumpft es weg). Reine Anzeige.
+    /// Anzeige der großen Abfüll-Kapsel rechts neben der Mischmaschine (D213):
+    /// Füllt sich während des Mischens live von unten nach oben in der Mischfarbe,
+    /// leuchtet und dampft einladend wenn das Serum fertig ist, und leert sich wieder beim Entnehmen.
     /// </summary>
     public class MixingOutputFx : MonoBehaviour
     {
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
 
-        [SerializeField] Transform vial;
-        [SerializeField] Renderer vialRenderer;
-        [Tooltip("Austritt am Stutzen und Ruhelage auf der Ablage (lokal)")]
-        [SerializeField] Vector3 ejectFrom;
-        [SerializeField] Vector3 restPos;
-        [SerializeField] float flightTime = 0.55f;
-        [SerializeField] float arcHeight = 0.45f;
+        [SerializeField] Transform liquidPivot;
+        [SerializeField] Renderer liquidRenderer;
+        [SerializeField] Vector3 steamOrigin = new Vector3(2.62f, 2.08f, -0.35f);
 
         MaterialPropertyBlock mpb;
         ParticleSystem steamPs;
         ParticleSystem.MainModule steamMain;
-        Vector3 baseScale;
         Color color = Color.white;
-        bool had;
-        float t, vanish;
+        float fillLevel;
+        bool wasReady;
 
         void Awake()
         {
             mpb = new MaterialPropertyBlock();
-            baseScale = vial.localScale;
-            vial.gameObject.SetActive(false);
+            if (liquidPivot != null) liquidPivot.localScale = new Vector3(1f, 0.001f, 1f);
+            if (liquidRenderer != null) liquidRenderer.gameObject.SetActive(false);
             BuildSteamFx();
         }
 
@@ -39,7 +35,7 @@ namespace PlanErfuellt
         {
             var go = new GameObject("OutputSteam");
             go.transform.SetParent(transform, false);
-            go.transform.localPosition = restPos + Vector3.up * 0.14f;
+            go.transform.localPosition = steamOrigin;
             steamPs = go.AddComponent<ParticleSystem>();
             steamPs.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             steamMain = steamPs.main;
@@ -54,8 +50,8 @@ namespace PlanErfuellt
             em.rateOverTime = 12f;
             var sh = steamPs.shape;
             sh.shapeType = ParticleSystemShapeType.Cone;
-            sh.angle = 18f;
-            sh.radius = 0.06f;
+            sh.angle = 20f;
+            sh.radius = 0.12f;
             var r = go.GetComponent<ParticleSystemRenderer>();
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default");
@@ -67,65 +63,74 @@ namespace PlanErfuellt
         void LateUpdate()
         {
             var gm = GameManager.Instance;
-            if (gm == null) return;
+            if (gm == null || liquidPivot == null || liquidRenderer == null) return;
             var s = gm.State;
-            bool has = s.mixOutput != null;
+            var cfg = gm.Config;
             float dt = Time.deltaTime;
-            if (has && !had)
+
+            bool ready = s.mixOutput != null;
+            bool mixing = !ready && MixingLogic.IsMixing(s);
+
+            if (ready && !wasReady)
             {
-                color = SerumTexts.Color(s.mixOutput, gm.Config);
-                vial.gameObject.SetActive(true);
-                vial.localScale = baseScale;
-                t = 0f;
-                vanish = 0f;
+                color = SerumTexts.Color(s.mixOutput, cfg);
                 if (AudioService.Instance != null) AudioService.Instance.Play("latch", 0.9f, 1.2f);
             }
-            else if (!has && had) vanish = 0.2f;
-            had = has;
-
-            if (has)
+            else if (mixing)
             {
-                t += dt;
-                if (t < flightTime)
-                {
-                    float u = t / flightTime;
-                    vial.localPosition = Vector3.Lerp(ejectFrom, restPos, u) + Vector3.up * (Mathf.Sin(u * Mathf.PI) * arcHeight);
-                    vial.localRotation = Quaternion.Euler(u * 540f, u * 200f, u * 360f);
-                    Tint(1.6f);
-                }
-                else
-                {
-                    float k = t - flightTime;
-                    float bounce = k < 0.35f ? Mathf.Abs(Mathf.Sin(k * Mathf.PI / 0.35f)) * 0.08f * (1f - k / 0.35f) : 0f;
-                    // Schwebt einladend pulsierend über der Ablage + farbiges Dampffähnchen (D211)
-                    vial.localPosition = restPos + Vector3.up * (0.045f + bounce + 0.022f * Mathf.Sin(Time.time * 3.6f));
-                    vial.localRotation = Quaternion.Euler(0f, Time.time * 75f, 0f);
-                    Tint(1.4f + 0.7f * Mathf.Sin(Time.time * 4.5f));
-                    if (steamPs != null)
-                    {
-                        steamMain.startColor = new Color(color.r, color.g, color.b, 0.55f);
-                        if (!steamPs.isPlaying) steamPs.Play();
-                    }
-                }
+                color = SerumTexts.Color(new Serum(s.mix, SerumStage.Raw), cfg);
             }
-            else
+            wasReady = ready;
+
+            float targetFill = 0f;
+            if (ready)
             {
-                if (steamPs != null && steamPs.isPlaying) steamPs.Stop();
-                if (vanish > 0f)
+                targetFill = 1f;
+            }
+            else if (mixing)
+            {
+                float total = Mathf.Max(0.1f, cfg.mixing.mixTimeSec);
+                float prog = 1f - Mathf.Clamp01(s.mixTimer / total);
+                targetFill = Mathf.Lerp(0.06f, 0.94f, prog);
+            }
+
+            float speed = ready ? 3.5f : mixing ? 4.5f : 5.5f;
+            fillLevel = Mathf.MoveTowards(fillLevel, targetFill, dt * speed);
+
+            bool visible = fillLevel > 0.01f;
+            if (liquidRenderer.gameObject.activeSelf != visible)
+                liquidRenderer.gameObject.SetActive(visible);
+
+            if (visible)
+            {
+                float bubble = (ready || mixing) ? Mathf.Sin(Time.time * (mixing ? 9f : 4.2f)) * 0.018f : 0f;
+                liquidPivot.localScale = new Vector3(1f, Mathf.Clamp(fillLevel + bubble, 0.01f, 1.02f), 1f);
+                float glow = ready
+                    ? 1.35f + 0.55f * Mathf.Sin(Time.time * 4.5f)
+                    : 0.9f + 0.35f * Mathf.Sin(Time.time * 8f);
+                Tint(glow);
+            }
+
+            if (steamPs != null)
+            {
+                if (ready)
                 {
-                    vanish -= dt;
-                    vial.localScale = baseScale * Mathf.Max(0f, vanish / 0.2f);
-                    if (vanish <= 0f) vial.gameObject.SetActive(false);
+                    steamMain.startColor = new Color(color.r, color.g, color.b, 0.55f);
+                    if (!steamPs.isPlaying) steamPs.Play();
+                }
+                else if (steamPs.isPlaying)
+                {
+                    steamPs.Stop();
                 }
             }
         }
 
         void Tint(float emission)
         {
-            vialRenderer.GetPropertyBlock(mpb);
+            liquidRenderer.GetPropertyBlock(mpb);
             mpb.SetColor(BaseColor, color);
-            mpb.SetColor(EmissionColor, color * emission * 2.5f);
-            vialRenderer.SetPropertyBlock(mpb);
+            mpb.SetColor(EmissionColor, color * emission * 2.1f);
+            liquidRenderer.SetPropertyBlock(mpb);
         }
     }
 }

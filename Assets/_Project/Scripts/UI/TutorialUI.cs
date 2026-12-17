@@ -58,9 +58,9 @@ namespace PlanErfuellt
             var s = gm.State;
             bool tutorial = dc.Mode == DayMode.Play && TutorialLogic.Active(s, gm.Config);
             bool hint = !tutorial && dc.Mode == DayMode.Play && s.hint != null;
-            string next = !tutorial && !hint && dc.Mode == DayMode.Play && NextStepLogic.Active(s, gm.Config)
-                ? NextStepLogic.Next(s, gm.Config, NextContext()) : null;
-            bool active = tutorial || hint || next != null;
+            // Nach dem Tutorial keinen dauerhaften grünen "NÄCHSTER SCHRITT"-Kasten mehr anzeigen (D215)
+            string next = null;
+            bool active = tutorial || hint;
             // Schlüssel des Inhalts: Schritt der Einführung, Id des Hinweises oder nächster Arbeitsschritt
             string key = tutorial ? "step" + s.tutorialStep : hint ? "hint" + s.hint : next != null ? "next" + next : "";
             if (key != shownKey)
@@ -71,6 +71,8 @@ namespace PlanErfuellt
                 else if (next != null) FillNext(gm, next);
                 if (tutorial || hint) flash = 1f;
             }
+            if (tutorial && TutorialLogic.IsStep(s, gm.Config, "mix"))
+                UpdateMixLiveText(s, gm.Config);
             // große Panels überdecken den Kasten nicht
             string open = PanelBase.OpenId;
             bool covered = open == "order" || open == "logbook" || open == "canteen" || open == "dayStart";
@@ -102,6 +104,37 @@ namespace PlanErfuellt
             text.text = t.Format($"ui.tutorial.steps[{step}].text", ("a", d.Length > 0 ? d[0] : 0), ("b", d.Length > 1 ? d[1] : 0),
                 ("c", d.Length > 2 ? d[2] : 0), ("list", list));
             target = FindTarget(cfg.tutorial.steps[step].target);
+        }
+
+        string lastMixHint;
+
+        /// <summary>Live-Text im Misch-Schritt synchron zum grünen X-Ray-Highlight (D212).</summary>
+        void UpdateMixLiveText(GameState s, GameConfig cfg)
+        {
+            var reqOpt = TutorialLogic.RequiredMix(s, cfg);
+            if (!reqOpt.HasValue) return;
+            var req = reqOpt.Value;
+            string msg;
+            if (s.mixOutput != null)
+                msg = "MISCHSTATION: Fertigen Serum-Tank rechts am Auslass anklicken (Linksklick)!";
+            else if (MixingLogic.IsMixing(s))
+                msg = "MISCHSTATION: Kessel mischt … kurz warten, dann rechts den Tank nehmen.";
+            else if (s.mix.A > req.A || s.mix.B > req.B || s.mix.C > req.C)
+                msg = "MISCHSTATION: Zu viel dosiert – klicke links auf RESET und starte neu.";
+            else if (s.mix.A < req.A)
+                msg = $"MISCHSTATION: Klicke grün markierten Hebel WACHSTUM ({s.mix.A}/{req.A}) · ERTRAG ({s.mix.B}/{req.B}) · SCHUTZ ({s.mix.C}/{req.C}).";
+            else if (s.mix.B < req.B)
+                msg = $"MISCHSTATION: Klicke grün markierten Hebel ERTRAG ({s.mix.B}/{req.B}) · WACHSTUM OK · SCHUTZ ({s.mix.C}/{req.C}).";
+            else if (s.mix.C < req.C)
+                msg = $"MISCHSTATION: Klicke grün markierten Hebel SCHUTZ ({s.mix.C}/{req.C}) · WACHSTUM OK · ERTRAG OK.";
+            else
+                msg = "MISCHSTATION: Alle 3 Stoffe drin! Jetzt grün markierten Knopf MISCHEN klicken (Linksklick).";
+
+            if (msg != lastMixHint)
+            {
+                lastMixHint = msg;
+                text.text = msg;
+            }
         }
 
         /// <summary>Hinweis bei erstem Auftreten: Titel „HINWEIS“, Text und Ziel aus tutorial.hints.</summary>

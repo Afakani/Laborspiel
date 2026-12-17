@@ -353,19 +353,32 @@ namespace PlanErfuellt.EditorTools
             var bowlLiquid = BlockoutKit.Cyl(v, "BowlLiquid", wc + new Vector3(0f, 0f, -0.03f), 0.12f, 0.012f, M.LampGreen, false, new Vector3(90f, 0f, 0f));
             bowlLiquid.SetActive(false);
 
-            // Auslass: Stutzen am Kessel und Ablage, auf der das fertige Serum liegt, bis man es entnimmt (MixingOutput)
+            // Auslass: große Abfüll-Kapsel (etwas kleiner als die 3 linken Vorratstanks), füllt sich beim Mischen live (D213)
             float outX = MixingControls.OutputX;
-            LookDevKit.Cyl(v, "OutletPipe", new Vector3(vc.x + 0.45f, 1.2f, vc.z), 0.03f, 0.22f, LookDevMaterials.SteelDark, new Vector3(0f, 0f, 90f), true, 12);
-            LookDevKit.Cyl(v, "OutputTray", new Vector3(outX, 0.975f, vc.z), 0.13f, 0.03f, LookDevMaterials.SteelDark, null, true, 24);
-            LookDevKit.Cyl(v, "OutputRing", new Vector3(outX, 0.992f, vc.z), 0.14f, 0.008f, LookDevMaterials.Brass, null, true, 24);
-            var outputVial = BlockoutKit.Cyl(v, "OutputVial", new Vector3(outX, 1.1f, vc.z), 0.045f, 0.22f, M.LampGreen, false);
-            outputVial.SetActive(false);
+            LookDevKit.Cyl(v, "OutletPipe", new Vector3(vc.x + 0.38f, 1.48f, vc.z), 0.035f, 0.34f, LookDevMaterials.SteelDark, new Vector3(0f, 0f, 90f), true, 12);
+            LookDevKit.Cyl(v, "OutletElbow", new Vector3(outX, 1.48f, vc.z), 0.04f, 0.14f, LookDevMaterials.SteelDark, null, true, 12);
+
+            var capGroup = BlockoutKit.Group(v, "OutputCapsule", new Vector3(outX, 0.96f, vc.z));
+            LookDevKit.Cyl(capGroup, "Foot", new Vector3(0f, 0.04f, 0f), 0.24f, 0.08f, LookDevMaterials.SteelDark, null, true, 28);
+            LookDevKit.BoltCircle(capGroup, 0.20f, 0.08f, 8, LookDevMaterials.Brass, true, 0.012f);
+            var capGlass = LookDevKit.Obj(capGroup, "Glass", LookDevKit.Ring(0.195f, 0.215f, 0.92f, 36), new Vector3(0f, 0.54f, 0f), LookDevMaterials.GlassTank, null, true, false);
+            capGlass.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            LookDevKit.Cyl(capGroup, "Cap", new Vector3(0f, 1.05f, 0f), 0.24f, 0.10f, LookDevMaterials.SteelPanel, null, true, 28);
+            LookDevKit.BoltCircle(capGroup, 0.20f, 1.10f, 8, LookDevMaterials.Brass, true, 0.012f);
+            foreach (float a in new[] { 45f, 135f, 225f, 315f })
+            {
+                float r = a * Mathf.Deg2Rad;
+                LookDevKit.Cyl(capGroup, "Rod", new Vector3(Mathf.Cos(r) * 0.225f, 0.54f, Mathf.Sin(r) * 0.225f), 0.012f, 0.92f, LookDevMaterials.Chrome, null, true, 8);
+            }
+            var liqPivot = BlockoutKit.Group(capGroup, "LiquidPivot", new Vector3(0f, 0.08f, 0f));
+            var capLiquid = BlockoutKit.Cyl(liqPivot, "Liquid", new Vector3(0f, 0.43f, 0f), 0.18f, 0.86f, M.LampGreen, false);
+            capLiquid.SetActive(false);
+
             var outFx = v.gameObject.AddComponent<MixingOutputFx>();
             var oso = new UnityEditor.SerializedObject(outFx);
-            oso.FindProperty("vial").objectReferenceValue = outputVial.transform;
-            oso.FindProperty("vialRenderer").objectReferenceValue = outputVial.GetComponent<Renderer>();
-            oso.FindProperty("ejectFrom").vector3Value = new Vector3(outX - 0.05f, 1.22f, vc.z);
-            oso.FindProperty("restPos").vector3Value = new Vector3(outX, 1.1f, vc.z);
+            oso.FindProperty("liquidPivot").objectReferenceValue = liqPivot;
+            oso.FindProperty("liquidRenderer").objectReferenceValue = capLiquid.GetComponent<Renderer>();
+            oso.FindProperty("steamOrigin").vector3Value = new Vector3(outX, 2.08f, vc.z);
             oso.ApplyModifiedPropertiesWithoutUndo();
 
             // Schläuche von den Tanks zum Kessel (fließen beim Mischen, siehe MixingHoseFlow)
