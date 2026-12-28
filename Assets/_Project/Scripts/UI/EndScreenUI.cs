@@ -8,7 +8,7 @@ namespace PlanErfuellt
 {
     /// <summary>
     /// Endbildschirm (GDD 13, Prototyp gameOver): Titel und Text der Endung aus endings.*, Statistik in zwei Spalten,
-    /// Knopf „Neuer Fünfjahresplan“.
+    /// Knopf „Neuer Fünfjahrplan“.
     /// </summary>
     public class EndScreenUI : MonoBehaviour
     {

@@ -26,7 +26,7 @@ namespace PlanErfuellt.EditorTools
             Poster(d, 1, new Vector3(-xWall + 0.02f, 5.65f, -5.2f), -90f, "#2A2622", "#FFD24A");
             Poster(d, 2, new Vector3(-xWall + 0.02f, 5.65f, -7.6f), -90f, "#B3121B", "#F4EFE3");
             Poster(d, 3, new Vector3(7.2f, 5.4f, zFront - 0.03f), 0f, "#1D3A8A", "#F4EFE3");
-            Poster(d, 4, new Vector3(xWall - 0.02f, 4.5f, -13.4f), 90f, "#E9E1CC", "#2A2622");
+            CowPoster(d, new Vector3(xWall - 0.02f, 3.35f, -13.45f), 90f);
 
             // Ein Glasregal an der linken Wand (Torbereich z=-13.5..-9.5 bleibt komplett frei, D169)
             JarShelf(d, new Vector3(-xWall + 0.4f, 0f, -5.2f), 3);
@@ -68,6 +68,22 @@ namespace PlanErfuellt.EditorTools
             g.gameObject.AddComponent<PosterText>().Setup($"{PosterKey}[{index}]", head, sub, BlockoutKit.Texts.Get($"{PosterKey}[{index}]"), false);
             foreach (var c in new[] { new Vector3(-w * 0.5f + 0.05f, h * 0.5f - 0.05f, -0.01f), new Vector3(w * 0.5f - 0.05f, h * 0.5f - 0.05f, -0.01f) })
                 LookDevKit.Cyl(g, "Nail", c, 0.012f, 0.01f, L.Brass, new Vector3(90f, 0f, 0f), true, 8);
+        }
+
+        /// <summary>Gerahmte Wortwolke „Planwirtschaft“ als Kuh mit fünf Beinen (D226); Bild aus Tools/gen_poster_cow.py.</summary>
+        public static GameObject CowPoster(Transform parent, Vector3 pos, float yaw)
+        {
+            const float w = 2.5f, h = 1.875f, frame = 0.1f, depth = 0.07f;
+            var g = BlockoutKit.Group(parent, "CowPoster", pos, yaw);
+            var picture = LookDevKit.Textured("LD_PosterCow", "PosterCow.png", Color.white, 0f, 0.1f);
+            var wood = BlockoutKit.Mat("LD_PosterFrame", LabMaterials.Hex("#21140D"), 0f, 0.35f);
+            LookDevKit.Plane(g, "Picture", new Vector3(0f, 0f, -0.02f), new Vector2(w, h), picture);
+            foreach (int k in new[] { -1, 1 })
+            {
+                LookDevKit.Box(g, "Frame", new Vector3(0f, k * (h + frame) * 0.5f, -0.03f), new Vector3(w + 2f * frame, frame, depth), wood);
+                LookDevKit.Box(g, "Frame", new Vector3(k * (w + frame) * 0.5f, 0f, -0.03f), new Vector3(frame, h, depth), wood);
+            }
+            return g.gameObject;
         }
 
         /// <summary>Gelb-schwarzes Warnschild (letzter Eintrag in posters) auf einem Ständer.</summary>

@@ -11,7 +11,7 @@ namespace PlanErfuellt
         static readonly string[] TrackNames =
         {
             "Kombinat-Polka",
-            "Fünfjahresplan-Marsch",
+            "Fünfjahrplan-Marsch",
             "Walzer der Milchquote"
         };
 
