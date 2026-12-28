@@ -34,7 +34,8 @@ namespace PlanErfuellt
             int p = Mathf.Clamp(s.planIdx, 0, d.targets.Length - 1);
             s.quota = new Quota
             {
-                target = d.targets[p],
+                // Kopie: die Schicht darf die Config nie verändern (D224)
+                target = new GoodsValues { m = d.targets[p].m, e = d.targets[p].e, f = d.targets[p].f },
                 left = d.dayLengthSec,
                 duration = d.dayLengthSec,
                 prize = d.prizes[p]
@@ -101,8 +102,6 @@ namespace PlanErfuellt
         public static List<(string key, string name)> Unlocks(int planIdx, GameConfig cfg)
         {
             var list = new List<(string, string)>();
-            foreach (var m in cfg.buildMachineTypes)
-                if (m.unlockPlanIdx == planIdx && planIdx > 0) list.Add(("ui.toasts.unlockMachine", m.displayName));
             var f = cfg.machinesFixed;
             if (f.cryo.unlockPlanIdx == planIdx && planIdx > 0) list.Add(("ui.toasts.unlockCryo", null));
             if (f.tasting.unlockPlanIdx == planIdx && planIdx > 0) list.Add(("ui.toasts.unlockTasting", null));
@@ -130,7 +129,8 @@ namespace PlanErfuellt
                     if (!q.over[i])
                     {
                         q.over[i] = true;
-                        newlyOver = true;
+                        // Ohne Soll für diese Ware keine Meldung „übererfüllt“ (D224)
+                        newlyOver = Quota.Get(q.target, good) > 0f;
                     }
                 }
                 Quota.Add(q.prod, good, tons);

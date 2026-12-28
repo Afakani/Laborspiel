@@ -187,17 +187,16 @@ namespace PlanErfuellt.EditorTools
             var root = FullScreen(holder, "Screen", Dim);
             var frame = CenterFrame(root, "Frame", new Vector2(1060f, 830f));
             var title = P.Text(frame, "Title", 34, Gold, new Vector2(30f, -20f), new Vector2(1000f, 46f), TextAlignmentOptions.Left);
-            var info = P.Text(frame, "Info", 18, P.Cream, new Vector2(30f, -70f), new Vector2(1000f, 60f), TextAlignmentOptions.TopLeft);
-            info.textWrappingMode = TMPro.TextWrappingModes.Normal;
-            info.enableAutoSizing = true;
-            info.fontSizeMin = 12f;
-            info.fontSizeMax = 18f;
-            var pending = P.Text(frame, "Pending", 18, Green, new Vector2(30f, -134f), new Vector2(500f, 30f), TextAlignmentOptions.Left);
-            var repeat = P.MakeButton(frame, "Repeat", new Vector2(-30f, -124f), new Vector2(220f, 42f), P.ButtonBg, Gold, 18, true);
-            var recommend = P.MakeButton(frame, "Recommend", new Vector2(-262f, -124f), new Vector2(250f, 42f), ConfirmBg, ConfirmBorder, 18, true);
-            pending.enableAutoSizing = true;
-            pending.fontSizeMin = 12f;
-            pending.fontSizeMax = 18f;
+            var info = P.Text(frame, "Info", 18, P.Cream, new Vector2(30f, -68f), new Vector2(730f, 30f), TextAlignmentOptions.Left);
+            UiFonts.Fit(info, 18);
+            var pending = P.Text(frame, "Pending", 16, P.Muted, new Vector2(30f, -98f), new Vector2(730f, 28f), TextAlignmentOptions.Left);
+            UiFonts.Fit(pending, 16);
+            var recommend = P.MakeButton(frame, "Recommend", new Vector2(-30f, -68f), new Vector2(240f, 48f), ConfirmBg, ConfirmBorder, 18, true);
+            // Spaltenköpfe über den Zeilen
+            var headItem = P.Text(frame, "HeadItem", 15, P.Muted, new Vector2(40f, -138f), new Vector2(300f, 24f), TextAlignmentOptions.Left);
+            var headStock = P.Text(frame, "HeadStock", 15, P.Muted, new Vector2(594f, -138f), new Vector2(110f, 24f), TextAlignmentOptions.Center);
+            var headCount = P.Text(frame, "HeadCount", 15, P.Muted, new Vector2(754f, -138f), new Vector2(160f, 24f), TextAlignmentOptions.Center);
+            var headPrice = P.Text(frame, "HeadPrice", 15, P.Muted, new Vector2(924f, -138f), new Vector2(100f, 24f), TextAlignmentOptions.Right);
             var ui = holder.gameObject.AddComponent<OrderTerminalUI>();
             var so = new SerializedObject(ui);
             so.FindProperty("panelId").stringValue = "order";
@@ -209,14 +208,14 @@ namespace PlanErfuellt.EditorTools
             rows.arraySize = OrderLogic.Items;
             for (int i = 0; i < OrderLogic.Items; i++)
             {
-                float y = -174f - i * 80f;
+                float y = -166f - i * 80f;
                 var rowBg = P.Img(frame, "Row_" + i, new Vector2(24f, y), new Vector2(1012f, 74f), new Color(0.12f, 0.1f, 0.07f, 0.9f), null, false);
                 var name = P.Text(rowBg.rectTransform, "Name", 24, P.Cream, new Vector2(16f, -6f), new Vector2(420f, 32f), TextAlignmentOptions.Left);
                 var desc = P.Text(rowBg.rectTransform, "Desc", 15, P.Muted, new Vector2(16f, -40f), new Vector2(560f, 26f), TextAlignmentOptions.Left);
                 desc.enableAutoSizing = true;
                 desc.fontSizeMin = 11f;
                 desc.fontSizeMax = 15f;
-                var stock = P.Text(rowBg.rectTransform, "Stock", 16, P.Muted, new Vector2(590f, -24f), new Vector2(130f, 26f), TextAlignmentOptions.Left);
+                var stock = P.Text(rowBg.rectTransform, "Stock", 20, P.Muted, new Vector2(570f, -22f), new Vector2(110f, 30f), TextAlignmentOptions.Center, P.mono);
                 var minus = P.MakeButton(rowBg.rectTransform, "Minus", new Vector2(730f, -14f), new Vector2(46f, 46f), P.ButtonBg, P.Border, 28, true);
                 var count = P.Text(rowBg.rectTransform, "Count", 26, Color.white, new Vector2(780f, -18f), new Vector2(60f, 38f), TextAlignmentOptions.Center, P.mono);
                 var plus = P.MakeButton(rowBg.rectTransform, "Plus", new Vector2(844f, -14f), new Vector2(46f, 46f), P.ButtonBg, P.Border, 28, true);
@@ -237,8 +236,12 @@ namespace PlanErfuellt.EditorTools
             var confirm = P.MakeButton(frame, "Confirm", new Vector2(-30f, -740f), new Vector2(370f, 62f), ConfirmBg, ConfirmBorder, 24, false);
             so.FindProperty("closeButton").objectReferenceValue = close;
             so.FindProperty("closeLabel").objectReferenceValue = close.GetComponentInChildren<TMP_Text>();
-            so.FindProperty("repeat").objectReferenceValue = repeat;
-            so.FindProperty("repeatLabel").objectReferenceValue = repeat.GetComponentInChildren<TMP_Text>();
+            so.FindProperty("headItem").objectReferenceValue = headItem;
+            so.FindProperty("headStock").objectReferenceValue = headStock;
+            so.FindProperty("headCount").objectReferenceValue = headCount;
+            so.FindProperty("headPrice").objectReferenceValue = headPrice;
+            so.FindProperty("countNone").colorValue = P.Muted;
+            so.FindProperty("countOrdered").colorValue = Green;
             so.FindProperty("recommend").objectReferenceValue = recommend;
             so.FindProperty("recommendLabel").objectReferenceValue = recommend.GetComponentInChildren<TMP_Text>();
             so.FindProperty("sum").objectReferenceValue = sum;

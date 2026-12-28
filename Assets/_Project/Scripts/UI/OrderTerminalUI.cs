@@ -6,11 +6,9 @@ using UnityEngine.UI;
 namespace PlanErfuellt
 {
     /// <summary>
-    /// Bestellterminal im Lager (GDD 6.9, auf Wunsch umgebaut): während der Schicht jederzeit; sieben Artikel mit −/+,
-    /// Lagerbestand, Preis, Summe und Kasse. Bestellt wird für den nächsten Morgen (sofort bezahlt), ohne Bestellung
-    /// kommt die Standardbestellung. Zeigt, was für morgen schon bestellt ist. „Wie gestern“ übernimmt die zuletzt
-    /// gelieferte eigene Bestellung (so weit die Kasse reicht), „Empfohlen“ die Bestellung nach dem Plan von morgen
-    /// (orderHelp, in der Einführung Pflicht).
+    /// Bestellterminal im Lager (GDD 6.9, D225): eine Liste für den nächsten Morgen, die man bis Schichtende ändern kann.
+    /// Die bestellten Mengen bleiben stehen; bezahlt oder erstattet wird nur der Unterschied. Ohne Bestellung kommt die
+    /// Standardlieferung. „Empfohlene Menge“ übernimmt die Liste nach dem Plan von morgen (orderHelp).
     /// </summary>
     public class OrderTerminalUI : PanelBase
     {
@@ -33,15 +31,19 @@ namespace PlanErfuellt
         [SerializeField] TMP_Text title;
         [SerializeField] TMP_Text info;
         [SerializeField] TMP_Text pending;
+        [SerializeField] TMP_Text headItem;
+        [SerializeField] TMP_Text headStock;
+        [SerializeField] TMP_Text headCount;
+        [SerializeField] TMP_Text headPrice;
         [SerializeField] TMP_Text sum;
         [SerializeField] Button confirm;
         [SerializeField] TMP_Text confirmLabel;
         [SerializeField] Button closeButton;
         [SerializeField] TMP_Text closeLabel;
-        [SerializeField] Button repeat;
-        [SerializeField] TMP_Text repeatLabel;
         [SerializeField] Button recommend;
         [SerializeField] TMP_Text recommendLabel;
+        [SerializeField] Color countNone = Color.white;
+        [SerializeField] Color countOrdered = Color.green;
         [SerializeField] Row[] rows = new Row[OrderLogic.Items];
 
         readonly int[] amounts = new int[OrderLogic.Items];
@@ -57,7 +59,6 @@ namespace PlanErfuellt
             }
             confirm.onClick.AddListener(OnConfirm);
             closeButton.onClick.AddListener(Close);
-            repeat.onClick.AddListener(Repeat);
             recommend.onClick.AddListener(Recommend);
         }
 
@@ -67,20 +68,20 @@ namespace PlanErfuellt
             var t = gm.Texts;
             var s = gm.State;
             var cfg = gm.Config;
-            for (int i = 0; i < amounts.Length; i++) amounts[i] = 0;
-            int nextDay = s.dayNum + 1;
-            title.text = t.Format("ui.order.title", ("n", nextDay));
-            int p = Mathf.Min(s.planIdx, cfg.day.targets.Length - 1);
-            string text = t.Format("ui.order.info", ("plan", s.planIdx + 1), ("max", cfg.day.plans),
-                ("text", DayCycle.Instance.PlanText(cfg.day.targets[p])), ("min", Mathf.RoundToInt(cfg.day.dayLengthSec / 60f)));
-            if (s.infected) text += t.Format("ui.order.infoInfected", ("n", s.infectedUntilDay));
-            confirmLabel.text = t.Get("ui.order.confirm");
-            closeLabel.text = t.Get("ui.order.close");
-            repeatLabel.text = t.Get(s.lastOrder != null ? "ui.order.repeat" : "ui.order.repeatNone");
-            recommendLabel.text = t.Get("ui.order.recommend");
+            // Schon bestellte Mengen stehen wieder da und lassen sich ändern
+            for (int i = 0; i < amounts.Length; i++)
+                amounts[i] = s.pendingOrder != null && i < s.pendingOrder.Length ? s.pendingOrder[i] : 0;
+            title.text = t.Format("ui.order.title", ("n", s.dayNum + 1));
             var need = TutorialLogic.RequiredOrder(s, cfg);
-            if (need != null) text += t.Format("ui.order.infoTutorial", ("list", OrderLogic.List(need, DayCycle.Instance.ItemNames())));
-            info.text = text;
+            info.text = need != null
+                ? t.Format("ui.order.infoTutorial", ("list", OrderLogic.List(need, DayCycle.Instance.ItemNames())))
+                : s.infected ? t.Format("ui.order.infoInfected", ("n", s.infectedUntilDay)) : t.Get("ui.order.info");
+            headItem.text = t.Get("ui.order.headItem");
+            headStock.text = t.Get("ui.order.headStock");
+            headCount.text = t.Get("ui.order.headCount");
+            headPrice.text = t.Get("ui.order.headPrice");
+            closeLabel.text = t.Get("ui.order.close");
+            recommendLabel.text = t.Get("ui.order.recommend");
             for (int i = 0; i < rows.Length; i++)
             {
                 rows[i].name.text = t.Get("ui.order.item" + ItemKeys[i]);
@@ -89,46 +90,45 @@ namespace PlanErfuellt
             }
         }
 
+        /// <summary>Wer mit offener Änderung schließt, erfährt, dass sie nicht bestellt ist.</summary>
+        protected override void OnClosed()
+        {
+            if (GM != null && OrderLogic.Changed(GM.State, amounts)) GM.Toast("ui.toasts.orderDiscarded", ToastKind.Warn);
+        }
+
         void Change(int i, int delta)
         {
-            amounts[i] = Mathf.Max(0, amounts[i] + delta);
-            if (OrderLogic.Sum(GM.Config, amounts) > GM.State.Money) amounts[i] = Mathf.Max(0, amounts[i] - delta);
+            int before = amounts[i];
+            amounts[i] = Mathf.Max(0, before + delta);
+            if (delta > 0 && !Affordable) amounts[i] = before;
             Refresh(false);
         }
+
+        bool Affordable => GM.State.creativeMode || OrderLogic.ChangeCost(GM.State, GM.Config, amounts) <= GM.State.Money;
 
         public override void Refresh(bool force)
         {
             var gm = GM;
             var t = gm.Texts;
             var s = gm.State;
+            bool any = false;
             for (int i = 0; i < rows.Length; i++)
             {
-                rows[i].stock.text = t.Format("ui.order.stock", ("n", OrderLogic.Stock(s, i)));
+                rows[i].stock.text = OrderLogic.Stock(s, i).ToString();
                 rows[i].count.text = amounts[i].ToString();
+                rows[i].count.color = amounts[i] > 0 ? countOrdered : countNone;
                 rows[i].minus.interactable = amounts[i] > 0;
+                any |= amounts[i] > 0;
             }
-            float total = OrderLogic.Sum(gm.Config, amounts);
-            sum.text = t.Format("ui.order.sum", ("sum", Money(total)), ("cash", Money(s.Money)));
-            confirm.interactable = total > 0f && total <= s.Money;
-            repeat.interactable = s.lastOrder != null;
-            pending.text = s.pendingOrder != null
-                ? t.Format("ui.order.pending", ("list", OrderLogic.List(s.pendingOrder, DayCycle.Instance.ItemNames())))
-                : t.Get("ui.order.pendingNone");
-        }
-
-        /// <summary>Letzte eigene Bestellung übernehmen, von hinten gekürzt, bis sie in die Kasse passt.</summary>
-        void Repeat()
-        {
-            var s = GM.State;
-            if (s.lastOrder == null) return;
-            for (int i = 0; i < amounts.Length; i++) amounts[i] = i < s.lastOrder.Length ? s.lastOrder[i] : 0;
-            while (OrderLogic.Sum(GM.Config, amounts) > s.Money)
-            {
-                int last = System.Array.FindLastIndex(amounts, a => a > 0);
-                if (last < 0) break;
-                amounts[last]--;
-            }
-            Refresh(false);
+            sum.text = t.Format("ui.order.sum", ("sum", Money(OrderLogic.Sum(gm.Config, amounts))), ("cash", Money(s.Money)));
+            bool changed = OrderLogic.Changed(s, amounts);
+            float cost = OrderLogic.ChangeCost(s, gm.Config, amounts);
+            confirm.interactable = changed && Affordable;
+            confirmLabel.text = !changed ? t.Get(any ? "ui.order.done" : "ui.order.empty")
+                : cost > 0f ? t.Format("ui.order.confirm", ("sum", Money(cost)))
+                : cost < 0f ? t.Format("ui.order.refund", ("sum", Money(-cost)))
+                : t.Get("ui.order.change");
+            pending.text = any ? "" : t.Get("ui.order.pendingNone");
         }
 
         /// <summary>Empfohlene Bestellung für morgen übernehmen (gekürzt auf die Kasse).</summary>
@@ -142,9 +142,7 @@ namespace PlanErfuellt
 
         void OnConfirm()
         {
-            if (!DayCycle.Instance.PlaceOrder(amounts)) return;
-            for (int i = 0; i < amounts.Length; i++) amounts[i] = 0;
-            Refresh(true);
+            if (DayCycle.Instance.PlaceOrder(amounts)) Refresh(true);
         }
 
         string Money(float v) => GM.Texts.Format("ui.common.money", ("n", Mathf.RoundToInt(v).ToString("N0", German)));

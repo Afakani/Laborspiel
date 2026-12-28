@@ -234,7 +234,12 @@ namespace PlanErfuellt
                 return false;
             }
             if (!OrderLogic.Place(s, GM.Config, amounts)) return false;
-            GM.Toast("ui.toasts.orderPlaced", ToastKind.Good, ("list", OrderLogic.List(amounts, ItemNames())), ("n", s.dayNum + 1));
+            if (s.pendingOrder == null)
+            {
+                GM.Toast("ui.toasts.orderCancelled", ToastKind.Info, ("n", s.dayNum + 1));
+                return true;
+            }
+            GM.Toast("ui.toasts.orderPlaced", ToastKind.Good, ("list", OrderLogic.List(s.pendingOrder, ItemNames())), ("n", s.dayNum + 1));
             EventBus.RaiseStation("order");
             return true;
         }

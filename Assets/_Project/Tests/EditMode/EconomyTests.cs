@@ -21,12 +21,38 @@ namespace PlanErfuellt.Tests
             Assert.IsTrue(OrderLogic.Place(s, cfg, order));
             Assert.AreEqual(money - 2 * cfg.prices.B - cfg.prices.cloth, s.Money, 0.01f, "sofort bezahlt");
             int b = s.substances[1], cloths = s.cloths;
-            Assert.IsTrue(OrderLogic.Place(s, cfg, order), "zweite Bestellung addiert sich");
+            Assert.IsFalse(OrderLogic.Place(s, cfg, order), "unverändert: nichts zu bezahlen");
+            order[1] = 4;
+            order[6] = 2;
+            Assert.IsTrue(OrderLogic.Place(s, cfg, order), "Liste erhöht");
+            Assert.AreEqual(money - 4 * cfg.prices.B - 2 * cfg.prices.cloth, s.Money, 0.01f, "nur der Unterschied kostet");
             var (got, standard) = OrderLogic.Deliver(s, cfg);
             Assert.IsFalse(standard);
             Assert.AreEqual(4, got[1]);
             Assert.AreEqual(b + 4, s.substances[1]);
             Assert.AreEqual(cloths + 2, s.cloths);
+            Assert.IsNull(s.pendingOrder);
+        }
+
+        [Test]
+        public void OrderCanBeReducedAndCancelled()
+        {
+            var s = GameState.Create(cfg);
+            float money = s.Money;
+            var order = new int[OrderLogic.Items];
+            order[0] = 3;
+            Assert.IsTrue(OrderLogic.Place(s, cfg, order));
+            order[0] = 1;
+            Assert.AreEqual(3, s.pendingOrder[0], "vorgemerkt ist eine Kopie");
+            Assert.IsTrue(OrderLogic.Place(s, cfg, order));
+            Assert.AreEqual(money - cfg.prices.A, s.Money, 0.01f, "Gestrichenes wird erstattet");
+            order[0] = 0;
+            Assert.IsTrue(OrderLogic.Place(s, cfg, order));
+            Assert.IsNull(s.pendingOrder, "storniert, dann Standardlieferung");
+            Assert.AreEqual(money, s.Money, 0.01f);
+            order[0] = 1 + (int)(money / cfg.prices.A);
+            Assert.IsFalse(OrderLogic.Place(s, cfg, order), "zu teuer");
+            Assert.AreEqual(money, s.Money, 0.01f);
             Assert.IsNull(s.pendingOrder);
         }
 

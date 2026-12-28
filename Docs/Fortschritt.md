@@ -367,3 +367,5 @@ Stand der Umsetzung nach `09_Prompts.md`. Pro Phase ein Git-Commit „Phase N: �
 - Startbildschirm neu als Plakat (D220, 26.12.), 199 Tests grün.
 - Ton im Startbildschirm, Eröffnungsszene mit dem Direktor (D221), Einführung mit 5 statt 13 Schritten und kürzere Texte (D222), 28.12., 200 Tests grün.
 - Lohn-Serie als Multiplikator (D223), 28.12., 201 Tests grün.
+- Falsche Meldungen (Baumodus, Fleisch übererfüllt) entfernt, Soll als Kopie (D224), 28.12., 202 Tests grün.
+- Bestellterminal umgebaut: eine Liste für morgen, jederzeit änderbar (D225), 29.12., 203 Tests grün.

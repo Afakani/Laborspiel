@@ -37,13 +37,31 @@ namespace PlanErfuellt
             else s.cloths += n;
         }
 
-        /// <summary>Bestellung bezahlen und für morgen vormerken (mehrere Bestellungen addieren sich). false = zu wenig Geld oder leer.</summary>
+        /// <summary>Wert der für morgen vorgemerkten, schon bezahlten Bestellung.</summary>
+        public static float PaidSum(GameState s, GameConfig cfg) => s.pendingOrder != null ? Sum(cfg, s.pendingOrder) : 0f;
+
+        /// <summary>Was die neue Liste gegenüber der bezahlten Bestellung kostet (negativ = Geld zurück).</summary>
+        public static float ChangeCost(GameState s, GameConfig cfg, int[] amounts) => Sum(cfg, amounts) - PaidSum(s, cfg);
+
+        /// <summary>Weicht die Liste von der vorgemerkten Bestellung ab?</summary>
+        public static bool Changed(GameState s, int[] amounts) => !Same(amounts, s.pendingOrder ?? new int[Items]);
+
+        /// <summary>
+        /// Liste für morgen festlegen (D225): ersetzt die vorgemerkte Bestellung, bezahlt bzw. erstattet wird nur der
+        /// Unterschied. Alles auf null = storniert. false = nichts geändert oder zu wenig Geld.
+        /// </summary>
         public static bool Place(GameState s, GameConfig cfg, int[] amounts)
         {
-            float sum = Sum(cfg, amounts);
-            if (sum <= 0f || !s.TrySpend(sum)) return false;
-            s.pendingOrder ??= new int[Items];
-            for (int i = 0; i < Items && i < amounts.Length; i++) s.pendingOrder[i] += amounts[i];
+            if (!Changed(s, amounts)) return false;
+            float cost = ChangeCost(s, cfg, amounts);
+            if (cost > 0f)
+            {
+                if (!s.TrySpend(cost)) return false;
+            }
+            else if (!s.creativeMode) s.AddMoney(-cost);
+            var next = new int[Items];
+            for (int i = 0; i < Items && i < amounts.Length; i++) next[i] = amounts[i];
+            s.pendingOrder = System.Array.Exists(next, n => n > 0) ? next : null;
             return true;
         }
 
@@ -88,7 +106,7 @@ namespace PlanErfuellt
 
         /// <summary>
         /// Empfohlene Bestellung für morgen (orderHelp, nach dem Plan von morgen). Mit trim von hinten nach orderHelp.trim
-        /// gekürzt, bis sie in die Kasse passt. null = keine Empfehlung in der Config.
+        /// gekürzt, bis sie in die Kasse passt (schon Bezahltes zählt mit). null = keine Empfehlung in der Config.
         /// </summary>
         public static int[] Recommended(GameState s, GameConfig cfg, bool trim)
         {
@@ -100,7 +118,7 @@ namespace PlanErfuellt
             for (int i = 0; i < Items && i < src.Length; i++) amounts[i] = src[i];
             if (!trim) return amounts;
             var order = cfg.orderHelp.trim;
-            while (Sum(cfg, amounts) > s.Money)
+            while (ChangeCost(s, cfg, amounts) > s.Money)
             {
                 int k = System.Array.FindIndex(order, i => i < Items && amounts[i] > 0);
                 if (k < 0) break;

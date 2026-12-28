@@ -55,6 +55,20 @@ namespace PlanErfuellt.Tests
         }
 
         [Test]
+        public void NoFalseMessages()
+        {
+            var s = GameState.Create(cfg);
+            DayLogic.StartDay(s, cfg, () => 0.5f);
+            s.quota.target.f = 0f;
+            DayLogic.Pay(s, cfg, 'f', 1f, 50f, out bool over);
+            Assert.IsFalse(over, "ohne Soll nicht übererfüllt");
+            Assert.AreNotSame(cfg.day.targets[0], s.quota.target, "Schicht arbeitet mit einer Kopie des Solls");
+            for (int p = 0; p < cfg.day.plans; p++)
+                foreach (var (key, _) in DayLogic.Unlocks(p, cfg))
+                    StringAssert.DoesNotContain("unlockMachine", key, "Baumodus gibt es nicht mehr");
+        }
+
+        [Test]
         public void OverfulfilmentPaysMore()
         {
             var s = Started(1);
