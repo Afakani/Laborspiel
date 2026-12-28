@@ -91,7 +91,6 @@ namespace PlanErfuellt.EditorTools
             scaler.matchWidthOrHeight = 1f;
             var top = Bar(canvasGo.transform, "BarTop", new Vector2(0f, 1f - c.letterbox), Vector2.one);
             var bottom = Bar(canvasGo.transform, "BarBottom", Vector2.zero, new Vector2(1f, c.letterbox));
-            var font = FontAssetCreator.Ensure($"{BlockoutKit.FontDir}/Oswald/Oswald-Bold.ttf", $"{BlockoutKit.FontDir}/Oswald/Oswald-Bold SDF.asset");
             var subGo = new GameObject("Subtitle", typeof(RectTransform));
             subGo.transform.SetParent(bottom, false);
             var srt = (RectTransform)subGo.transform;
@@ -100,8 +99,8 @@ namespace PlanErfuellt.EditorTools
             srt.offsetMin = new Vector2(120f, 8f);
             srt.offsetMax = new Vector2(-120f, -8f);
             var sub = subGo.AddComponent<TextMeshProUGUI>();
-            sub.font = font;
-            sub.fontSize = 36f;
+            sub.font = UiFonts.Body;
+            UiFonts.Fit(sub, 36f);
             sub.alignment = TextAlignmentOptions.Center;
             sub.color = new Color(0.96f, 0.93f, 0.82f);
             sub.raycastTarget = false;

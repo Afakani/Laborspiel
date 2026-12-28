@@ -436,7 +436,7 @@ namespace PlanErfuellt.EditorTools
             textGo.transform.SetParent(v, false);
             textGo.transform.localPosition = new Vector3(px, 1.45f, pz - 0.235f);
             var screenText = textGo.AddComponent<TMPro.TextMeshPro>();
-            screenText.font = FontAssetCreator.Ensure($"{BlockoutKit.FontDir}/JetBrainsMono/JetBrainsMono-Regular.ttf", $"{BlockoutKit.FontDir}/JetBrainsMono/JetBrainsMono-Regular SDF.asset");
+            screenText.font = UiFonts.Mono;
             screenText.rectTransform.sizeDelta = new Vector2(0.50f, 0.36f);
             screenText.fontSize = 0.34f;
             screenText.enableAutoSizing = true;

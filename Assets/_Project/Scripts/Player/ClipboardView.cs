@@ -108,18 +108,24 @@ namespace PlanErfuellt
             }
 
             sb.Clear();
-            AppendRow("MILCH", s.totals.m, q.target.m);
-            AppendRow("EIER", s.totals.e, q.target.e);
-            AppendRow("FLEISCH", s.totals.f, q.target.f);
+            AppendPlan(sb, q);
             sb.AppendLine();
             sb.AppendLine(s.pultTank != null
                 ? "PULT: Tank eingesetzt"
-                : "PULT: Leer (F einsetzen)");
+                : "PULT: Leer");
             sb.Append($"INVENTAR: {s.serums.Count}/{PultTankLogic.SlotCount} Tanks");
             if (bodyText != null) bodyText.text = sb.ToString();
         }
 
-        void AppendRow(string name, float cur, float goal)
+        /// <summary>Ist/Soll nur des laufenden Plans (q.prod), nicht die Gesamtmenge des Spiels (totals) – D217.</summary>
+        public static void AppendPlan(StringBuilder sb, Quota q)
+        {
+            AppendRow(sb, "MILCH", q.prod.m, q.target.m);
+            AppendRow(sb, "EIER", q.prod.e, q.target.e);
+            AppendRow(sb, "FLEISCH", q.prod.f, q.target.f);
+        }
+
+        static void AppendRow(StringBuilder sb, string name, float cur, float goal)
         {
             if (goal <= 0.01f) return;
             bool ok = cur >= goal - 0.01f;

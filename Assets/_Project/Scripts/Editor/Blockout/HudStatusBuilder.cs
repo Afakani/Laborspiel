@@ -18,12 +18,8 @@ namespace PlanErfuellt.EditorTools
         static readonly Color Gold = new Color(1f, 0.82f, 0.29f);
         static readonly Color Trim = new Color(0.46f, 0.37f, 0.23f, 0.72f);
 
-        static TMP_FontAsset font, mono;
-
         public static void Build(Transform canvas, int segments)
         {
-            font = FontAssetCreator.Ensure($"{BlockoutKit.FontDir}/Oswald/Oswald-Bold.ttf", $"{BlockoutKit.FontDir}/Oswald/Oswald-Bold SDF.asset");
-            mono = FontAssetCreator.Ensure($"{BlockoutKit.FontDir}/JetBrainsMono/JetBrainsMono-Bold.ttf", $"{BlockoutKit.FontDir}/JetBrainsMono/JetBrainsMono-Bold SDF.asset");
             BuildTopBar(canvas);
         }
 
@@ -47,17 +43,17 @@ namespace PlanErfuellt.EditorTools
             accentImg.raycastTarget = false;
 
             // Links: TAG 1 · PLAN 1/5
-            var leftInfo = Text(bar, "LeftInfo", 25, Cream, new Vector2(24f, 0f), new Vector2(640f, 46f), TextAlignmentOptions.Left, font, new Vector2(0f, 0.5f));
+            var leftInfo = Text(bar, "LeftInfo", 25, Cream, new Vector2(24f, 0f), new Vector2(640f, 46f), TextAlignmentOptions.Left, UiFonts.Body, new Vector2(0f, 0.5f));
             leftInfo.characterSpacing = 1.5f;
 
             // Mitte: Restzeit (prominent, Farbcodierung zur Laufzeit)
-            var clock = Text(bar, "Clock", 30, Cream, new Vector2(0f, 0f), new Vector2(220f, 46f), TextAlignmentOptions.Center, mono, new Vector2(0.5f, 0.5f));
+            var clock = Text(bar, "Clock", 30, Cream, new Vector2(0f, 0f), new Vector2(220f, 46f), TextAlignmentOptions.Center, UiFonts.Mono, new Vector2(0.5f, 0.5f));
 
             // Rechts: aktive Rate (wenn > 0) + deutlich lesbare Kasse (SM)
-            var cash = Text(bar, "Cash", 28, Gold, new Vector2(-24f, 0f), new Vector2(620f, 46f), TextAlignmentOptions.Right, mono, new Vector2(1f, 0.5f));
+            var cash = Text(bar, "Cash", 28, Gold, new Vector2(-24f, 0f), new Vector2(620f, 46f), TextAlignmentOptions.Right, UiFonts.Mono, new Vector2(1f, 0.5f));
 
             // Geld-Zahlen steigen rechts unterhalb der Kasse auf (MoneyPopupUI)
-            var popup = Text(bar, "MoneyPopup", 24, Gold, new Vector2(-24f, -54f), new Vector2(260f, 36f), TextAlignmentOptions.Right, mono, new Vector2(1f, 0.5f));
+            var popup = Text(bar, "MoneyPopup", 24, Gold, new Vector2(-24f, -54f), new Vector2(260f, 36f), TextAlignmentOptions.Right, UiFonts.Mono, new Vector2(1f, 0.5f));
             var pop = bar.gameObject.AddComponent<MoneyPopupUI>();
             var pso = new SerializedObject(pop);
             pso.FindProperty("template").objectReferenceValue = popup;
@@ -89,7 +85,7 @@ namespace PlanErfuellt.EditorTools
             var rt = Rect(parent, name, anchor, anchor, anchor, pos, box);
             var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
             t.font = f;
-            t.fontSize = size;
+            UiFonts.Fit(t, size);
             t.color = color;
             t.alignment = align;
             t.raycastTarget = false;

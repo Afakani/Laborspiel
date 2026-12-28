@@ -10,12 +10,9 @@ namespace PlanErfuellt.EditorTools
         [MenuItem("Plan erfüllt/Schriften für TextMeshPro erzeugen")]
         public static void CreateAll()
         {
-            const string dir = BlockoutKit.FontDir;
-            Ensure($"{dir}/Oswald/Oswald-Bold.ttf", $"{dir}/Oswald/Oswald-Bold SDF.asset");
-            Ensure($"{dir}/Oswald/Oswald-Regular.ttf", $"{dir}/Oswald/Oswald-Regular SDF.asset");
-            Ensure($"{dir}/JetBrainsMono/JetBrainsMono-Regular.ttf", $"{dir}/JetBrainsMono/JetBrainsMono-Regular SDF.asset");
-            Ensure($"{dir}/JetBrainsMono/JetBrainsMono-Bold.ttf", $"{dir}/JetBrainsMono/JetBrainsMono-Bold SDF.asset");
-            Ensure($"{dir}/Caveat/Caveat-Regular.ttf", $"{dir}/Caveat/Caveat-Regular SDF.asset");
+            _ = UiFonts.Body;
+            _ = UiFonts.Bold;
+            _ = UiFonts.Mono;
             AssetDatabase.SaveAssets();
         }
 

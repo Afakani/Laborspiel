@@ -45,7 +45,7 @@ Referenzbilder: `07_Referenz_Uebersicht.png` (Labor von oben) und `08_Referenz_P
 ## UI
 - HUD im Stil abgenutzter Industrieschilder: dunkle Paneele mit leichtem Rahmen, Schrift in Creme und Gelb, rote Akzente.
 - Segment-Meter MENGE / QUALITÄT / STABILITÄT mit Icons (Flasche, Stern, Sanduhr) wie unten links im Pult-Bild.
-- Schriften: kräftige Grotesk für Überschriften (z. B. Oswald oder Bebas), Mono für Zahlen (z. B. JetBrains Mono), Handschrift für das Logbuch (z. B. Caveat). Nur frei lizenzierte Schriften (SIL OFL).
+- Schriften (D219): Archivo für Oberfläche und Schilder, fett nur in Überschriften und auf Schildern; JetBrains Mono für Zahlen und Bildschirme. Keine weiteren Schriften. Früherer Plan: kräftige Grotesk für Überschriften (z. B. Oswald oder Bebas), Mono für Zahlen (z. B. JetBrains Mono), Handschrift für das Logbuch (z. B. Caveat). Nur frei lizenzierte Schriften (SIL OFL).
 
 ## Assets
 Vor dem Selbstbauen prüfen, ob es passende **kostenlose oder vorhandene Assets** gibt (Unity Asset Store, Kenney, Quaternius, Poly Haven für Texturen und HDRIs). Modelle, die selbst gebaut werden, mit ProBuilder oder als einfache Meshes, dann mit guten Materialien aufwerten. Jede Fremdquelle mit Lizenz in `Docs/Credits.md` eintragen.

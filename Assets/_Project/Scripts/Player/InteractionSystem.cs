@@ -27,6 +27,8 @@ namespace PlanErfuellt
         public InteractAction CurrentAction => current != null ? current.Action : InteractAction.Use;
         public string PromptText { get; private set; }
         public bool CanUse { get; private set; }
+        /// <summary>Minispiel aktiv: nicht laufen oder springen (D218).</summary>
+        public bool MovementLocked => current is Interactable i && i.LocksPlayer;
         /// <summary>Fortschritt des Haltebalkens 0..1.</summary>
         public float Progress { get; private set; }
         /// <summary>Wird gerade eine mögliche Aktion gehalten (für die Hände)?</summary>
@@ -98,6 +100,7 @@ namespace PlanErfuellt
                 var item = list[i];
                 if (!LevelLogic.StationOn(item.Key)) continue;
                 if (!item.TryGetScore(p, out var s)) continue;
+                if (item.LocksPlayer) return item;
 
                 // Fadenkreuz-Blickrichtung stark gewichten, damit man exakt das trifft, worauf man zielt (D207)
                 if (hasCam)

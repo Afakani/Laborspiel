@@ -34,6 +34,27 @@ namespace PlanErfuellt.Tests
         }
 
         [Test]
+        public void CheckboardStartsAtZeroForNextPlan()
+        {
+            var s = Started();
+            float goal = s.quota.target.m;
+            s.totals.m = goal;
+            s.quota.prod.m = goal;
+            var sb = new System.Text.StringBuilder();
+            ClipboardView.AppendPlan(sb, s.quota);
+            StringAssert.Contains("[X] MILCH", sb.ToString());
+            s.quota.met = true;
+            DayLogic.EndDay(s, cfg, false);
+            DayLogic.StartDay(s, cfg, () => 0f);
+            // gleiches Milch-Soll wie in Plan 1: darf nicht sofort als erfüllt gelten (D217)
+            s.quota.target = new GoodsValues { m = goal };
+            sb.Clear();
+            ClipboardView.AppendPlan(sb, s.quota);
+            StringAssert.Contains("[ ] MILCH: 0 /", sb.ToString());
+            Assert.AreEqual(goal, s.totals.m, "Gesamtmenge bleibt für die Endabrechnung erhalten");
+        }
+
+        [Test]
         public void OverfulfilmentPaysMore()
         {
             var s = Started(1);

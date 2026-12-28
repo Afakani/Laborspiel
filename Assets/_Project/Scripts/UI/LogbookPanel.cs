@@ -67,7 +67,7 @@ namespace PlanErfuellt
             if (s != null && s.quota != null)
             {
                 var q = s.quota;
-                intro.text = $"{controls}\nAktueller Plan {s.planIdx + 1}: Milch {Mathf.FloorToInt(s.totals.m)}/{Mathf.RoundToInt(q.target.m)} t · Eier {Mathf.FloorToInt(s.totals.e)}/{Mathf.RoundToInt(q.target.e)} t · Fleisch {Mathf.FloorToInt(s.totals.f)}/{Mathf.RoundToInt(q.target.f)} t";
+                intro.text = $"{controls}\nAktueller Plan {s.planIdx + 1}: Milch {Mathf.FloorToInt(q.prod.m)}/{Mathf.RoundToInt(q.target.m)} t · Eier {Mathf.FloorToInt(q.prod.e)}/{Mathf.RoundToInt(q.target.e)} t · Fleisch {Mathf.FloorToInt(q.prod.f)}/{Mathf.RoundToInt(q.target.f)} t";
             }
             else intro.text = $"{t.Get("ui.logbook.intro")}\n{controls}";
             closeLabel.text = t.Get("ui.logbook.close");
@@ -86,7 +86,7 @@ namespace PlanErfuellt
             var t = gm.Texts;
             var entries = LogbookLogic.Build(s, gm.Config, t);
             bool anyCombo = entries.Exists(e => e.section == LogbookSection.Combo);
-            if (!anyCombo) Section(t.Get("ui.logbook.empty"));
+            if (!anyCombo) Section(t.Get("ui.logbook.empty"), false);
             var current = LogbookSection.Combo;
             foreach (var e in entries)
             {
@@ -110,11 +110,13 @@ namespace PlanErfuellt
             return sum.ToString("0.0");
         }
 
-        void Section(string text)
+        /// <summary>Abschnittszeile; Hinweise in normaler Schrift, nur Überschriften fett (D219).</summary>
+        void Section(string text, bool heading = true)
         {
             var h = Instantiate(sectionTemplate, content);
             h.gameObject.SetActive(true);
             h.text = text;
+            if (!heading) h.font = intro.font;
             spawned.Add(h.gameObject);
         }
 

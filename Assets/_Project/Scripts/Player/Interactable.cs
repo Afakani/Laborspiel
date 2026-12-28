@@ -22,6 +22,9 @@ namespace PlanErfuellt
         /// <summary>3D-Fokuspunkt für die Fadenkreuz-Zielwahl in InteractionSystem (D207).</summary>
         public virtual Vector3 FocusWorldPos => transform.position + Vector3.up * 1.0f;
 
+        /// <summary>Läuft gerade ein Minispiel, bei dem der Spieler stehen bleibt und das Ziel fest gewählt ist (D218)?</summary>
+        public virtual bool LocksPlayer => false;
+
         protected GameManager GM => GameManager.Instance;
         protected GameConfig Cfg => GM.Config;
         protected TextDatabase Texts => GM.Texts;

@@ -10,6 +10,8 @@ namespace PlanErfuellt
     {
         /// <summary>Dreht gerade hoch (Prompt zeigt den Drehzahlbalken)?</summary>
         public bool Spinning => State.centrifuge != null && State.centrifuge.spinning;
+        /// <summary>Beim Hochdrehen stehen bleiben, der Klick bremst immer.</summary>
+        public override bool LocksPlayer => Spinning;
         /// <summary>Tank einlegen mit F, hochdrehende Zentrifuge bremsen mit Linksklick (D172).</summary>
         public override InteractAction Action => Spinning ? InteractAction.Use : InteractAction.Carry;
 

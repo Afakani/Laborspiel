@@ -349,6 +349,7 @@ CLASSES = [
         F("float", "canteen"), F("float", "coat"), F("float", "bed"), F("float", "desk")]),
     ("InteractionConfig", "Zielwahl und Haltezeiten (GDD 2, Prototyp pickTarget).", [
         F("float", "pultScore", "Wertung, wenn der Spieler in der Pult-Zone steht"), F("float", "clothScore"),
+        F("float", "clothAimDeg", "Laken: so weit (Grad) darf man neben die Kammer zielen"),
         F("float", "disabledHoldSec", "Haltezeit bei nicht möglichen Aktionen (nur Anzeige)"),
         F("AreaLayout", "mixingZone", "Bereich vor der Mischstation (Prototyp-Koordinaten)"), F("HoldTimesConfig", "hold")]),
     ("UiConfig", "Allgemeine Anzeige-Werte (GDD 7.6).", [

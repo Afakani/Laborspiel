@@ -8,6 +8,23 @@ namespace PlanErfuellt.Tests
     {
         GameConfig cfg;
 
+        /// <summary>Laken-Trefferfläche (D218): Kammer Radius 2,5 m, Höhe 4,5 m, Spieler 4 m links davon.</summary>
+        [Test]
+        public void ClothAimUsesWholeChamber()
+        {
+            var eye = new Vector3(-4f, 1.6f, 0f);
+            // Blick auf die Mitte, nach oben und knapp am Rand: Zielpunkt liegt genau im Fadenkreuz
+            foreach (var dir in new[] { new Vector3(1f, 0f, 0f), new Vector3(1f, 1f, 0f), new Vector3(1f, -0.3f, 0.5f) })
+            {
+                var hit = Cloth.AimPoint(eye, dir.normalized, Vector3.zero, 2.5f, 4.5f);
+                Assert.Less(Vector3.Angle(dir, hit - eye), 0.1f, "Treffer bei " + dir);
+                Assert.AreEqual(2.5f, new Vector2(hit.x, hit.z).magnitude, 0.001f);
+            }
+            // Blick zur Seite oder nach hinten: deutlich daneben
+            foreach (var dir in new[] { Vector3.forward, Vector3.left, Vector3.up })
+                Assert.Greater(Vector3.Angle(dir, Cloth.AimPoint(eye, dir, Vector3.zero, 2.5f, 4.5f) - eye), 20f, "daneben bei " + dir);
+        }
+
         [OneTimeSetUp]
         public void Setup() => cfg = TestData.Config();
 

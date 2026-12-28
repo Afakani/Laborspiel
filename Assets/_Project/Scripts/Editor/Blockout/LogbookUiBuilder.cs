@@ -87,7 +87,7 @@ namespace PlanErfuellt.EditorTools
             // Abschnittsüberschrift (Vorlage)
             var section = new GameObject("SectionTemplate", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
             section.transform.SetParent(contentRt, false);
-            section.font = P.font;
+            section.font = UiFonts.Bold;
             section.fontSize = 28;
             section.color = new Color(0.55f, 0.12f, 0.1f);
             section.alignment = TextAlignmentOptions.BottomLeft;

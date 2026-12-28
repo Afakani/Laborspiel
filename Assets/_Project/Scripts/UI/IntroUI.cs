@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace PlanErfuellt
 {
     /// <summary>
-    /// Hauptmenü als eigener Vollbild-Bildschirm (rotes Band mit Titel und Knöpfen, Direktor-Plakat mit Parole):
+    /// Hauptmenü als Plakat (links dunkler Beton mit Titel, Parole und Menüzeilen, rechts der Direktor im Halbdunkel, D220):
     /// Weiterspielen (nur mit Spielstand), Neues Spiel, Einstellungen, Beenden. „Neues Spiel“ öffnet die
     /// Einsatzbesprechung in Seiten (ui.intro.pages: Auftrag, Ablauf, Kontrolle, Gefahren, Steuerung) mit „Weiter“
     /// bzw. auf der letzten Seite „Für den Plan!“ (mit Einführung), „Ohne Einführung“ und „Zurück“.
@@ -15,7 +15,6 @@ namespace PlanErfuellt
         [Header("Hauptmenü")]
         [SerializeField] GameObject menuRoot;
         [SerializeField] TMP_Text menuTitle;
-        [SerializeField] TMP_Text menuSubtitle;
         [SerializeField] TMP_Text slogan;
         [SerializeField] TMP_Text caption;
         [SerializeField] TMP_Text footer;
@@ -118,7 +117,6 @@ namespace PlanErfuellt
             var gm = GameManager.Instance;
             var t = gm.Texts;
             menuTitle.text = t.Get("ui.intro.title");
-            menuSubtitle.text = t.Get("ui.intro.subtitle");
             slogan.text = t.Get("ui.signs.wallSlogan");
             caption.text = t.Get("ui.signs.directorCaption");
             footer.text = t.Get("ui.menu.footer");

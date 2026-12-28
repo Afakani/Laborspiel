@@ -13,7 +13,6 @@ namespace PlanErfuellt.EditorTools
     {
         public const string PrefabPath = "Assets/_Project/Prefabs/UI/HUD.prefab";
 
-        static TMP_FontAsset font;
         static readonly Color Panel = new Color(0.094f, 0.067f, 0.047f, 0.92f);
         static readonly Color Cream = new Color(0.96f, 0.93f, 0.82f);
         static readonly Color Gold = new Color(1f, 0.82f, 0.29f);
@@ -22,8 +21,6 @@ namespace PlanErfuellt.EditorTools
 
         public static GameObject Build(int segments)
         {
-            font = FontAssetCreator.Ensure($"{BlockoutKit.FontDir}/Oswald/Oswald-Bold.ttf", $"{BlockoutKit.FontDir}/Oswald/Oswald-Bold SDF.asset");
-
             var root = new GameObject("HUD", typeof(RectTransform));
             var canvas = root.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -65,14 +62,14 @@ namespace PlanErfuellt.EditorTools
             PlayerBuilder.Set(cross, "mouseHint", hint);
 
             // Prompt unten mittig (oberhalb der 6-Slot-Inventarleiste, D172)
-            var prompt = Rect("Prompt", root.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 152f), new Vector2(620f, 74f));
+            var prompt = Rect("Prompt", root.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 180f), new Vector2(720f, 80f));
             var frame = prompt.gameObject.AddComponent<Image>();
             frame.color = Gold;
             var inner = Img("Inner", prompt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Panel);
             inner.rectTransform.offsetMin = new Vector2(3f, 3f);
             inner.rectTransform.offsetMax = new Vector2(-3f, -3f);
-            var label = Text("Label", inner.rectTransform, "", 24, Cream, new Vector2(0f, 10f), new Vector2(590f, 36f));
-            var barBg = Img("BarBg", inner.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(580f, 10f), new Color(0.05f, 0.07f, 0.06f));
+            var label = Text("Label", inner.rectTransform, "", 24, Cream, new Vector2(0f, 9f), new Vector2(672f, 40f));
+            var barBg = Img("BarBg", inner.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 15f), new Vector2(672f, 8f), new Color(0.05f, 0.07f, 0.06f));
             var fill = Img("Fill", barBg.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Gold);
             fill.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
             fill.type = Image.Type.Filled;
@@ -85,7 +82,7 @@ namespace PlanErfuellt.EditorTools
             PlayerBuilder.Set(promptUi, "fill", fill);
             BuildInventoryBar(root);
             // Drehzahlbalken der Zentrifuge unter dem Prompt (Zonen werden zur Laufzeit aus der Config gesetzt)
-            var gauge = Img("Gauge", prompt, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, -16f), new Vector2(580f, 18f), new Color(0.16f, 0.18f, 0.2f));
+            var gauge = Img("Gauge", prompt, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, -18f), new Vector2(672f, 18f), new Color(0.16f, 0.18f, 0.2f));
             var zy = Img("Yellow", gauge.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.69f, 0.54f, 0.1f));
             var zg = Img("Green", gauge.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.18f, 0.75f, 0.29f));
             var zr = Img("Red", gauge.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.75f, 0.16f, 0.12f));
@@ -98,7 +95,7 @@ namespace PlanErfuellt.EditorTools
             toastArea.pivot = new Vector2(1f, 1f);
             var layout = toastArea.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.childAlignment = TextAnchor.UpperRight;
-            layout.spacing = 8f;
+            layout.spacing = 14f;
             layout.childControlHeight = true;
             layout.childControlWidth = true;
             layout.childForceExpandHeight = false;
@@ -179,20 +176,20 @@ namespace PlanErfuellt.EditorTools
 
         static GameObject BuildToastTemplate(Transform parent)
         {
-            var t = Rect("ToastTemplate", parent, new Vector2(1f, 1f), new Vector2(1f, 1f), Vector2.zero, new Vector2(520f, 44f));
+            var t = Rect("ToastTemplate", parent, new Vector2(1f, 1f), new Vector2(1f, 1f), Vector2.zero, new Vector2(520f, 56f));
             var frame = t.gameObject.AddComponent<Image>();
             frame.color = Cream;
             t.gameObject.AddComponent<CanvasGroup>();
             var fit = t.gameObject.AddComponent<LayoutElement>();
-            fit.minHeight = 44f;
+            fit.minHeight = 56f;
             var inner = Img("Inner", t, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Panel);
             inner.rectTransform.offsetMin = new Vector2(2f, 2f);
             inner.rectTransform.offsetMax = new Vector2(-2f, -2f);
             var txt = Text("Text", inner.rectTransform, "", 20, Cream, Vector2.zero, Vector2.zero);
             txt.rectTransform.anchorMin = Vector2.zero;
             txt.rectTransform.anchorMax = Vector2.one;
-            txt.rectTransform.offsetMin = new Vector2(12f, 4f);
-            txt.rectTransform.offsetMax = new Vector2(-12f, -4f);
+            txt.rectTransform.offsetMin = new Vector2(20f, 8f);
+            txt.rectTransform.offsetMax = new Vector2(-20f, -8f);
             txt.enableAutoSizing = true;
             txt.fontSizeMin = 14f;
             txt.fontSizeMax = 20f;
@@ -224,10 +221,10 @@ namespace PlanErfuellt.EditorTools
         static void BuildInventoryBar(GameObject hudRoot)
         {
             const int count = PultTankLogic.SlotCount;
-            const float slotW = 84f, slotH = 74f, gap = 10f, clipW = 114f, clipGap = 18f;
+            const float slotW = 84f, slotH = 74f, gap = 14f, clipW = 164f, clipGap = 26f;
             float slotsW = count * slotW + (count - 1) * gap;
             float totalW = slotsW + clipGap + clipW;
-            var bar = Rect("InventoryBar", hudRoot.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 50f), new Vector2(totalW + 24f, slotH + 16f));
+            var bar = Rect("InventoryBar", hudRoot.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 66f), new Vector2(totalW + 36f, slotH + 26f));
             var bg = bar.gameObject.AddComponent<Image>();
             bg.color = new Color(0.06f, 0.05f, 0.04f, 0.84f);
             bg.raycastTarget = false;
@@ -258,8 +255,8 @@ namespace PlanErfuellt.EditorTools
             var clipInner = Img("Inner", clipFrame.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Panel);
             clipInner.rectTransform.offsetMin = new Vector2(3f, 3f);
             clipInner.rectTransform.offsetMax = new Vector2(-3f, -3f);
-            Text("Title", clipInner.rectTransform, "CHECKBOARD", 16, Cream, new Vector2(0f, 12f), new Vector2(106f, 24f));
-            Text("Key", clipInner.rectTransform, "[TAB]", 17, Gold, new Vector2(0f, -15f), new Vector2(106f, 24f));
+            Text("Name", clipInner.rectTransform, "CHECKBOARD", 16, Cream, new Vector2(0f, 12f), new Vector2(134f, 24f));
+            Text("Key", clipInner.rectTransform, "[TAB]", 17, Gold, new Vector2(0f, -15f), new Vector2(134f, 24f));
 
             var view = hudRoot.AddComponent<InventoryBarView>();
             view.Setup(bar.gameObject, frames, swatches, labels, clipFrame);
@@ -269,8 +266,8 @@ namespace PlanErfuellt.EditorTools
         {
             var rt = Rect(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), pos, box);
             var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
-            t.font = font;
-            t.fontSize = size;
+            t.font = UiFonts.For(name);
+            UiFonts.Fit(t, size);
             t.color = color;
             t.alignment = TextAlignmentOptions.Center;
             t.text = text;

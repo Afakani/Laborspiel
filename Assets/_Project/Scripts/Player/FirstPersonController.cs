@@ -14,6 +14,7 @@ namespace PlanErfuellt
         [SerializeField] Camera cam;
 
         CharacterController cc;
+        InteractionSystem interaction;
         PlayerConfig P;
         System.Collections.Generic.List<Vector4> walkRects;
         ChamberLayout chamber;
@@ -49,6 +50,7 @@ namespace PlanErfuellt
         void Awake()
         {
             cc = GetComponent<CharacterController>();
+            interaction = GetComponent<InteractionSystem>();
         }
 
         void Start()
@@ -109,7 +111,8 @@ namespace PlanErfuellt
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
 
             // Laufen
-            var m = InputReader.Move;
+            bool locked = interaction != null && interaction.MovementLocked;
+            var m = locked ? Vector2.zero : InputReader.Move;
             m.x *= inv;
             if (m.sqrMagnitude > 1f) m.Normalize();
             var vel = (transform.forward * m.y + transform.right * m.x) * (P.walkSpeed * mf);
@@ -122,7 +125,7 @@ namespace PlanErfuellt
                 grounded = true;
             }
             // Leertaste, die gerade ein Panel geschlossen hat, löst keinen Sprung aus
-            if (grounded && Time.frameCount > blockedFrame + 1 && InputReader.JumpPressed)
+            if (grounded && !locked && Time.frameCount > blockedFrame + 1 && InputReader.JumpPressed)
             {
                 vy = Mathf.Sqrt(2f * P.gravity * P.jumpHeight);
                 grounded = false;

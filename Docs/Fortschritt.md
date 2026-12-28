@@ -361,3 +361,7 @@ Stand der Umsetzung nach `09_Prompts.md`. Pro Phase ein Git-Commit „Phase N: �
 - SSAO auf Mittel (D194): bleibt aus, Schalter `settings.mediumSsao` in Balancing.json statt im Code. 186 EditMode-Tests grün, Mittel-Renderer geprüft (SSAO inaktiv).
 - Draw Calls senken (D195, 14.12.): `StaticMeshMerger` fasst statische Deko beim Bauen/im Play Mode zusammen. Build: Draw Calls ~4 000 → ~2 400, Schattenwerfer ~4 000 → ~1 800, Ruckler-Spitzen weg (schlechtestes Bild ≤ 17 ms), FPS am PC gleich (~92). 186 EditMode-Tests grün, Bildvergleich an 5 Stellen ohne sichtbaren Unterschied. Laptop-Messung steht noch aus.
 - Ablauf-Verbesserungen (D196–D198, 14.12.): Nächster-Schritt-Hinweis in Plan 1–2, Lochkarte am Mischprüfer (letzte Mischung einstellen), Autopilot über Hebel/Auslass/Inventar/Pult, Test-Build mit Messung auf Knopfdruck (erste Messung RTX 2060: 94 FPS, ~2 000 Draw Calls). 190 EditMode-Tests grün, Play-Test mit Screenshots (Lochkarte, Einlesen, Hinweiskasten).
+- Checkboard-Fehler (D217, 26.12.): Checkboard und Logbuch zählen pro Plan statt über das ganze Spiel, mit neuem Test `CheckboardStartsAtZeroForNextPlan`.
+- Kritik-Paket 1 (D218, 26.12.): Laken-Trefferfläche, Bewegungssperre beim Hochdrehen der Zentrifuge, Checkboard-Text.
+- Kritik-Paket 2 (D219, 26.12.): neue Schrift Archivo in Oberfläche und Schildern, mehr Abstand. Offen: lange Texte kürzen (Vorschlag liegt beim Nutzer).
+- Startbildschirm neu als Plakat (D220, 26.12.), 199 Tests grün. Offen: Sound im Menü.

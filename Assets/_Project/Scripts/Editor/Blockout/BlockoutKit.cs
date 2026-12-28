@@ -21,7 +21,7 @@ namespace PlanErfuellt.EditorTools
         static TextDatabase texts;
         /// <summary>Texte des laufenden Baus (für Bauteile, die Text selbst aufbereiten).</summary>
         public static TextDatabase Texts => texts;
-        /// <summary>Schrift der 3D-Schilder (Oswald Bold).</summary>
+        /// <summary>Schrift der 3D-Schilder (Archivo Bold).</summary>
         public static TMP_FontAsset SignFont => signFont;
 
         /// <summary>Vor jedem Bau aufrufen (leert Zwischenspeicher, lädt Texte).</summary>
@@ -29,7 +29,7 @@ namespace PlanErfuellt.EditorTools
         {
             Cache.Clear();
             texts = textDb;
-            signFont = FontAssetCreator.Ensure($"{FontDir}/Oswald/Oswald-Bold.ttf", $"{FontDir}/Oswald/Oswald-Bold SDF.asset");
+            signFont = UiFonts.Bold;
         }
 
         // ---------- Materialien ----------
@@ -202,7 +202,7 @@ namespace PlanErfuellt.EditorTools
             textGo.transform.localPosition = new Vector3(0f, 0f, -0.02f);
             var tmp = textGo.AddComponent<TextMeshPro>();
             tmp.font = signFont;
-            tmp.fontSize = fontSize;
+            tmp.fontSize = fontSize * UiFonts.SignScale;
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.color = textColor;
             tmp.text = texts != null ? texts.Get(textKey) : textKey;

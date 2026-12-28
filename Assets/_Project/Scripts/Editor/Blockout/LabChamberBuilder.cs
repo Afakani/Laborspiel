@@ -216,8 +216,8 @@ namespace PlanErfuellt.EditorTools
             go.transform.SetParent(parent, false);
             go.transform.localPosition = pos;
             var tmp = go.AddComponent<TMPro.TextMeshPro>();
-            tmp.font = FontAssetCreator.Ensure($"{BlockoutKit.FontDir}/Oswald/Oswald-Bold.ttf", $"{BlockoutKit.FontDir}/Oswald/Oswald-Bold SDF.asset");
-            tmp.fontSize = size;
+            tmp.font = UiFonts.Bold;
+            UiFonts.Fit3D(tmp, size);
             tmp.alignment = TMPro.TextAlignmentOptions.Center;
             tmp.rectTransform.sizeDelta = new Vector2(2.1f, 0.4f);
             tmp.richText = true;

@@ -16,6 +16,14 @@ namespace PlanErfuellt.EditorTools
         static readonly Color Green = new Color(0.55f, 1f, 0.45f);
         static readonly Color BarBg = new Color(0.05f, 0.05f, 0.04f, 0.9f);
         static readonly Color Dim = new Color(0.06f, 0.03f, 0.02f, 0.82f);
+        static readonly Color MenuBlack = new Color(0.03f, 0.025f, 0.025f);
+        static readonly Color MenuWall = new Color(0.2f, 0.18f, 0.17f);
+        static readonly Color MenuRed = new Color(0.68f, 0.08f, 0.07f);
+        static readonly Color MenuPlate = new Color(0.3f, 0.035f, 0.035f);
+        static readonly Color MenuInk = new Color(0.74f, 0.69f, 0.6f);
+        static readonly Color MenuFaint = new Color(0.42f, 0.39f, 0.35f);
+        static readonly Color MenuLamp = new Color(0.72f, 0.66f, 0.58f);
+        const float MenuWallWidth = 800f, MenuMargin = 64f;
         static readonly Color ConfirmBg = new Color(0.16f, 0.32f, 0.12f);
         static readonly Color ConfirmBorder = new Color(0.43f, 1f, 0.29f);
 
@@ -159,10 +167,10 @@ namespace PlanErfuellt.EditorTools
             rt.SetParent(holder, false);
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
             rt.pivot = new Vector2(0.5f, 0f);
-            rt.anchoredPosition = new Vector2(0f, 186f);
-            rt.sizeDelta = new Vector2(1240f, 64f);
+            rt.anchoredPosition = new Vector2(0f, 244f);
+            rt.sizeDelta = new Vector2(1240f, 72f);
             go.AddComponent<Image>().color = new Color(0.06f, 0.03f, 0.02f, 0.85f);
-            var text = P.Text(rt, "Text", 26, P.Cream, new Vector2(16f, -6f), new Vector2(1208f, 52f), TextAlignmentOptions.Center);
+            var text = P.Text(rt, "Text", 26, P.Cream, new Vector2(28f, -10f), new Vector2(1184f, 52f), TextAlignmentOptions.Center);
             text.enableAutoSizing = true;
             text.fontSizeMin = 16f;
             text.fontSizeMax = 26f;
@@ -259,7 +267,7 @@ namespace PlanErfuellt.EditorTools
             for (int i = 0; i < 3; i++)
             {
                 var box = P.Img(frame, "Goal_" + i, new Vector2(60f + i * 310f, -128f), new Vector2(290f, 110f), new Color(0.12f, 0.1f, 0.07f, 0.95f), null, false);
-                var g = P.Text(box.rectTransform, "Text", 40, cols[i], new Vector2(0f, -24f), new Vector2(290f, 60f), TextAlignmentOptions.Center, P.mono);
+                var g = P.Text(box.rectTransform, "Text", 40, cols[i], new Vector2(22f, -24f), new Vector2(246f, 60f), TextAlignmentOptions.Center, P.mono);
                 g.enableAutoSizing = true;
                 g.fontSizeMin = 22f;
                 g.fontSizeMax = 40f;
@@ -368,61 +376,63 @@ namespace PlanErfuellt.EditorTools
         {
             var holder = Holder(canvas, "IntroOverlay");
 
-            // ---------- Hauptmenü (eigener Vollbild-Bildschirm) ----------
-            var menu = FullScreen(holder, "Screen", new Color(0.07f, 0.03f, 0.025f, 1f));
+            // ---------- Hauptmenü als Plakat (D220): links dunkler Beton mit Titel und Menüzeilen, rechts der Direktor im Halbdunkel ----------
+            var menu = FullScreen(holder, "Screen", MenuBlack);
             var mrt = (RectTransform)menu.transform;
-            // rotes Band links mit Emblem, Titel und Knöpfen
-            var band = new GameObject("Band", typeof(RectTransform), typeof(Image));
-            var brt = (RectTransform)band.transform;
-            brt.SetParent(mrt, false);
-            brt.anchorMin = new Vector2(0f, 0f);
-            brt.anchorMax = new Vector2(0f, 1f);
-            brt.pivot = new Vector2(0f, 0.5f);
-            brt.anchoredPosition = new Vector2(90f, 0f);
-            brt.sizeDelta = new Vector2(640f, 0f);
-            band.GetComponent<Image>().color = new Color(0.56f, 0.11f, 0.11f);
-            var edge = Raw(brt, "Hazard", "Hazard.png", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 34f), Color.white);
-            edge.uvRect = new Rect(0f, 0f, 10f, 0.55f);
-            Raw(brt, "Emblem", "EmblemGold.png", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(230f, 230f), new Color(1f, 1f, 1f, 0.95f))
-                .rectTransform.anchoredPosition = new Vector2(0f, -50f);
-            var mTitle = P.Text(brt, "Title", 92, P.Cream, new Vector2(20f, -300f), new Vector2(600f, 120f), TextAlignmentOptions.Center);
+
+            // rechts: Direktor bildfüllend, Seitenverhältnis bleibt bei jeder Auflösung
+            var photo = new GameObject("Photo", typeof(RectTransform), typeof(RectMask2D));
+            var prt = (RectTransform)photo.transform;
+            prt.SetParent(mrt, false);
+            P.Stretch(prt);
+            prt.offsetMin = new Vector2(MenuWallWidth, 0f);
+            var director = Raw(prt, "Director", "Director.png", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, MenuLamp);
+            var fit = director.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fit.aspectRatio = 1024f / 640f;
+            P.Stretch(Raw(prt, "Shade", "MenuShade.png", Vector2.zero, Vector2.one, Vector2.zero, Color.white).rectTransform);
+            var lamp = new GameObject("Lamp", typeof(RectTransform), typeof(Image));
+            lamp.transform.SetParent(prt, false);
+            P.Stretch((RectTransform)lamp.transform);
+            var lampShade = lamp.GetComponent<Image>();
+            lampShade.color = new Color(0f, 0f, 0f, 0f);
+            lampShade.raycastTarget = false;
+            lamp.AddComponent<UiLampFlicker>().Setup(lampShade);
+
+            var plate = Anchored(mrt, "CaptionPlate", new Vector2(1f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(520f, 52f), MenuPlate);
+            plate.pivot = new Vector2(1f, 0f);
+            var caption = P.Text(plate, "Caption", 26, MenuInk, new Vector2(24f, -4f), new Vector2(472f, 44f), TextAlignmentOptions.Center);
+
+            // links: Betonwand, zum Rand hin dunkler
+            var wall = Raw(mrt, "Wall", "EmblemGold.png", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(MenuWallWidth, 0f), MenuWall);
+            wall.texture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Textures/PolyHaven/concrete_wall_006/concrete_wall_006_Albedo.jpg");
+            wall.uvRect = new Rect(0f, 0f, 0.74f, 1f);
+            var panel = wall.rectTransform;
+            panel.pivot = new Vector2(0f, 0.5f);
+            panel.anchoredPosition = Vector2.zero;
+            var emblem = P.Rect(panel, "Emblem", new Vector2(MenuMargin, -56f), new Vector2(130f, 130f));
+            var gear = Raw(emblem, "Gear", "EmblemGear.png", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(130f, 130f), MenuRed);
+            gear.gameObject.AddComponent<UiSpin>();
+            Raw(emblem, "Wheat", "EmblemWheat.png", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(130f, 130f), MenuRed);
+
+            var mTitle = P.Text(panel, "Title", 156, MenuRed, new Vector2(MenuMargin, -206f), new Vector2(MenuWallWidth - 2f * MenuMargin, 310f), TextAlignmentOptions.TopLeft);
             mTitle.fontStyle = FontStyles.UpperCase;
-            var mSub = P.Text(brt, "Subtitle", 28, Gold, new Vector2(20f, -410f), new Vector2(600f, 40f), TextAlignmentOptions.Center);
-            mSub.characterSpacing = 10f;
-            var col = P.Rect(brt, "Buttons", new Vector2(80f, -490f), new Vector2(480f, 420f));
+            mTitle.textWrappingMode = TMPro.TextWrappingModes.Normal;
+            mTitle.lineSpacing = -4f;
+            P.Img(panel, "Bar", new Vector2(MenuMargin, -530f), new Vector2(MenuWallWidth - 2f * MenuMargin, 10f), MenuRed, null, false);
+            var slogan = P.Text(panel, "Slogan", 27, MenuInk, new Vector2(MenuMargin, -556f), new Vector2(MenuWallWidth - 2f * MenuMargin, 40f), TextAlignmentOptions.Left);
+
+            var col = P.Rect(panel, "Buttons", new Vector2(MenuMargin, -640f), new Vector2(MenuWallWidth - 2f * MenuMargin, 330f));
             var vl = col.gameObject.AddComponent<VerticalLayoutGroup>();
-            vl.spacing = 18f;
-            vl.childAlignment = TextAnchor.UpperCenter;
+            vl.spacing = 8f;
+            vl.childAlignment = TextAnchor.UpperLeft;
             vl.childControlWidth = vl.childControlHeight = false;
             vl.childForceExpandWidth = vl.childForceExpandHeight = false;
-            var dark = new Color(0.2f, 0.06f, 0.05f);
-            var cont = P.MakeButton(col, "Continue", Vector2.zero, new Vector2(480f, 76f), ConfirmBg, ConfirmBorder, 26, false);
-            var newGame = P.MakeButton(col, "NewGame", Vector2.zero, new Vector2(480f, 76f), dark, Gold, 30, false);
-            var settings = P.MakeButton(col, "Settings", Vector2.zero, new Vector2(480f, 76f), dark, Gold, 30, false);
-            var quit = P.MakeButton(col, "Quit", Vector2.zero, new Vector2(480f, 76f), dark, Gold, 30, false);
-
-            // rechts: Parole und Direktor-Plakat
-            var slogan = P.Text(mrt, "Slogan", 50, P.Cream, new Vector2(-90f, -90f), new Vector2(1000f, 80f), TextAlignmentOptions.Center);
-            slogan.characterSpacing = 4f;
-            var poster = new GameObject("Poster", typeof(RectTransform), typeof(Image));
-            var prt = (RectTransform)poster.transform;
-            prt.SetParent(mrt, false);
-            prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(1f, 0.5f);
-            prt.anchoredPosition = new Vector2(-180f, 10f);
-            prt.sizeDelta = new Vector2(840f, 560f);
-            poster.GetComponent<Image>().color = new Color(0.88f, 0.82f, 0.66f);
-            Raw(prt, "Director", "Director.png", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(800f, 500f), Color.white)
-                .rectTransform.anchoredPosition = new Vector2(0f, 10f);
-            var plate = new GameObject("CaptionPlate", typeof(RectTransform), typeof(Image));
-            var crt = (RectTransform)plate.transform;
-            crt.SetParent(prt, false);
-            crt.anchorMin = crt.anchorMax = crt.pivot = new Vector2(0.5f, 0f);
-            crt.anchoredPosition = new Vector2(0f, -36f);
-            crt.sizeDelta = new Vector2(620f, 64f);
-            plate.GetComponent<Image>().color = new Color(0.56f, 0.11f, 0.11f);
-            var caption = P.Text(crt, "Caption", 30, P.Cream, new Vector2(0f, -10f), new Vector2(620f, 44f), TextAlignmentOptions.Center);
-            caption.characterSpacing = 6f;
-            var footer = P.Text(mrt, "Footer", 18, P.Muted, new Vector2(-90f, -1030f), new Vector2(1000f, 30f), TextAlignmentOptions.Right);
+            var cont = MenuEntry(col, "Continue", MenuRed, UiFonts.Bold);
+            var newGame = MenuEntry(col, "NewGame", MenuInk, UiFonts.Body);
+            var settings = MenuEntry(col, "Settings", MenuInk, UiFonts.Body);
+            var quit = MenuEntry(col, "Quit", MenuInk, UiFonts.Body);
+            var footer = P.Text(panel, "Footer", 16, MenuFaint, new Vector2(MenuMargin, -1024f), new Vector2(MenuWallWidth - 2f * MenuMargin, 26f), TextAlignmentOptions.Left);
 
             // ---------- Einsatzbesprechung nach „Neues Spiel“ ----------
             var root = FullScreen(holder, "Screen", new Color(0.07f, 0.035f, 0.025f, 1f));
@@ -450,7 +460,6 @@ namespace PlanErfuellt.EditorTools
             var so = new SerializedObject(ui);
             so.FindProperty("menuRoot").objectReferenceValue = menu;
             so.FindProperty("menuTitle").objectReferenceValue = mTitle;
-            so.FindProperty("menuSubtitle").objectReferenceValue = mSub;
             so.FindProperty("slogan").objectReferenceValue = slogan;
             so.FindProperty("caption").objectReferenceValue = caption;
             so.FindProperty("footer").objectReferenceValue = footer;
@@ -469,6 +478,27 @@ namespace PlanErfuellt.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        /// <summary>Menüzeile ohne Kasten: großer Text, beim Überfahren ein roter Balken links.</summary>
+        static Button MenuEntry(RectTransform parent, string name, Color ink, TMP_FontAsset font)
+        {
+            var size = new Vector2(MenuWallWidth - 2f * MenuMargin, 56f);
+            var rt = P.Rect(parent, name, Vector2.zero, size);
+            // unsichtbare Trefferfläche
+            var hit = rt.gameObject.AddComponent<Image>();
+            hit.color = Color.clear;
+            var b = rt.gameObject.AddComponent<Button>();
+            b.targetGraphic = hit;
+            var mark = P.Img(rt, "Mark", new Vector2(0f, -8f), new Vector2(10f, 40f), Color.clear, null, false);
+            P.Text(rt, "Label", 34, ink, new Vector2(28f, -4f), new Vector2(size.x - 28f, 48f), TextAlignmentOptions.Left, font);
+            var fx = rt.gameObject.AddComponent<ButtonHoverFx>();
+            fx.Setup(mark);
+            var so = new SerializedObject(fx);
+            so.FindProperty("hoverColor").colorValue = MenuRed;
+            so.FindProperty("pressColor").colorValue = MenuInk;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return b;
+        }
+
         /// <summary>Einführung: Zielkasten oben in der Mitte und Pfeil zur Station (TutorialUI).</summary>
         static void BuildTutorial(Transform canvas)
         {
@@ -478,7 +508,7 @@ namespace PlanErfuellt.EditorTools
             brt.SetParent(holder, false);
             brt.anchorMin = brt.anchorMax = brt.pivot = new Vector2(0.5f, 1f);
             brt.anchoredPosition = new Vector2(0f, -138f);
-            brt.sizeDelta = new Vector2(1040f, 134f);
+            brt.sizeDelta = new Vector2(1080f, 156f);
             // grüner Rahmen, dunkle Innenfläche (bekommt das Metallschild aus HudStyle)
             var boxFrame = box.GetComponent<Image>();
             boxFrame.color = Green;
@@ -498,9 +528,9 @@ namespace PlanErfuellt.EditorTools
             srt.pivot = new Vector2(0f, 0.5f);
             srt.sizeDelta = new Vector2(12f, 0f);
             stripe.GetComponent<Image>().color = Green;
-            var title = P.Text(brt, "Title", 22, Green, new Vector2(30f, -10f), new Vector2(980f, 30f), TextAlignmentOptions.Left);
+            var title = P.Text(brt, "Title", 22, Green, new Vector2(36f, -16f), new Vector2(1010f, 30f), TextAlignmentOptions.Left);
             title.characterSpacing = 6f;
-            var text = P.Text(brt, "Text", 30, Color.white, new Vector2(30f, -44f), new Vector2(990f, 82f), TextAlignmentOptions.TopLeft);
+            var text = P.Text(brt, "Text", 30, Color.white, new Vector2(36f, -54f), new Vector2(1010f, 84f), TextAlignmentOptions.TopLeft);
             text.textWrappingMode = TMPro.TextWrappingModes.Normal;
             text.enableAutoSizing = true;
             text.fontSizeMin = 20f;
@@ -649,7 +679,7 @@ namespace PlanErfuellt.EditorTools
             var ticker = new GameObject("Ticker", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
             ticker.transform.SetParent(trackRt, false);
             P.Stretch(ticker.rectTransform);
-            ticker.font = P.font;
+            ticker.font = UiFonts.Body;
             ticker.fontSize = 24;
             ticker.color = P.Cream;
             ticker.alignment = TextAlignmentOptions.MidlineLeft;

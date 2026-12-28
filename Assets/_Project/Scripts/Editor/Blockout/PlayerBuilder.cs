@@ -129,15 +129,14 @@ namespace PlanErfuellt.EditorTools
             BlockoutKit.Box(board, "Paper", new Vector3(0f, -0.008f, -0.008f), new Vector3(0.21f, 0.27f, 0.004f), LookDevMaterials.CreamPlate, false);
             BlockoutKit.Box(board, "Clip", new Vector3(0f, 0.135f, -0.014f), new Vector3(0.085f, 0.028f, 0.014f), LookDevMaterials.Brass, false);
 
-            var font = FontAssetCreator.Ensure($"{BlockoutKit.FontDir}/Oswald/Oswald-Bold.ttf", $"{BlockoutKit.FontDir}/Oswald/Oswald-Bold SDF.asset");
             TMPro.TextMeshPro MakeText(string name, Vector3 pos, Vector2 size, float fontSize, Color col, TMPro.TextAlignmentOptions align)
             {
                 var go = new GameObject(name);
                 go.transform.SetParent(board, false);
                 go.transform.localPosition = pos;
                 var t = go.AddComponent<TMPro.TextMeshPro>();
-                t.font = font;
-                t.fontSize = fontSize;
+                t.font = UiFonts.For(name);
+                UiFonts.Fit3D(t, fontSize);
                 t.color = col;
                 t.alignment = align;
                 t.textWrappingMode = TMPro.TextWrappingModes.Normal;

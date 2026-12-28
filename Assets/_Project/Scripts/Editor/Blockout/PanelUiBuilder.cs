@@ -22,13 +22,12 @@ namespace PlanErfuellt.EditorTools
         static readonly Color StopBorder = new Color(0.95f, 0.72f, 0.02f);
         static readonly Color MixBg = new Color(0.16f, 0.23f, 0.13f);
 
-        internal static TMP_FontAsset font, mono;
+        internal static TMP_FontAsset mono;
         static Sprite uiSprite, knob;
 
         internal static void Init()
         {
-            font = FontAssetCreator.Ensure($"{BlockoutKit.FontDir}/Oswald/Oswald-Bold.ttf", $"{BlockoutKit.FontDir}/Oswald/Oswald-Bold SDF.asset");
-            mono = FontAssetCreator.Ensure($"{BlockoutKit.FontDir}/JetBrainsMono/JetBrainsMono-Regular.ttf", $"{BlockoutKit.FontDir}/JetBrainsMono/JetBrainsMono-Regular SDF.asset");
+            mono = UiFonts.Mono;
             uiSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
             knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
         }
@@ -234,8 +233,8 @@ namespace PlanErfuellt.EditorTools
         {
             var rt = Rect(parent, name, pos, box);
             var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
-            t.font = f != null ? f : font;
-            t.fontSize = size;
+            t.font = f != null ? f : UiFonts.For(name);
+            UiFonts.Fit(t, size);
             t.color = color;
             t.alignment = align;
             t.raycastTarget = false;
@@ -274,7 +273,7 @@ namespace PlanErfuellt.EditorTools
             lrt.offsetMin = new Vector2(8f, 2f);
             lrt.offsetMax = new Vector2(-8f, -2f);
             var t = label.AddComponent<TextMeshProUGUI>();
-            t.font = font;
+            t.font = UiFonts.Body;
             t.fontSize = textSize;
             t.color = Color.white;
             t.alignment = TextAlignmentOptions.Center;
