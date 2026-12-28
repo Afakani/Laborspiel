@@ -1,9 +1,10 @@
 namespace PlanErfuellt
 {
     /// <summary>
-    /// Vollständiger, geführter Einführungstag (D212): deckt alle Features ab (Mischen mit Einzel-Hebel-Highlight,
-    /// Zentrifuge, Kryokammer, Klonen, Pult-Tank, Sprühen, Verkostung, Verarbeiten, Checkboard, Bestellen im Lager)
-    /// und endet mit Schlafen im Bett – erst danach startet der echte Tag 1 / Plan 1.
+    /// Geführte Einführung an Tag 1 (D212, gekürzt D221): Mischen, Klonen, Tank einsetzen, Sprühen, WEITER. Die Uhr
+    /// steht so lange, danach läuft Tag 1 normal weiter. Alles andere erklärt HintLogic, wenn es zum ersten Mal vorkommt.
+    /// Welche Schritte laufen, steht in tutorial.steps; die früheren Übungen (Notfall, Band, Zentrifuge, Kryo,
+    /// Verkostung, Bestellen, Schlafen) lassen sich dort wieder eintragen.
     /// </summary>
     public static class TutorialLogic
     {

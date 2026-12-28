@@ -44,7 +44,7 @@ Die Details stehen in den verlinkten Dokumenten. Bei Widersprüchen gilt: **GDD 
 
 **Weitere Systeme:**
 - Zentrifuge (Timing-Minispiel, konzentriert Seren), Kryokammer (+Stabilität), Grammophon (Musik stabilisiert), Verkostungsautomat (Siegel = +Qualität). Tanks bringt man mit `F` hin, bedient wird per Linksklick.
-- Sonderwünsche, Sonderaufträge, Forschungslogbuch (L, zeigt auch Steuerung und Plan), Einsatzbesprechung und Einführung, Ultimativ-Seren mit Zwischensequenz.
+- Sonderwünsche, Sonderaufträge, Forschungslogbuch (L, zeigt auch Steuerung und Plan), Eröffnungsszene mit dem Direktor und Einführung (5 Schritte), Ultimativ-Seren mit Zwischensequenz.
 - Nebenzimmer an der Rückwand: Lager (mit Bestellterminal), Umkleide, Schlafraum, Kantine. Laufsteg mit Treppe rechts.
 - Speichern zu Schichtbeginn (JSON).
 - **Entfernt** im Umbau: Baumodus und Maschinen (D169), Rohrpost (D190), Pult- und Misch-Panels (D164, D171), Fernseher, Plantafel und Wutwaage (D175).

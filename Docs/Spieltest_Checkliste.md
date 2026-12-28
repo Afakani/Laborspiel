@@ -5,7 +5,7 @@ Zum Abhaken beim Spielen **von Hand** (Build oder Editor mit Game-View-Skalierun
 ## A. Start und Menü
 - [ ] Hauptmenü: Kampagne, Level-Modus, Kreativ-Modus, Weiterspielen, Einstellungen, Beenden sichtbar und lesbar
 - [ ] Einstellungen: Grafik Hoch/Mittel/Niedrig umschalten, Unterschied und Ruckeln notieren
-- [ ] Einsatzbesprechung durchklicken: Stimmen die Texte mit dem neuen Ablauf überein (Klon-Station links, Linksklick/F, Tank, Pult, TAB)?
+- [ ] Eröffnungsszene mit dem Direktor ansehen, dann die 5 Einführungsschritte spielen: verständlich, Ton gut hörbar?
 
 ## B. Einführung (Kampagne, Plan 1)
 - [ ] Klon-Konsole links finden und eine Kuh klonen (Linksklick)

@@ -30,7 +30,7 @@ namespace PlanErfuellt.EditorTools
         }
 
         /// <summary>Alle Klänge laden; Schleifen und kurze Klänge werden ungestreamt im Speicher gehalten.</summary>
-        static AudioClip[] LoadClips()
+        public static AudioClip[] LoadClips()
         {
             var list = new List<AudioClip>();
             foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { ClipDir }))

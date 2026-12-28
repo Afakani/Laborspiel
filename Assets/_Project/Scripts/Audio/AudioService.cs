@@ -18,7 +18,7 @@ namespace PlanErfuellt
         readonly Dictionary<string, List<AudioClip>> bank = new Dictionary<string, List<AudioClip>>();
         AudioSource[] voices;
         int nextVoice;
-        AudioSource siren, whir, announce, gramophoneSrc, ambience;
+        AudioSource siren, whir, announce, gramophoneSrc, ambience, menu;
         AudioLowPassFilter lowPass;
         Chamber chamber;
         Transform centrifugeT, mixingT, gramophoneT, directorT;
@@ -55,6 +55,7 @@ namespace PlanErfuellt
             announce = NewSource("Announce", null, false);
             gramophoneSrc = NewSource("GramophoneMusic", TrackClip(0), true);
             ambience = NewSource("HallAmbience", Clip("ambience_loop"), true);
+            menu = NewSource("MenuAmbience", Clip("menu_loop"), true);
             chamber = FindAnyObjectByType<Chamber>();
             var cent = FindAnyObjectByType<Centrifuge>();
             if (cent != null) centrifugeT = cent.transform;
@@ -252,6 +253,13 @@ namespace PlanErfuellt
             }
         }
 
+        /// <summary>Eine Silbe des Direktors ohne Raumklang (Eröffnungsszene, D221).</summary>
+        public void GrumbleSyllable()
+        {
+            float anger = GM.State.anger;
+            Play("grumble", AudioLogic.GrumblePitch(anger, Random.value, C), AudioLogic.GrumbleVolume(anger, C));
+        }
+
         void OnToastKey(string key)
         {
             var id = AudioLogic.SoundForToast(key, C);
@@ -299,6 +307,8 @@ namespace PlanErfuellt
             bool spin = play && s.centrifuge != null && s.centrifuge.spinning;
             Loop(whir, spin, spin ? AudioLogic.WhirPitch(s.centrifuge.rpm, C) : 1f);
             Loop(ambience, play, 1f, 0.22f);
+            // Startbildschirm und Eröffnungsszene: Brummen, Lampe, ferne Maschinen (D221)
+            Loop(menu, dc != null && dc.Mode == DayMode.Intro, 1f, C.menuVolume);
 
             // Lowpass-Filter nur aktivieren, wenn Infektion oder Serum-Rausch läuft (spart DSP beim Drehen, D207)
             if (lowPass != null)

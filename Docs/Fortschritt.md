@@ -364,4 +364,6 @@ Stand der Umsetzung nach `09_Prompts.md`. Pro Phase ein Git-Commit „Phase N: �
 - Checkboard-Fehler (D217, 26.12.): Checkboard und Logbuch zählen pro Plan statt über das ganze Spiel, mit neuem Test `CheckboardStartsAtZeroForNextPlan`.
 - Kritik-Paket 1 (D218, 26.12.): Laken-Trefferfläche, Bewegungssperre beim Hochdrehen der Zentrifuge, Checkboard-Text.
 - Kritik-Paket 2 (D219, 26.12.): neue Schrift Archivo in Oberfläche und Schildern, mehr Abstand. Offen: lange Texte kürzen (Vorschlag liegt beim Nutzer).
-- Startbildschirm neu als Plakat (D220, 26.12.), 199 Tests grün. Offen: Sound im Menü.
+- Startbildschirm neu als Plakat (D220, 26.12.), 199 Tests grün.
+- Ton im Startbildschirm, Eröffnungsszene mit dem Direktor (D221), Einführung mit 5 statt 13 Schritten und kürzere Texte (D222), 28.12., 200 Tests grün.
+- Lohn-Serie als Multiplikator (D223), 28.12., 201 Tests grün.

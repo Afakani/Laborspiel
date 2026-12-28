@@ -408,7 +408,8 @@
       "moneyMinus": "−{n} SM",
       "radioSpeaker": "RADIO: ",
       "announceSpeaker": "DURCHSAGE: ",
-      "stasiSpeaker": "STASI: "
+      "stasiSpeaker": "STASI: ",
+      "streak": "SERIE: {n} Tiere\nLOHN: +{p} %"
     },
     "quota": {
       "title": "PLAN {n}/{max}",
@@ -524,7 +525,7 @@
       "unlockCryo": "Freigeschaltet: Kryokammer – Seren tiefkühlen (+20 Stabilität)",
       "unlockTasting": "Freigeschaltet: Verkostungsautomat (Qualität +15)",
       "unlockUltRumor": "Gerücht im Labor: Manche brodelnden Rohseren werden nach Zentrifuge UND Kryokammer zu etwas Besonderem …",
-      "tutorialDone": "Einführung abgeschlossen! Ab jetzt startet dein echter Tag 1.",
+      "tutorialDone": "Das war alles, Genosse. Ab jetzt läuft die Schicht!",
       "delivery": "Lieferung eingetroffen: {list}",
       "cloned": "{kind} geklont · Tier {id}",
       "mixed": "Serum gemischt: {name} – am Kessel entnehmen",
@@ -608,7 +609,9 @@
       "coatSaved": "Der Schutzkittel hat die Ansteckung abgehalten!",
       "bedEarly": "Feierabend! Die Schicht endet.",
       "deskCaviar": "Der Direktor nimmt den Kaviar persönlich: Wut −{n}",
-      "deskShout": "Schlechter Moment! Der Direktor brüllt: Wut +{n}"
+      "deskShout": "Schlechter Moment! Der Direktor brüllt: Wut +{n}",
+      "streakUp": "{n} Tiere ohne Zwischenfall! Lohn jetzt +{p} %",
+      "streakLost": "Serie vorbei. Der Lohn ist wieder normal."
     },
     "errors": {
       "chamberBusy": "Die Kammer ist belegt.",
@@ -749,7 +752,7 @@
     },
     "order": {
       "title": "Bestellterminal · Lieferung für Tag {n}",
-      "info": "Soll für Plan {plan}/{max}: {text} in {min} Minuten. Bestellt wird für morgen früh und sofort bezahlt. Wer nichts bestellt, bekommt die Standardlieferung.",
+      "info": "Soll für Plan {plan}/{max}: {text} in {min} Minuten. Lieferung morgen früh, bezahlt wird sofort. Ohne Bestellung kommt die Standardlieferung.",
       "infoInfected": " ACHTUNG: Du bist infiziert – Frist bis Ende Tag {n}. Ohne Gegenmittel brichst du zusammen.",
       "stock": "im Lager: {n}",
       "sum": "Summe {sum} · Kasse {cash}",
@@ -850,35 +853,24 @@
     },
     "intro": {
       "title": "Plan erfüllt",
-      "subtitle": "Forschungslabor B-12",
-      "text1": "Genosse Biochemiker, die Planungsbehörde verlangt Milch, Eier und Fleisch. Sie klonen Kühe und Hühner, mischen an der Mischstation Seren aus Wachstum A-17, Laktation B-08 und Stabilität C-04 und sprühen sie am Pult in die Kammer.",
-      "text2": "Ziel: 5 Pläne erfüllen. Vor jeder Schicht bestellen Sie am Terminal mit Stalinmünzen (SM). Nachlieferungen gibt es nicht. Ein verfehlter Tag wird wiederholt, aber der Direktor vergisst nichts.",
-      "bullets": [
-        "W A S D laufen · Shift sprinten · Maus oder Q E drehen · P Pause",
-        "Linksklick an Stationen: Klon-Station (Kuh/Huhn), Mischstation (mischen & Tank nehmen), Pult (Tank einsetzen, sprühen, WEITER). Fleisch gibt es über WEITER.",
-        "Jede Kombination hat Vor- und Nachteile – das Logbuch merkt sich, was du getestet hast. Später: Zentrifuge und Kryokammer für ultimative Seren.",
-        "Je mehr Stoff, desto mehr Ertrag, aber die Stabilität sinkt. Bei 0 % wird das Tier instabil: VERNICHTUNG drücken, sonst explodiert es.",
-        "Wer von der Explosion getroffen wird, ist infiziert: 2 Tage Zeit, sich mit G ein Gegenmittel zu spritzen. Bis dahin spielen die Sinne verrückt.",
-        "L Logbuch · B Baumodus (Maschinen werden mit erfüllten Plänen freigeschaltet)",
-        "Der Direktor spricht aus dem Fernseher. Je wütender, desto lauter. Bei 100 % sind Sie entlassen. Der Kommissar darf keine Mutationen sehen: seitlich an die Kammer gehen und ein Laken überwerfen."
-      ],
       "start": "Für den Plan!",
       "settings": "Einstellungen",
       "quit": "Beenden",
       "continue": "Weiterspielen · Tag {day} · Plan {plan}/{max}",
       "startNoTutorial": "Ohne Einführung",
       "next": "Weiter →",
-      "pageOf": "Seite {n}/{max} · {title}",
-      "pages": [
-        {
-          "title": "Schnellstart · Labor B-12",
-          "text": "1.  KLONEN (ganz links): Kuh oder Huhn anklicken.\n\n2.  MISCHEN (links): WACHSTUM (Fleisch), ERTRAG (Milch/Eier) & SCHUTZ (Stabilität) klicken → MISCHEN → fertigen Tank anklicken.\n\n3.  SPRÜHEN (Pult Mitte): Tank links einsetzen → PC anklicken.\n\n4.  WEITER (Pult rechts): Tier verarbeiten (gibt Fleisch). Zittert es? Roten VERNICHTUNG-Knopf drücken.\n\nAlles per Linksklick · TAB = Checkboard · G = Gegenmittel · P = Pause"
-        }
+      "pageOf": "{n}/{max}",
+      "controls": "WASD laufen · Maus umsehen · Linksklick benutzen\nTAB Checkboard · P Pause",
+      "lines": [
+        "Sie sind also der neue Genosse Biochemiker. Ihr Vorgänger wurde … versetzt. Nach Sibirien.",
+        "Die Partei verlangt Milch, Eier und Fleisch. Fünf Pläne. Sie klonen die Tiere, Sie mischen das Serum, Sie liefern.",
+        "Drei Stoffe haben Sie. WACHSTUM bringt Fleisch. ERTRAG bringt Milch und Eier. SCHUTZ hält das Tier stabil. Zu wenig SCHUTZ, und es explodiert.",
+        "Enttäuschen Sie mich nicht, Genosse. Ich sehe alles. An die Arbeit!"
       ]
     },
     "menu": {
       "newGame": "Neues Spiel",
-      "creativeMode": "Kreativ-Modus (∞ Geld & Stoffe)",
+      "creativeMode": "Kreativ-Modus",
       "back": "Zurück",
       "footer": "VEB Forschungskombinat Plan erfüllt · Gespeichert wird automatisch zu Beginn jeder Schicht"
     },
@@ -1011,56 +1003,24 @@
       "distance": "{m} m",
       "steps": [
         {
-          "text": "MISCHSTATION (grün markiert): Klicke Hebel WACHSTUM ({a}×), ERTRAG ({b}×), SCHUTZ ({c}×) – dann MISCHEN – dann den Tank aus der großen Kapsel nehmen.",
-          "say": "Willkommen, Genosse! Erst mischen wir ganz normal ein Serum. Folge einfach dem grünen Leuchten."
+          "text": "Zieh den grünen Hebel, dann MISCHEN und den Tank nehmen.",
+          "say": "Zuerst das Serum, Genosse. Folgen Sie dem grünen Leuchten."
         },
         {
-          "text": "KLON-STATION links am Band: Drücke den grün markierten KUH-Knopf (Linksklick). Die Kuh fährt in Kammer B-12.",
+          "text": "Drück links am Band den grünen KUH-Knopf.",
           "say": "Zeit für dein erstes Testobjekt! Kühe geben Milch. Das ist angewandte Wissenschaft."
         },
         {
-          "text": "PULT vor der Kammer: Setze deinen Serum-Tank links in den grün markierten Steckplatz ein (Linksklick).",
+          "text": "Setz den Tank links ins PULT ein.",
           "say": "Tank ins Pult! Ohne Tank sprüht der Injektor nur heiße Luft."
         },
         {
-          "text": "Klicke auf den grün markierten SPRAY-PC am Pult (Linksklick) – das Serum wird auf die Kuh gesprüht!",
+          "text": "Klick auf den SPRAY-PC am Pult. Das Serum geht auf die Kuh.",
           "say": "Sprühen Sie, Genosse! Für den Fünfjahresplan!"
         },
         {
-          "text": "Ziehe rechts am Pult den grün markierten WEITER-Hebel (Linksklick), um die Kuh zur Verarbeitung zu schicken.",
-          "say": "Ab in die Verarbeitung! Den Grundablauf hast du drauf – jetzt zu den Notfällen."
-        },
-        {
-          "text": "NOTFALL! Die Kuh in Kammer B-12 ist instabil und zittert – drücke schnell den grün markierten roten VERNICHTUNG-Knopf am Pult (Linksklick)!",
-          "say": "Achtung, Genosse! Instabile Tiere explodieren und verseuchen die Kammer – sofort VERNICHTUNG drücken!"
-        },
-        {
-          "text": "FÖRDERBAND GERISSEN! Lauf ganz nach links zum rauchenden BANDMOTOR (grün markiert) und halte Linksklick zum Reparieren.",
-          "say": "Typisch sowjetische Wertarbeit – das Band ist gerissen! Einmal am Bandmotor links reparieren, Genosse."
-        },
-        {
-          "text": "ZENTRIFUGE (grün markiert): Du hast einen neuen Übungs-Tank – per Linksklick einlegen und den Balken im grünen Bereich stoppen!",
-          "say": "Jetzt in die Zentrifuge! Im grünen Bereich stoppen bringt Extra-Qualität – im Tutorial geht bei Fehlern nichts verloren."
-        },
-        {
-          "text": "KRYOKAMMER (grün markiert): Serum tiefkühlen (Linksklick), kurz warten und im blauen Fenster wieder herausholen (+20 Stabilität).",
-          "say": "Tiefkühlen macht das Serum stabil. Im blauen Fenster wieder rausnehmen!"
-        },
-        {
-          "text": "VERKOSTUNGSAUTOMAT (grün durch die Wand): Erst Serum einfüllen (Linksklick), dann den fertigen Shake unten rausnehmen & trinken!",
-          "say": "Qualitätskontrolle am eigenen Körper. Keine Sorge, die Nebenwirkungen vergehen meistens."
-        },
-        {
-          "text": "Drücke [TAB], um dein CHECKBOARD hochzuklappen – dort siehst du jederzeit, wie viel Milch, Eier und Fleisch noch fehlen.",
-          "say": "Das Checkboard ist dein bester Freund. Mit TAB hast du den Plan immer im Blick."
-        },
-        {
-          "text": "Folge dem grünen Licht ins LAGER zum BESTELLTERMINAL (Linksklick) und drücke „Empfohlene Bestellung“ für morgen.",
-          "say": "Ohne Nachschub steht morgen das Werk still. Einmal bestellen, Genosse!"
-        },
-        {
-          "text": "Geschafft! Folge dem grünen Licht in den SCHLAFRAUM und leg dich ins Bett (Linksklick) – danach startet dein echter Tag 1!",
-          "say": "Ausgezeichnet! Schlaf dich aus, Genosse – morgen früh beginnt deine erste echte Schicht."
+          "text": "Zieh rechts am Pult den WEITER-Hebel. Die Kuh wird zu Fleisch.",
+          "say": "Ab in die Verarbeitung! Mehr müssen Sie heute nicht wissen."
         }
       ],
       "hintTitle": "HINWEIS",
@@ -1078,18 +1038,32 @@
         "order": "Keine Stoffe mehr: im LAGER am Terminal für morgen bestellen."
       },
       "hints": {
-        "inspection": "KONTROLLE! Der Kommissar kommt. Sofort seitlich an die KAMMER und mit Linksklick ein LAKEN überwerfen. Ist er weg, das Laken wieder abnehmen.",
-        "unstable": "Das Tier ist INSTABIL! Schnell zum PULT und VERNICHTUNG drücken (Linksklick) – sonst explodiert es.",
-        "belt": "Das FÖRDERBAND ist gerissen – das Tier war zu schwer (viel A-17). Zum BANDMOTOR ganz links und Linksklick halten.",
-        "contaminated": "Die Kammer ist VERSEUCHT. Am PULT reinigen (Linksklick), erst dann kann wieder geklont werden.",
-        "infected": "Sie sind INFIZIERT! Mit G ein Gegenmittel spritzen (eins im Lager nötig). Sonst ist nach der Frist Schluss.",
-        "noCloth": "Keine LAKEN mehr! Ohne Laken sieht der Kommissar jede Mutation. Im LAGER am Terminal für morgen bestellen.",
-        "anger": "Der Direktor oben am Geländer läuft schon knallrot an! Bring ihm Kaviar die Treppe hoch ins DIREKTOR-BÜRO, bevor er dich feuert.",
-        "centrifuge": "Tipp: Die ZENTRIFUGE (rechts vom Pult) verstärkt Seren. Tank per Linksklick einlegen und bei GRÜN wieder klicken: Wirkung +50 %.",
-        "cryo": "Tipp: Die KRYOKAMMER (rechts vom Pult) ist frei. Tank per Linksklick einlegen (+20 Stabilität) – im Zeitfenster wieder entnehmen!",
-        "ultimate": "Goldene Seren: 2-3-5 oder 4-1-4 mischen, in der Zentrifuge bei GRÜN bremsen, dann in der Kryokammer einfrieren.",
-        "rooms": "Tipp: Hinten liegen Nebenzimmer – Lager (Bestellen), Kantine (Seren stärker), Umkleide (Schutzkittel), Schlafraum.",
-        "inspectionSoon": "Gleich kommt der KOMMISSAR! Er betritt die Halle RECHTS und läuft zur Kammer. Stell dich seitlich an die KAMMER und wirf mit Linksklick ein LAKEN über."
+        "inspection": "KONTROLLE! Stell dich seitlich an die KAMMER und wirf ein LAKEN über. Ist er weg, nimm es wieder ab.",
+        "unstable": "Das Tier ist INSTABIL! Drück am PULT VERNICHTUNG, sonst explodiert es.",
+        "belt": "Das FÖRDERBAND ist gerissen, das Tier war zu schwer. Halte ganz links am BANDMOTOR Linksklick.",
+        "contaminated": "Die Kammer ist VERSEUCHT. Reinige sie am PULT, erst dann kannst du wieder klonen.",
+        "infected": "Du bist INFIZIERT! Spritz dir mit G ein Gegenmittel, bevor die Frist abläuft.",
+        "noCloth": "Keine LAKEN mehr! Bestell im LAGER neue für morgen, sonst sieht der Kommissar jede Mutation.",
+        "anger": "Der Direktor läuft rot an! Bring ihm Kaviar hoch ins BÜRO, bevor er dich feuert.",
+        "centrifuge": "Die ZENTRIFUGE macht Seren 50 % stärker. Tank einlegen und bei GRÜN klicken.",
+        "cryo": "Die KRYOKAMMER gibt +20 Stabilität. Tank einlegen und im blauen Fenster herausnehmen.",
+        "ultimate": "Goldene Seren: 2-3-5 oder 4-1-4 mischen, bei GRÜN zentrifugieren, dann einfrieren.",
+        "rooms": "Hinten liegen Lager, Kantine, Umkleide und Schlafraum. Schau dich um.",
+        "inspectionSoon": "Gleich kommt der KOMMISSAR! Geh seitlich an die KAMMER und halte ein LAKEN bereit.",
+        "checkboard": "Mit TAB klappst du dein CHECKBOARD hoch. Dort steht, was für den Plan noch fehlt.",
+        "order": "Für morgen ist nichts bestellt. Geh ins LAGER ans TERMINAL, sonst kommt nur die Standardlieferung.",
+        "tasting": "Am VERKOSTUNGSAUTOMATEN kannst du ein Serum selbst trinken. Die Nebenwirkungen vergehen. Meistens."
+      },
+      "mix": {
+        "levers": [
+          "Zieh den grünen Hebel WACHSTUM. Er macht das Tier schwer: mehr Fleisch.",
+          "Zieh den grünen Hebel ERTRAG. Er bringt mehr Milch und Eier.",
+          "Zieh den grünen Hebel SCHUTZ. Er hält das Tier stabil."
+        ],
+        "start": "Alle drei Stoffe sind drin. Drück MISCHEN.",
+        "wait": "Der Kessel mischt …",
+        "take": "Fertig! Nimm rechts den Tank heraus.",
+        "reset": "Zu viel dosiert. Drück links RESET und fang neu an."
       }
     },
     "rooms": {
@@ -1111,7 +1085,7 @@
     },
     "canteen": {
       "title": "Kantine · Speisekarte",
-      "info": "Ein satter Genosse arbeitet besser: Bis Schichtende wirken die Seren stärker (mehr Ertrag und Fleisch). Ein besseres Gericht ersetzt ein schlechteres.",
+      "info": "Essen macht die Seren bis Schichtende stärker. Ein besseres Gericht ersetzt ein schlechteres.",
       "mealDesc": "{money} · Seren ×{x} bis Schichtende",
       "meals": [
         "Kohlsuppe mit Brot",

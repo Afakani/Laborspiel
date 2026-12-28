@@ -434,27 +434,34 @@ namespace PlanErfuellt.EditorTools
             var quit = MenuEntry(col, "Quit", MenuInk, UiFonts.Body);
             var footer = P.Text(panel, "Footer", 16, MenuFaint, new Vector2(MenuMargin, -1024f), new Vector2(MenuWallWidth - 2f * MenuMargin, 26f), TextAlignmentOptions.Left);
 
-            // ---------- Einsatzbesprechung nach „Neues Spiel“ ----------
-            var root = FullScreen(holder, "Screen", new Color(0.07f, 0.035f, 0.025f, 1f));
-            var frame = CenterFrame(root, "Frame", new Vector2(1400f, 900f));
-            var title = P.Text(frame, "Title", 72, Gold, new Vector2(40f, -24f), new Vector2(1320f, 90f), TextAlignmentOptions.Center);
-            var sub = P.Text(frame, "Subtitle", 26, P.Head, new Vector2(40f, -112f), new Vector2(1320f, 36f), TextAlignmentOptions.Center);
-            sub.characterSpacing = 8f;
-            // eine Seite der Einsatzbesprechung: wenig Text, groß
-            var body = P.Text(frame, "Body", 28, P.Cream, new Vector2(100f, -190f), new Vector2(1200f, 580f), TextAlignmentOptions.TopLeft);
+            // ---------- Eröffnungsszene nach „Neues Spiel“ (D221): der Direktor im Lampenlicht, unten sein Text ----------
+            var root = FullScreen(holder, "Screen", MenuBlack);
+            var speaker = BuildSpeaker((RectTransform)root.transform);
+            var speech = new GameObject("Speech", typeof(RectTransform), typeof(Image));
+            var frame = (RectTransform)speech.transform;
+            frame.SetParent(root.transform, false);
+            frame.anchorMin = new Vector2(0f, 0f);
+            frame.anchorMax = new Vector2(1f, 0f);
+            frame.pivot = new Vector2(0.5f, 0f);
+            frame.sizeDelta = new Vector2(0f, 330f);
+            speech.GetComponent<Image>().color = new Color(MenuBlack.r, MenuBlack.g, MenuBlack.b, 0.96f);
+            var inner = P.Rect(frame, "Inner", Vector2.zero, new Vector2(1400f, 330f));
+            inner.anchorMin = inner.anchorMax = inner.pivot = new Vector2(0.5f, 1f);
+            var title = P.Text(inner, "Title", 24, MenuRed, new Vector2(0f, -28f), new Vector2(1100f, 34f), TextAlignmentOptions.Left);
+            var sub = P.Text(inner, "Subtitle", 20, MenuFaint, new Vector2(1200f, -28f), new Vector2(200f, 34f), TextAlignmentOptions.Right, P.mono);
+            var body = P.Text(inner, "Body", 34, MenuInk, new Vector2(0f, -76f), new Vector2(1400f, 140f), TextAlignmentOptions.TopLeft);
             body.textWrappingMode = TMPro.TextWrappingModes.Normal;
-            body.enableAutoSizing = true;
-            body.fontSizeMin = 18f;
-            body.fontSizeMax = 30f;
-            var row = P.Rect(frame, "Buttons", new Vector2(10f, -800f), new Vector2(1380f, 70f));
+            var controls = P.Text(inner, "Controls", 18, MenuFaint, new Vector2(0f, -240f), new Vector2(520f, 60f), TextAlignmentOptions.Left);
+            controls.textWrappingMode = TMPro.TextWrappingModes.Normal;
+            var row = P.Rect(inner, "Buttons", new Vector2(0f, -240f), new Vector2(1400f, 60f));
             var hl = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             hl.spacing = 24f;
-            hl.childAlignment = TextAnchor.MiddleCenter;
+            hl.childAlignment = TextAnchor.MiddleRight;
             hl.childControlWidth = hl.childControlHeight = false;
             hl.childForceExpandWidth = hl.childForceExpandHeight = false;
-            var back = P.MakeButton(row, "Back", Vector2.zero, new Vector2(240f, 70f), P.ButtonBg, Gold, 26, false);
-            var noTut = P.MakeButton(row, "StartNoTutorial", Vector2.zero, new Vector2(300f, 70f), P.ButtonBg, Gold, 24, false);
-            var start = P.MakeButton(row, "Start", Vector2.zero, new Vector2(380f, 70f), ConfirmBg, ConfirmBorder, 30, false);
+            var back = P.MakeButton(row, "Back", Vector2.zero, new Vector2(200f, 60f), MenuBlack, MenuFaint, 24, false);
+            var noTut = P.MakeButton(row, "StartNoTutorial", Vector2.zero, new Vector2(280f, 60f), MenuBlack, MenuFaint, 24, false);
+            var start = P.MakeButton(row, "Start", Vector2.zero, new Vector2(320f, 60f), MenuPlate, MenuRed, 28, false);
 
             var ui = holder.gameObject.AddComponent<IntroUI>();
             var so = new SerializedObject(ui);
@@ -475,7 +482,61 @@ namespace PlanErfuellt.EditorTools
             so.FindProperty("startLabel").objectReferenceValue = start.GetComponentInChildren<TMP_Text>();
             so.FindProperty("back").objectReferenceValue = back;
             so.FindProperty("startNoTutorial").objectReferenceValue = noTut;
+            so.FindProperty("speaker").objectReferenceValue = speaker;
+            so.FindProperty("controls").objectReferenceValue = controls;
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>Direktor aus seinen Ebenen (Lage aus DirectorRig.json), darüber Schatten und flackernde Lampe.</summary>
+        static IntroDirector BuildSpeaker(RectTransform parent)
+        {
+            var json = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText("Assets/_Project/Art/Textures/LookDev/DirectorRig.json"));
+            var canvas = json["canvas"].ToObject<float[]>();
+            var neck = json["neck"].ToObject<float[]>();
+            var mid = new Vector2(0.5f, 0.5f);
+            var size = new Vector2(canvas[0], canvas[1]);
+
+            var stage = Raw(parent, "Director", "Dir_Body.png", mid, mid, size, MenuLamp).rectTransform;
+            stage.anchoredPosition = new Vector2(0f, 60f);
+            Vector2 Px(float x, float y) => new Vector2(x - canvas[0] * 0.5f, canvas[1] * 0.5f - y);
+            var head = new GameObject("Head", typeof(RectTransform)).GetComponent<RectTransform>();
+            head.SetParent(stage, false);
+            head.anchoredPosition = Px(neck[0], neck[1]);
+            RawImage Part(string tex)
+            {
+                var r = json["parts"][tex].ToObject<float[]>();
+                var img = Raw(head, tex, tex + ".png", mid, mid, new Vector2(r[2] - r[0], r[3] - r[1]), MenuLamp);
+                img.rectTransform.pivot = mid;
+                img.rectTransform.anchoredPosition = Px((r[0] + r[2]) * 0.5f, (r[1] + r[3]) * 0.5f) - head.anchoredPosition;
+                return img;
+            }
+            Part("Dir_Head");
+            Part("Dir_Eyes");
+            var mouth = Part("Dir_Mouth1");
+            var lids = Part("Dir_Lids");
+            var browL = Part("Dir_BrowL");
+            var browR = Part("Dir_BrowR");
+            Part("Dir_Glasses");
+
+            // Schatten etwas größer als das Bild, damit dessen Kanten im Dunkeln verschwinden
+            Raw(parent, "Shade", "MenuShade.png", mid, mid, size + new Vector2(8f, 8f), Color.white).rectTransform.anchoredPosition = stage.anchoredPosition;
+            var lamp = FullScreen(parent, "Lamp", Color.clear).GetComponent<Image>();
+            lamp.raycastTarget = false;
+            lamp.gameObject.AddComponent<UiLampFlicker>().Setup(lamp);
+
+            var d = stage.gameObject.AddComponent<IntroDirector>();
+            var so = new SerializedObject(d);
+            so.FindProperty("head").objectReferenceValue = head;
+            so.FindProperty("mouth").objectReferenceValue = mouth;
+            so.FindProperty("lids").objectReferenceValue = lids.gameObject;
+            so.FindProperty("browL").objectReferenceValue = browL.rectTransform;
+            so.FindProperty("browR").objectReferenceValue = browR.rectTransform;
+            var frames = so.FindProperty("mouthFrames");
+            frames.arraySize = 4;
+            for (int i = 0; i < 4; i++)
+                frames.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Textures/LookDev/Dir_Mouth{i}.png");
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return d;
         }
 
         /// <summary>Menüzeile ohne Kasten: großer Text, beim Überfahren ein roter Balken links.</summary>

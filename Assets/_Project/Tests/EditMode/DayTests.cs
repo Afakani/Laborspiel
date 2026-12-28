@@ -179,48 +179,17 @@ namespace PlanErfuellt.Tests
             TutorialLogic.Tick(s, cfg, new TutorialLogic.Context { hasAnimal = true, animalDosed = true }, 0.1f, events);
             Assert.AreEqual("process", TutorialLogic.Current(s, cfg).id);
 
-            // 5. process -> destroy
+            // 5. process -> fertig: Tag 1 läuft weiter, die Uhr startet
+            float left = s.quota.left;
+            DayLogic.Tick(s, cfg, 1f, events);
+            Assert.AreEqual(left, s.quota.left, "während der Einführung steht die Uhr");
             s.totals.f = 1f;
             TutorialLogic.Tick(s, cfg, none, 0.1f, events);
-            Assert.AreEqual("destroy", TutorialLogic.Current(s, cfg).id);
-
-            // 6. destroy -> beltRepair
-            s.beltBroken = true;
-            TutorialLogic.Tick(s, cfg, new TutorialLogic.Context { destroyed = true }, 0.1f, events);
-            Assert.AreEqual("beltRepair", TutorialLogic.Current(s, cfg).id);
-
-            // 7. beltRepair -> centrifuge
-            s.beltBroken = false;
-            TutorialLogic.Tick(s, cfg, none, 0.1f, events);
-            Assert.AreEqual("centrifuge", TutorialLogic.Current(s, cfg).id);
-
-            // 6. centrifuge -> cryo
-            TutorialLogic.Tick(s, cfg, new TutorialLogic.Context { centrifuged = true }, 0.1f, events);
-            Assert.AreEqual("cryo", TutorialLogic.Current(s, cfg).id);
-
-            // 7. cryo -> taste
-            TutorialLogic.Tick(s, cfg, new TutorialLogic.Context { cryoDone = true }, 0.1f, events);
-            Assert.AreEqual("taste", TutorialLogic.Current(s, cfg).id);
-
-            // 8. taste -> checkboard
-            TutorialLogic.Tick(s, cfg, new TutorialLogic.Context { tasted = true }, 0.1f, events);
-            Assert.AreEqual("checkboard", TutorialLogic.Current(s, cfg).id);
-
-            // 9. checkboard -> order
-            TutorialLogic.Tick(s, cfg, new TutorialLogic.Context { checkboardOpened = true }, 0.1f, events);
-            Assert.AreEqual("order", TutorialLogic.Current(s, cfg).id);
-            TutorialLogic.Tick(s, cfg, none, 100f, events);
-            Assert.AreEqual("order", TutorialLogic.Current(s, cfg).id, "Bestellen ist kein Lese-Schritt");
-
-            // 10. order -> sleep
-            s.pendingOrder = new int[OrderLogic.Items];
-            TutorialLogic.Tick(s, cfg, none, 0.1f, events);
-            Assert.AreEqual("sleep", TutorialLogic.Current(s, cfg).id);
-
-            // 11. sleep -> done
-            TutorialLogic.Tick(s, cfg, new TutorialLogic.Context { slept = true }, 0.1f, events);
             Assert.AreEqual(-1, s.tutorialStep);
             CollectionAssert.Contains(events, DayEvent.TutorialDone);
+            Assert.AreEqual(1, s.dayNum);
+            DayLogic.Tick(s, cfg, 1f, events);
+            Assert.Less(s.quota.left, left, "danach läuft die Schicht");
         }
 
         [Test]

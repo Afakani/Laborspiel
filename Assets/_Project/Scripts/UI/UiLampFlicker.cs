@@ -35,6 +35,7 @@ namespace PlanErfuellt
             {
                 dipLeft = dipSeconds;
                 nextDip = Random.Range(dipPause.x, dipPause.y);
+                if (AudioService.Instance != null) AudioService.Instance.Play("lamp_dip");
             }
             float dip = dipLeft > 0f ? Mathf.Sin(Mathf.Clamp01(dipLeft / dipSeconds) * Mathf.PI) * dipAlpha : 0f;
             var c = shade.color;

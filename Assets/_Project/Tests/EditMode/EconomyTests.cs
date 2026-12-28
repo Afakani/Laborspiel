@@ -89,6 +89,35 @@ namespace PlanErfuellt.Tests
         }
 
         [Test]
+        public void CleanStreakRaisesOnlyThePay()
+        {
+            var s = GameState.Create(cfg);
+            DayLogic.StartDay(s, cfg, () => 0.5f);
+            s.quota.target.m = 1000f;
+            float normal = DayLogic.Pay(s, cfg, 'm', 10f, 50f, out _);
+            float before = 1f;
+            foreach (var step in cfg.day.payStreak)
+            {
+                bool up = false;
+                while (s.cleanStreak < step.animals)
+                {
+                    Assert.IsFalse(up, "Stufe erst bei " + step.animals);
+                    up = StreakLogic.Add(s, cfg);
+                }
+                Assert.IsTrue(up);
+                Assert.Greater(step.factor, before, "Stufen steigen");
+                before = step.factor;
+                float tons = s.quota.prod.m;
+                Assert.AreEqual(normal * step.factor, DayLogic.Pay(s, cfg, 'm', 10f, 50f, out _), 0.001f);
+                Assert.AreEqual(tons + 10f, s.quota.prod.m, 0.001f, "Tonnen bleiben gleich");
+            }
+            Assert.AreEqual(s.cleanStreak, SaveGame.FromJson(SaveGame.ToJson(s)).state.cleanStreak, "Serie wird gespeichert");
+            Assert.IsTrue(StreakLogic.Break(s, cfg));
+            Assert.AreEqual(1f, StreakLogic.Factor(s, cfg));
+            Assert.IsFalse(StreakLogic.Break(s, cfg), "ohne Stufe keine Meldung");
+        }
+
+        [Test]
         public void BalancingDirections()
         {
             Assert.Greater(cfg.prices.cloneCow, cfg.prices.cloneHen);

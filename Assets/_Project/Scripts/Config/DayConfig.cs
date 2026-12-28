@@ -18,6 +18,8 @@ namespace PlanErfuellt
         public GoodsValues payPerTon = new GoodsValues();
         /// <summary>Aufschlag über Soll (0.5 = +50 %)</summary>
         public float overfulfilPayBonus;
+        /// <summary>Lohn-Serie: Stufen für fehlerfreie Tiere in Folge</summary>
+        public PayStreakStep[] payStreak = new PayStreakStep[0];
         /// <summary>Restzeit, ab der der Bildschirmrand pulsiert</summary>
         public float lateWarningSec;
         /// <summary>Restzeit, ab der eine Warnmeldung kommt (Plan noch offen)</summary>

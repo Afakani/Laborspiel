@@ -114,6 +114,9 @@ namespace PlanErfuellt
                 ? "PULT: Tank eingesetzt"
                 : "PULT: Leer");
             sb.Append($"INVENTAR: {s.serums.Count}/{PultTankLogic.SlotCount} Tanks");
+            // Lohn-Serie (D223); in Level- und Kreativ-Modus zählt kein Geld
+            if (!s.levelMode && !s.creativeMode)
+                sb.AppendLine().Append(gm.Texts.Format("ui.hud.streak", ("n", s.cleanStreak), ("p", StreakLogic.BonusPercent(s, gm.Config))));
             if (bodyText != null) bodyText.text = sb.ToString();
         }
 

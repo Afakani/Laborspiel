@@ -3,7 +3,8 @@ namespace PlanErfuellt
     /// <summary>
     /// Hinweise bei erstem Auftreten (auf Wunsch nach Spieltest): erklärt eine Lage genau dann, wenn sie zum ersten Mal
     /// passiert – Kontrolle (Laken), instabiles Tier (Not-Stopp), gerissenes Band (Bandmotor), verseuchte Kammer,
-    /// Infektion (G), keine Laken mehr, wütender Direktor, dazu Zentrifuge, Kryo, goldene Seren und Nebenzimmer.
+    /// Infektion (G), keine Laken mehr, wütender Direktor, Checkboard, Bestellen, dazu Zentrifuge, Kryo, goldene Seren,
+    /// Nebenzimmer und Verkostung.
     /// Nur mit Einführung (hintsOn) und nicht während der geführten Schritte. Jeder Hinweis einmal pro Spiel; er
     /// verschwindet, sobald die Lage gelöst ist (Info-Hinweise nach hintInfoSec, alle spätestens nach hintMaxSec).
     /// </summary>
@@ -13,6 +14,8 @@ namespace PlanErfuellt
         public struct Context
         {
             public bool unstable;
+            /// <summary>Hat der Spieler das Checkboard schon einmal hochgeklappt?</summary>
+            public bool checkboardOpened;
         }
 
         /// <summary>Tritt die Lage gerade ein?</summary>
@@ -30,6 +33,9 @@ namespace PlanErfuellt
             "cryo" => s.planIdx >= cfg.machinesFixed.cryo.unlockPlanIdx,
             "ultimate" => s.planIdx >= cfg.machinesFixed.ultimate.unlockPlanIdx,
             "rooms" => s.dayNum >= 2,
+            "tasting" => s.dayNum >= 2,
+            "checkboard" => s.dayNum == 1 && !c.checkboardOpened,
+            "order" => s.pendingOrder == null && s.quota != null && (s.quota.met || s.quota.left <= cfg.tutorial.orderHintLeftSec),
             _ => false
         };
 
@@ -44,6 +50,8 @@ namespace PlanErfuellt
             "infected" => !s.infected,
             "noCloth" => s.cloths > 0 || PendingCloth(s),
             "anger" => s.anger < cfg.anger.tiers[0],
+            "checkboard" => c.checkboardOpened,
+            "order" => s.pendingOrder != null,
             _ => false
         };
 

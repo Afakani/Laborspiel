@@ -101,6 +101,8 @@ namespace PlanErfuellt
         public int quotasFailed;
         /// <summary>Verfehlte Pläne in Folge (Sibirien, D162).</summary>
         public int failStreak;
+        /// <summary>Tiere in Folge ohne Zwischenfall verarbeitet (Lohn-Serie, D223).</summary>
+        public int cleanStreak;
         /// <summary>Schritt der Einführung an Tag 1 (−1 = keine Einführung mehr).</summary>
         public int tutorialStep;
         /// <summary>Zeit im aktuellen Einführungsschritt (für Lese-Schritte).</summary>

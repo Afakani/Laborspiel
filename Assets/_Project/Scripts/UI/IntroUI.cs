@@ -6,9 +6,9 @@ namespace PlanErfuellt
 {
     /// <summary>
     /// Hauptmenü als Plakat (links dunkler Beton mit Titel, Parole und Menüzeilen, rechts der Direktor im Halbdunkel, D220):
-    /// Weiterspielen (nur mit Spielstand), Neues Spiel, Einstellungen, Beenden. „Neues Spiel“ öffnet die
-    /// Einsatzbesprechung in Seiten (ui.intro.pages: Auftrag, Ablauf, Kontrolle, Gefahren, Steuerung) mit „Weiter“
-    /// bzw. auf der letzten Seite „Für den Plan!“ (mit Einführung), „Ohne Einführung“ und „Zurück“.
+    /// Weiterspielen (nur mit Spielstand), Neues Spiel, Einstellungen, Beenden. „Neues Spiel“ startet die
+    /// Eröffnungsszene (D221): Der Direktor gibt den Auftrag Satz für Satz (ui.intro.lines), der Text läuft mit seiner
+    /// Stimme ein. „Weiter“ zeigt erst den ganzen Satz, dann den nächsten; am Ende „Für den Plan!“ (mit Einführung).
     /// </summary>
     public class IntroUI : MonoBehaviour
     {
@@ -25,7 +25,7 @@ namespace PlanErfuellt
         [SerializeField] Button settings;
         [SerializeField] Button quit;
 
-        [Header("Einsatzbesprechung")]
+        [Header("Eröffnungsszene")]
         [SerializeField] GameObject root;
         [SerializeField] TMP_Text title;
         [SerializeField] TMP_Text subtitle;
@@ -34,15 +34,22 @@ namespace PlanErfuellt
         [SerializeField] TMP_Text startLabel;
         [SerializeField] Button back;
         [SerializeField] Button startNoTutorial;
+        [SerializeField] IntroDirector speaker;
+        [SerializeField] TMP_Text controls;
+        [SerializeField] float charsPerSec = 32f;
+        [Tooltip("Pause nach Satzzeichen in s")]
+        [SerializeField] float sentencePause = 0.35f;
 
         bool shown, briefing;
-        int page;
+        int page, syllableAt;
+        float typed, pause;
 
         void Awake()
         {
             start.onClick.AddListener(() =>
             {
-                if (page < PageCount - 1) ShowPage(page + 1);
+                if (Typing) FinishLine();
+                else if (page < PageCount - 1) ShowPage(page + 1);
                 else DayCycle.Instance.StartFromIntro(true);
             });
             startNoTutorial.onClick.AddListener(() => DayCycle.Instance.StartFromIntro(false));
@@ -89,6 +96,41 @@ namespace PlanErfuellt
             // Esc in der Besprechung: zurück ins Hauptmenü
             if (shown && briefing && InputReader.PausePressed && (SettingsUI.Instance == null || !SettingsUI.Instance.IsOpen))
                 ShowBriefing(false);
+            if (shown && briefing) TypeLine(Time.unscaledDeltaTime);
+        }
+
+        bool Typing => body.maxVisibleCharacters < body.textInfo.characterCount;
+
+        /// <summary>Satz einlaufen lassen; alle paar Zeichen brummt der Direktor eine Silbe.</summary>
+        void TypeLine(float dt)
+        {
+            speaker.Speaking = Typing && pause <= 0f;
+            if (!Typing) return;
+            if (pause > 0f)
+            {
+                pause -= dt;
+                return;
+            }
+            int before = body.maxVisibleCharacters;
+            typed += dt * charsPerSec;
+            int now = Mathf.Min((int)typed, body.textInfo.characterCount);
+            for (int i = before; i < now; i++)
+            {
+                char c = body.textInfo.characterInfo[i].character;
+                if (c != '.' && c != '!' && c != '?' && c != '…') continue;
+                pause = sentencePause;
+                typed = now = i + 1;
+            }
+            body.maxVisibleCharacters = now;
+            if (now < syllableAt) return;
+            syllableAt = now + GameManager.Instance.Config.audio.grumbleCharsPerSyllable;
+            if (AudioService.Instance != null) AudioService.Instance.GrumbleSyllable();
+        }
+
+        void FinishLine()
+        {
+            body.maxVisibleCharacters = body.textInfo.characterCount;
+            speaker.Speaking = false;
         }
 
         void ShowBriefing(bool on)
@@ -99,16 +141,20 @@ namespace PlanErfuellt
             if (on) ShowPage(0);
         }
 
-        static int PageCount => GameManager.Instance.Texts.Count("ui.intro.pages");
+        static int PageCount => GameManager.Instance.Texts.Count("ui.intro.lines");
 
-        /// <summary>Eine Seite der Einsatzbesprechung: Überschrift, Text, „Weiter“ bzw. „Für den Plan!“.</summary>
+        /// <summary>Ein Satz des Direktors mit „Weiter“ bzw. „Für den Plan!“.</summary>
         void ShowPage(int p)
         {
             var t = GameManager.Instance.Texts;
             int n = PageCount;
             page = Mathf.Clamp(p, 0, n - 1);
-            subtitle.text = t.Format("ui.intro.pageOf", ("n", page + 1), ("max", n), ("title", t.Get($"ui.intro.pages[{page}].title")));
-            body.text = t.Get($"ui.intro.pages[{page}].text");
+            subtitle.text = t.Format("ui.intro.pageOf", ("n", page + 1), ("max", n));
+            body.text = t.Get($"ui.intro.lines[{page}]");
+            body.maxVisibleCharacters = 0;
+            body.ForceMeshUpdate();
+            typed = pause = 0f;
+            syllableAt = 0;
             startLabel.text = t.Get(page < n - 1 ? "ui.intro.next" : "ui.intro.start");
         }
 
@@ -130,7 +176,8 @@ namespace PlanErfuellt
             if (save != null)
                 Label(cont, t.Format("ui.intro.continue", ("day", save.state.dayNum + 1), ("plan", save.state.planIdx + 1), ("max", gm.Config.day.plans)));
 
-            title.text = t.Get("ui.intro.title");
+            title.text = t.Get("ui.signs.directorCaption");
+            controls.text = t.Get("ui.intro.controls");
             Label(back, t.Get("ui.menu.back"));
             Label(startNoTutorial, t.Get("ui.intro.startNoTutorial"));
         }

@@ -16,7 +16,24 @@ namespace PlanErfuellt.Tests
             DayLogic.StartDay(s, cfg, () => 0.5f);
             s.tutorialStep = -1;
             s.hintsOn = true;
+            s.hintsSeen.Add("checkboard");   // kommt an Tag 1 sofort, eigener Test
             return s;
+        }
+
+        [Test]
+        public void CheckboardAndOrderAreExplainedOnDayOne()
+        {
+            var s = Started();
+            s.hintsSeen.Clear();
+            Assert.AreEqual("checkboard", HintLogic.Tick(s, cfg, new HintLogic.Context(), 0.1f));
+            var opened = new HintLogic.Context { checkboardOpened = true };
+            Assert.IsNull(HintLogic.Tick(s, cfg, opened, 0.1f), "Checkboard offen: erledigt");
+            Assert.IsNull(s.hint);
+            s.quota.left = cfg.tutorial.orderHintLeftSec;
+            Assert.AreEqual("order", HintLogic.Tick(s, cfg, opened, 0.1f));
+            s.pendingOrder = new int[OrderLogic.Items];
+            HintLogic.Tick(s, cfg, opened, 0.1f);
+            Assert.IsNull(s.hint, "bestellt: erledigt");
         }
 
         [Test]
@@ -25,7 +42,8 @@ namespace PlanErfuellt.Tests
             var t = TestData.Texts();
             foreach (var h in cfg.tutorial.hints)
                 Assert.IsFalse(string.IsNullOrEmpty(t.Get("ui.tutorial.hints." + h.id)) || t.Get("ui.tutorial.hints." + h.id).StartsWith("ui."), h.id);
-            Assert.GreaterOrEqual(t.Count("ui.intro.pages"), 1, "Einsatzbesprechung vorhanden");
+            Assert.GreaterOrEqual(t.Count("ui.intro.lines"), 1, "Eröffnungsszene vorhanden");
+            Assert.AreEqual(cfg.tutorial.steps.Length, t.Count("ui.tutorial.steps"), "je Schritt ein Text");
         }
 
         [Test]

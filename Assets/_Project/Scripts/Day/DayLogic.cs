@@ -113,13 +113,13 @@ namespace PlanErfuellt
         // ---------- Lieferung ----------
 
         /// <summary>
-        /// Bezahlung einer Lieferung mit Quote (Übererfüllung). Liefert den Preis;
+        /// Bezahlung einer Lieferung mit Quote (Übererfüllung) und Lohn-Serie (StreakLogic). Liefert den Preis;
         /// newlyOver = Ware hat das Soll gerade überschritten.
         /// </summary>
         public static float Pay(GameState s, GameConfig cfg, char good, float tons, float quality, out bool newlyOver)
         {
             newlyOver = false;
-            float pay = tons * Production.PayPerTon(cfg, good);
+            float pay = tons * Production.PayPerTon(cfg, good) * StreakLogic.Factor(s, cfg);
             var q = s.quota;
             if (q != null)
             {

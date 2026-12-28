@@ -14,6 +14,8 @@ namespace PlanErfuellt
         public float sfx;
         /// <summary>Gleichzeitige Effektquellen</summary>
         public int voices;
+        /// <summary>Lautstärke der Schleife im Startbildschirm</summary>
+        public float menuVolume;
         /// <summary>Tierlaut frühestens nach s</summary>
         public float mooEveryMin;
         /// <summary>plus Zufall bis s</summary>

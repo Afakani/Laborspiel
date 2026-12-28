@@ -408,7 +408,11 @@ namespace PlanErfuellt
                     checkboardOpened = tutCheckboard
                 }, dt, events);
             // Hinweise bei erstem Auftreten (Kontrolle, Band, Not-Stopp …); neuer Hinweis klingt kurz an
-            string newHint = HintLogic.Tick(s, cfg, new HintLogic.Context { unstable = chamber != null && chamber.State == AnimalState.Unstable }, dt);
+            string newHint = HintLogic.Tick(s, cfg, new HintLogic.Context
+            {
+                unstable = chamber != null && chamber.State == AnimalState.Unstable,
+                checkboardOpened = tutCheckboard
+            }, dt);
             if (newHint != null && AudioService.Instance != null) AudioService.Instance.Play("coin", 0.8f);
             // Warnmeldungen in der Bildmitte (Wut, Zeit, Kommissar)
             string warning = WarningLogic.Tick(s, cfg);

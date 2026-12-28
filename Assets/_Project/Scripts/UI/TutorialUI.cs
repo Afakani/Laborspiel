@@ -66,6 +66,7 @@ namespace PlanErfuellt
             if (key != shownKey)
             {
                 shownKey = key;
+                lastMixHint = null;
                 if (tutorial) Fill(gm, s.tutorialStep);
                 else if (hint) FillHint(gm, s.hint);
                 else if (next != null) FillNext(gm, next);
@@ -114,21 +115,15 @@ namespace PlanErfuellt
             var reqOpt = TutorialLogic.RequiredMix(s, cfg);
             if (!reqOpt.HasValue) return;
             var req = reqOpt.Value;
+            var t = GameManager.Instance.Texts;
             string msg;
-            if (s.mixOutput != null)
-                msg = "MISCHSTATION: Fertigen Serum-Tank rechts am Auslass anklicken (Linksklick)!";
-            else if (MixingLogic.IsMixing(s))
-                msg = "MISCHSTATION: Kessel mischt … kurz warten, dann rechts den Tank nehmen.";
-            else if (s.mix.A > req.A || s.mix.B > req.B || s.mix.C > req.C)
-                msg = "MISCHSTATION: Zu viel dosiert – klicke links auf RESET und starte neu.";
-            else if (s.mix.A < req.A)
-                msg = $"MISCHSTATION: Klicke grün markierten Hebel WACHSTUM ({s.mix.A}/{req.A}) · ERTRAG ({s.mix.B}/{req.B}) · SCHUTZ ({s.mix.C}/{req.C}).";
-            else if (s.mix.B < req.B)
-                msg = $"MISCHSTATION: Klicke grün markierten Hebel ERTRAG ({s.mix.B}/{req.B}) · WACHSTUM OK · SCHUTZ ({s.mix.C}/{req.C}).";
-            else if (s.mix.C < req.C)
-                msg = $"MISCHSTATION: Klicke grün markierten Hebel SCHUTZ ({s.mix.C}/{req.C}) · WACHSTUM OK · ERTRAG OK.";
-            else
-                msg = "MISCHSTATION: Alle 3 Stoffe drin! Jetzt grün markierten Knopf MISCHEN klicken (Linksklick).";
+            if (s.mixOutput != null) msg = t.Get("ui.tutorial.mix.take");
+            else if (MixingLogic.IsMixing(s)) msg = t.Get("ui.tutorial.mix.wait");
+            else if (s.mix.A > req.A || s.mix.B > req.B || s.mix.C > req.C) msg = t.Get("ui.tutorial.mix.reset");
+            else if (s.mix.A < req.A) msg = t.Get("ui.tutorial.mix.levers[0]");
+            else if (s.mix.B < req.B) msg = t.Get("ui.tutorial.mix.levers[1]");
+            else if (s.mix.C < req.C) msg = t.Get("ui.tutorial.mix.levers[2]");
+            else msg = t.Get("ui.tutorial.mix.start");
 
             if (msg != lastMixHint)
             {

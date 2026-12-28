@@ -11,6 +11,8 @@ CLASSES = [
         F("float", "m", "Milch"), F("float", "e", "Eier"), F("float", "f", "Fleisch")]),
     ("SubstanceAmounts", "Menge je Grundstoff A/B/C.", [
         F("int", "A", "Wachstum A-17"), F("int", "B", "Laktation B-08"), F("int", "C", "Stabilität C-04")]),
+    ("PayStreakStep", "Stufe der Lohn-Serie (D223).", [
+        F("int", "animals", "ab so vielen Tieren in Folge ohne Zwischenfall"), F("float", "factor", "Lohnfaktor (1.1 = +10 %)")]),
     ("DayConfig", "Tagesablauf, Quoten und Bezahlung (GDD 7.1).", [
         F("int", "plans", "Anzahl Pläne bis Spielende"),
         F("float", "dayLengthSec", "Schichtlänge in Sekunden"),
@@ -18,6 +20,7 @@ CLASSES = [
         F("float[]", "prizes", "Prämie je Plan"),
         F("GoodsValues", "payPerTon", "SM pro Tonne"),
         F("float", "overfulfilPayBonus", "Aufschlag über Soll (0.5 = +50 %)"),
+        F("PayStreakStep[]", "payStreak", "Lohn-Serie: Stufen für fehlerfreie Tiere in Folge"),
         F("float", "lateWarningSec", "Restzeit, ab der der Bildschirmrand pulsiert"),
         F("float", "lateNoticeSec", "Restzeit, ab der eine Warnmeldung kommt (Plan noch offen)"),
         F("int[]", "standardOrder", "Lieferung ohne Bestellung (A, B, C, Gegenmittel, Wodka, Kaviar, Laken)")]),
@@ -47,6 +50,7 @@ CLASSES = [
         F("TutorialHintConfig[]", "hints", "Hinweise, Reihenfolge = Vorrang"),
         F("float", "hintInfoSec", "Anzeigedauer von Info-Hinweisen"),
         F("float", "hintMaxSec", "Höchstdauer eines Hinweises, auch wenn die Lage bleibt"),
+        F("float", "orderHintLeftSec", "Hinweis aufs Bestellen ab dieser Restzeit der Schicht (oder bei erfülltem Plan)"),
         F("int[]", "mixDose", "Pflicht-Mischung der Einführung (A, B, C)"),
         F("int", "nextStepPlans", "So viele Pläne lang (ab Plan 1) zeigt der Kasten nach der Einführung den nächsten Schritt"),
         F("TutorialNextConfig[]", "nextSteps", "Ziele der Nächster-Schritt-Hinweise")]),
@@ -252,7 +256,7 @@ CLASSES = [
         F("string", "key", "Textpfad der Meldung, z. B. ui.toasts.planMet"), F("string", "sound", "Klang-Id (Dateiname ohne Endung)")]),
     ("AudioConfig", "Ton (GDD 14, Prototyp SFX/updateAudio): Pegel, Tierlaute, Musik, Schleifen, Zuordnung zu Meldungen.", [
         F("float", "master", "Gesamtpegel (Prototyp master 0.45)"), F("float", "music", "Standard Musik 0..1"), F("float", "sfx", "Standard Effekte 0..1"),
-        F("int", "voices", "Gleichzeitige Effektquellen"),
+        F("int", "voices", "Gleichzeitige Effektquellen"), F("float", "menuVolume", "Lautstärke der Schleife im Startbildschirm"),
         F("float", "mooEveryMin", "Tierlaut frühestens nach s"), F("float", "mooEveryRand", "plus Zufall bis s"),
         F("float", "cloneVoiceDelay", "Tierlaut nach dem Klonen in s"),
         F("float", "mooBaseHz", "Grundton der Datei moo"), F("float", "mooHzPerA", "tiefer je A"), F("int", "mooWobbleFromB", "wobbelig ab B"),

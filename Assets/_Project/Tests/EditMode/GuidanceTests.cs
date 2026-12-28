@@ -40,6 +40,9 @@ namespace PlanErfuellt.Tests
         [Test]
         public void TutorialOrderIsTheRecommendation()
         {
+            // eigene Config: der Schritt „order“ gehört nicht mehr zur Standard-Einführung (D221), bleibt aber möglich
+            var cfg = UnityEngine.Object.Instantiate(TestData.Config());
+            cfg.tutorial.steps = new[] { new TutorialStepConfig { id = "order", target = "terminal" } };
             var s = Day(1);
             s.SetMoney(5000f);
             s.tutorialStep = StepIndex(cfg, "order");

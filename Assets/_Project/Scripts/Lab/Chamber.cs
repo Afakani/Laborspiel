@@ -624,6 +624,7 @@ namespace PlanErfuellt
                 GM.Toast("ui.toasts.procExploded", ToastKind.Bad);
                 S.newsFacts.Add("newsFacts.procExplosion");
                 EventBus.RaiseRisk(RiskEvent.ProcessingExplosion);
+                BreakStreak();
                 Empty();
                 return;
             }
@@ -635,6 +636,9 @@ namespace PlanErfuellt
             AudioService.Instance?.Play("steam", 1.05f, 0.65f);
             AudioService.Instance?.Play("ding", 0.95f, 0.45f);
             GM.Toast("ui.toasts.processed", ToastKind.Good, ("n", meat.ToString("0.0", German)));
+            // Lohn-Serie (D223): zählt ab dem nächsten Verkauf
+            if (StreakLogic.Add(S, Cfg) && !S.levelMode && !S.creativeMode)
+                GM.Toast("ui.toasts.streakUp", ToastKind.Good, ("n", S.cleanStreak), ("p", StreakLogic.BonusPercent(S, Cfg)));
             Records.Report(RecordLogic.Rate, stats.maxRate);
             Records.Report(RecordLogic.Meat, meat);
             if (stats.brave)
@@ -651,6 +655,12 @@ namespace PlanErfuellt
             Empty();
         }
 
+        /// <summary>Zwischenfall: Lohn-Serie endet (D223), Meldung nur, wenn eine Lohnstufe verloren geht.</summary>
+        void BreakStreak()
+        {
+            if (StreakLogic.Break(S, Cfg) && !S.levelMode && !S.creativeMode) GM.Toast("ui.toasts.streakLost", ToastKind.Bad);
+        }
+
         public Feedback NotStop()
         {
             if (!HasLivingAnimal) return Feedback.Error("ui.errors.noAnimal");
@@ -658,6 +668,7 @@ namespace PlanErfuellt
             sink = 0f;
             SetState(AnimalState.Destroy);
             GM.Toast("ui.toasts.notStop", ToastKind.Warn);
+            BreakStreak();
             EventBus.RaiseStation("destroy");
             return Feedback.Ok;
         }
@@ -740,6 +751,7 @@ namespace PlanErfuellt
                 GM.Toast("ui.toasts.clothTorn", ToastKind.Bad);
             }
             GM.Toast("ui.toasts.explosion", ToastKind.Bad);
+            BreakStreak();
             S.newsFacts.Add("newsFacts.explosion");
             EventBus.RaiseRisk(RiskEvent.Explosion);
             EventBus.RaiseExplosion();

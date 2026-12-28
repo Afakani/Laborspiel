@@ -16,6 +16,8 @@ namespace PlanErfuellt
         public float hintInfoSec;
         /// <summary>Höchstdauer eines Hinweises, auch wenn die Lage bleibt</summary>
         public float hintMaxSec;
+        /// <summary>Hinweis aufs Bestellen ab dieser Restzeit der Schicht (oder bei erfülltem Plan)</summary>
+        public float orderHintLeftSec;
         /// <summary>Pflicht-Mischung der Einführung (A, B, C)</summary>
         public int[] mixDose = new int[0];
         /// <summary>So viele Pläne lang (ab Plan 1) zeigt der Kasten nach der Einführung den nächsten Schritt</summary>
