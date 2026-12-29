@@ -9,13 +9,15 @@ namespace PlanErfuellt
     public class DirectorPoke : Interactable
     {
         const string Key0 = "ui.directorPunch.";
-        const int ArrestAt = 3;
-        const float Reach = 2.4f, AngerFirst = 15f, AngerSecond = 22f;
+        const float Reach = 2.4f;
+
+        int ArrestAt => Cfg.anger.punchArrestAt;
 
         UpperDirectorController ctrl;
         FirstPersonController player;
         ViewModelHands hands;
         int hits;
+        GameState hitState;
         bool swinging, reactionPending;
 
         public override string Key => "director.poke";
@@ -52,6 +54,7 @@ namespace PlanErfuellt
         public override void GetPrompt(out string text, out bool canUse, out float holdTime)
         {
             canUse = !swinging && !ctrl.IsDown;
+            ResetForNewGame();
             text = Texts.Get(Key0 + "prompts[" + Mathf.Clamp(hits, 0, ArrestAt - 1) + "]");
             holdTime = 0f;
         }
@@ -71,6 +74,7 @@ namespace PlanErfuellt
         void OnHit()
         {
             swinging = false;
+            ResetForNewGame();
             hits++;
             reactionPending = true;
             ctrl.KnockDown(player.transform.position);
@@ -78,20 +82,29 @@ namespace PlanErfuellt
             AudioService.Instance?.Play("director_grunt", 1.35f, 1f);
         }
 
-        /// <summary>Er steht wieder: Spruch, Wut und beim dritten Schlag die Stasi.</summary>
+        /// <summary>Neues Spiel: Die alten Schläge sind vergessen.</summary>
+        void ResetForNewGame()
+        {
+            if (hitState == State) return;
+            hitState = State;
+            hits = 0;
+        }
+
+        /// <summary>Er steht wieder: Spruch, sichtbarer Wutanfall und beim letzten Schlag die Stasi (in jedem Spielmodus, D231).</summary>
         void React()
         {
-            var s = State;
             var cfg = Cfg;
             EventBus.RaiseDirectorSpeak(Texts.Get(Key0 + "lines[" + Mathf.Clamp(hits - 1, 0, ArrestAt - 1) + "]"));
-            if (hits >= ArrestAt && !s.creativeMode)
+            if (hits >= ArrestAt)
             {
-                // Volle Wut: DayCycle ruft daraufhin die Stasi
-                s.AddAnger(cfg.anger.max, cfg);
+                hits = 0;
+                State.AddAnger(cfg.anger.max, cfg);
+                DayCycle.Instance?.CallStasi();
                 return;
             }
-            float gain = hits == 1 ? AngerFirst : AngerSecond;
-            if (!s.creativeMode) s.AddAnger(gain, cfg);
+            float gain = hits == 1 ? cfg.anger.punchFirst : cfg.anger.punchSecond;
+            State.AddAnger(gain, cfg);
+            ctrl.StartFury(cfg.anger.punchFurySec);
             EventBus.RaiseToast(hits == 1 ? Texts.Format(Key0 + "toastFirst", ("n", gain)) : Texts.Get(Key0 + "toastSecond"), ToastKind.Bad);
         }
     }

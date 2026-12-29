@@ -373,3 +373,5 @@ Stand der Umsetzung nach `09_Prompts.md`. Pro Phase ein Git-Commit „Phase N: �
 - Dunkle Propaganda-Plakate, Plan-Tafel über dem Automaten, Schlag mit Umfall-Animation (D228), 29.12., 203 Tests grün.
 - Festnahme mit Handschellen und Gang zum Tor, Minen-Szene in Sibirien, Checkboard mit TAB zurück (D229), 29.12., 209 Tests grün.
 - Umkleide: Uniform des Direktors mit vier Farben je Kleidungsstück gestalten (D230), 29.12., 209 Tests grün.
+- Schläge machen den Direktor in jedem Modus wütend und holen die Stasi, Stasi bedrohlicher, Startknopf sichtbar, Uhr steht in der Schneiderei (D231), 29.12., 213 Tests grün.
+- Zufällige Mutationen am Aussehen von Kuh und Huhn (D232), 29.12., 213 Tests grün.

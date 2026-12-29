@@ -18,7 +18,10 @@ namespace PlanErfuellt
         readonly Dictionary<string, List<AudioClip>> bank = new Dictionary<string, List<AudioClip>>();
         AudioSource[] voices;
         int nextVoice;
-        AudioSource siren, whir, announce, gramophoneSrc, ambience, menu;
+        AudioSource siren, whir, announce, gramophoneSrc, ambience, menu, dread;
+
+        /// <summary>Lautstärke des Dröhnens bei der Festnahme (0 = aus, D231).</summary>
+        public float Dread { get; set; }
         AudioLowPassFilter lowPass;
         Chamber chamber;
         Transform centrifugeT, mixingT, gramophoneT, directorT;
@@ -56,6 +59,7 @@ namespace PlanErfuellt
             gramophoneSrc = NewSource("GramophoneMusic", TrackClip(0), true);
             ambience = NewSource("HallAmbience", Clip("ambience_loop"), true);
             menu = NewSource("MenuAmbience", Clip("menu_loop"), true);
+            dread = NewSource("StasiDrone", Clip("stasi_drone_loop"), true);
             chamber = FindAnyObjectByType<Chamber>();
             var cent = FindAnyObjectByType<Centrifuge>();
             if (cent != null) centrifugeT = cent.transform;
@@ -308,6 +312,7 @@ namespace PlanErfuellt
             Loop(whir, spin, spin ? AudioLogic.WhirPitch(s.centrifuge.rpm, C) : 1f);
             Loop(ambience, play, 1f, 0.22f);
             // Startbildschirm und Eröffnungsszene: Brummen, Lampe, ferne Maschinen (D221)
+            Loop(dread, Dread > 0f, 1f, Dread);
             Loop(menu, dc != null && dc.Mode == DayMode.Intro, 1f, C.menuVolume);
 
             // Lowpass-Filter nur aktivieren, wenn Infektion oder Serum-Rausch läuft (spart DSP beim Drehen, D207)

@@ -39,6 +39,8 @@ namespace PlanErfuellt
         // Aufblähen des Rumpfs je Achse, wie im Blendshape gebacken (Builder)
         [SerializeField] Vector3 inflateAxis = Vector3.one;
 
+        [SerializeField] AnimalMutations mutations;
+
         MaterialPropertyBlock mpb;
         Quaternion spineRot, neckRot, headRot;
         Vector3 headPos, udderPos, neckPos, tailPos;
@@ -128,6 +130,7 @@ namespace PlanErfuellt
             tintK = 0f;
             wobble = Vector3.zero;
             DOTween.Kill(this);
+            if (mutations != null) mutations.ResetLook();
             if (extraK == null) return;
             for (int i = 0; i < extraK.Length; i++)
             {
@@ -217,17 +220,25 @@ namespace PlanErfuellt
             float tk = Mathf.Min(1f, dt * v.tintSmoothing);
             tint = Color.Lerp(tint, tintTarget, tk);
             tintK = Mathf.Lerp(tintK, tintTargetK, tk);
+            if (mutations != null) mutations.Tick(s, Swell, dt, t, cfg.mutations);
+            float bald = mutations != null ? mutations.BaldK : 0f;
+            var skin = Hex(cfg.mutations.baldColor);
             var emission = GlowColor * (glow * v.emissiveFactor * Pulse * GlowBoost);
             for (int i = 0; i < bodyRenderers.Length; i++)
             {
                 var r = bodyRenderers[i];
                 r.GetPropertyBlock(mpb);
-                mpb.SetColor(BaseColorId, Color.Lerp(bodyBase[i], tint, tintK));
+                mpb.SetColor(BaseColorId, Fur(i, skin, bald));
                 mpb.SetColor(EmissionId, emission);
                 r.SetPropertyBlock(mpb);
             }
-            if (kind == AnimalKind.Cow)
-                Tint(spotRenderers, Color.Lerp(Hex(v.spotColor), omega ? Hex(v.goldColor) : Hex(v.spotGlowColor), glow * v.spotGlowFactor), null);
+            // Flecken blenden zur Fellfarbe aus oder werden bunt (Mutationen); Ohren und Quaste behalten ihre Form
+            float spotsK = mutations != null ? mutations.SpotsK : 1f;
+            var spot = Hex(v.spotColor);
+            if (mutations != null && mutations.ColorK > 0f) spot = Color.Lerp(spot, Hex(cfg.mutations.spotColors[s.spotColor]), mutations.ColorK);
+            spot = Color.Lerp(spot, omega ? Hex(v.goldColor) : Hex(v.spotGlowColor), glow * v.spotGlowFactor);
+            Tint(spotRenderers, Color.Lerp(Fur(0, skin, bald), spot, spotsK), null);
+            if (spotRenderers.Length > 0) spotRenderers[0].enabled = spotsK > 0.01f;
 
             // Größe mit Auftauchen (pop) und Basismaßstab je Tierart
             float baseScale = kind == AnimalKind.Cow ? 1f : v.henScale;
@@ -305,6 +316,9 @@ namespace PlanErfuellt
                 wings[i].localRotation = wingBase[i] * Quaternion.Euler(deg, 0f, 0f);
             }
         }
+
+        /// <summary>Fellfarbe mit Serumfarbe, nackt mit Hautfarbe.</summary>
+        Color Fur(int i, Color skin, float bald) => Color.Lerp(bodyBase[i], Color.Lerp(tint, skin, bald), Mathf.Max(tintK * (1f - bald), bald * 0.9f));
 
         /// <summary>Lage eines am Rumpf hängenden Teils nach dem Aufblähen (gleiche Formel wie der Blendshape).</summary>
         Vector3 Swell(Vector3 localPos) => localPos + Vector3.Scale(localPos, inflateAxis) * infl;

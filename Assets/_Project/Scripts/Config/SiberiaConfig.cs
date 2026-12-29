@@ -18,6 +18,16 @@ namespace PlanErfuellt
         public float openSec;
         /// <summary>Direktor schreit, bevor das Tor aufgeht</summary>
         public float shoutSec;
+        /// <summary>Sie stehen reglos im offenen Tor, bevor sie losgehen</summary>
+        public float stareSec;
+        /// <summary>Hallenlicht bei der Festnahme gedimmt 0..1</summary>
+        public float darkness;
+        /// <summary>Lautstärke des Dröhnens</summary>
+        public float droneVolume;
+        /// <summary>Stummes Anstarren vor dem ersten Satz</summary>
+        public float speakAtSec;
+        /// <summary>So weit tritt der erste Mann für die Handschellen heran, in m</summary>
+        public float stepCloser;
         /// <summary>Gehtempo der Männer zum Spieler in m/s</summary>
         public float approachSpeed;
         /// <summary>Laufschritt bei langen Wegen</summary>

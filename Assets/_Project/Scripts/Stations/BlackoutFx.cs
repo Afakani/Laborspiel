@@ -24,6 +24,9 @@ namespace PlanErfuellt
 
         float cableY, cableZ;
 
+        /// <summary>Hallenlicht zusätzlich dimmen 0..1 (Festnahme, D231).</summary>
+        public float Dim { get; set; }
+
         public void Setup(Renderer main, Transform left, Transform right, Transform dLeft, Transform dRight, ParticleSystem sparkFx, Volume dark, float xMin, float xMax)
         {
             cableMain = main;
@@ -96,7 +99,7 @@ namespace PlanErfuellt
             var gm = GameManager.Instance;
             if (gm == null) return;
             bool dark = gm.State.blackoutTimer > 0f;
-            darkVolume.weight = Mathf.MoveTowards(darkVolume.weight, dark ? 1f : 0f, Time.unscaledDeltaTime * fadeSpeed);
+            darkVolume.weight = Mathf.MoveTowards(darkVolume.weight, dark ? 1f : Dim, Time.unscaledDeltaTime * (Dim > 0f ? 12f : fadeSpeed));
             // Abgerissene Enden sprühen ab und zu Funken
             if (dark && gm.Clock.DeltaTime > 0f && Random.value < gm.Clock.DeltaTime * 2f) sparks.Emit(4);
         }

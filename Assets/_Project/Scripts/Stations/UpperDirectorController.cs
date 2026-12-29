@@ -40,6 +40,7 @@ namespace PlanErfuellt
         float gruntTimer = 8f;
         float gruntAnimTimer;
         float happyTimer;
+        float furyTimer;
         float walkPhase;
         bool rageCinematic;
         Transform officerCap;
@@ -50,6 +51,17 @@ namespace PlanErfuellt
         {
             happyTimer = 3.5f;
             AudioService.Instance?.Play("ding", 0.85f, 0.7f);
+        }
+
+        /// <summary>Tobt so lange mit knallrotem Kopf und Dampf und starrt den Spieler an (nach einem Schlag, D231).</summary>
+        public void StartFury(float seconds)
+        {
+            furyTimer = seconds;
+            speakTimer = Mathf.Max(speakTimer, seconds);
+            stayTimer = Mathf.Max(stayTimer, seconds);
+            gruntTimer = 0.9f;
+            PlayGrunt(1f);
+            FindAnyObjectByType<CameraShake>()?.Add(GameManager.Instance.Config.fx.shakeBelt * 0.6f);
         }
 
         // Umfallen nach einem Schlag (D228): Kopf ruckt, er kippt nach hinten, liegt benommen da und rappelt sich auf
@@ -348,6 +360,8 @@ namespace PlanErfuellt
             }
 
             float anger01 = Mathf.Clamp01(gm.State.anger / Mathf.Max(1f, gm.Config.anger.max));
+            furyTimer = Mathf.Max(0f, furyTimer - dt);
+            if (furyTimer > 0f) anger01 = 1f;
             speakTimer = Mathf.Max(0f, speakTimer - dt);
             gruntAnimTimer = Mathf.Max(0f, gruntAnimTimer - dt);
             happyTimer = Mathf.Max(0f, happyTimer - dt);
@@ -368,7 +382,7 @@ namespace PlanErfuellt
             var delta = next - cur;
             delta.y = 0f;
             float dist = delta.magnitude;
-            bool walking = dist > 0.14f;
+            bool walking = dist > 0.14f && furyTimer <= 0f;
 
             if (walking)
             {

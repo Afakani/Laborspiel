@@ -25,5 +25,13 @@ namespace PlanErfuellt
         public float stopShoutChance;
         /// <summary>Erster zufälliger Ruf nach Spielstart</summary>
         public float startShoutDelaySec;
+        /// <summary>Wut nach dem ersten Schlag</summary>
+        public float punchFirst;
+        /// <summary>Wut nach jedem weiteren Schlag</summary>
+        public float punchSecond;
+        /// <summary>Bei diesem Schlag ruft er die Stasi</summary>
+        public int punchArrestAt;
+        /// <summary>So lange tobt er sichtbar nach einem Schlag</summary>
+        public float punchFurySec;
     }
 }

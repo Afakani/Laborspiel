@@ -122,7 +122,9 @@ CLASSES = [
         F("float[]", "shoutIntervalSec", "Abstand zufälliger Rufe [min, max]"),
         F("float", "shoutJitterSec", "Zufälliger Zuschlag auf den Rufabstand"),
         F("float", "stopShoutChance", "Wahrscheinlichkeit eines Spruchs beim NOT-STOPP"),
-        F("float", "startShoutDelaySec", "Erster zufälliger Ruf nach Spielstart")]),
+        F("float", "startShoutDelaySec", "Erster zufälliger Ruf nach Spielstart"),
+        F("float", "punchFirst", "Wut nach dem ersten Schlag"), F("float", "punchSecond", "Wut nach jedem weiteren Schlag"),
+        F("int", "punchArrestAt", "Bei diesem Schlag ruft er die Stasi"), F("float", "punchFurySec", "So lange tobt er sichtbar nach einem Schlag")]),
     ("AuthorityConfig", "Parteikontrolle (GDD 9).", [
         F("float", "max"), F("float", "base"), F("float", "lowStab"), F("float", "floating"), F("float", "glowFactor"),
         F("float", "omega"), F("float", "koloss"), F("float", "clothFactor"), F("float", "singingCow"), F("float", "contaminated"), F("float", "decay"), F("float", "explodeAdd"), F("float", "afterInspection"),
@@ -285,6 +287,9 @@ CLASSES = [
         F("float", "gateYaw", "Drehung des Tors um Y in Unity-Grad (0 = Frontwand nach -Z, -90 = linke Wand nach +X)"),
         F("float", "gateWidth"), F("float", "gateHeight"), F("float", "openSec", "Dauer, bis das Tor offen ist"),
         F("float", "shoutSec", "Direktor schreit, bevor das Tor aufgeht"),
+        F("float", "stareSec", "Sie stehen reglos im offenen Tor, bevor sie losgehen"),
+        F("float", "darkness", "Hallenlicht bei der Festnahme gedimmt 0..1"), F("float", "droneVolume", "Lautstärke des Dröhnens"),
+        F("float", "speakAtSec", "Stummes Anstarren vor dem ersten Satz"), F("float", "stepCloser", "So weit tritt der erste Mann für die Handschellen heran, in m"),
         F("float", "approachSpeed", "Gehtempo der Männer zum Spieler in m/s"), F("float", "approachMaxSpeed", "Laufschritt bei langen Wegen"),
         F("float", "approachMaxSec", "So lange darf ihr Hinweg dauern"), F("float", "stopDist", "Abstand vor dem Spieler in m"),
         F("float", "cuffAtSec", "Handschellen klicken nach"), F("float", "cuffSec", "Dauer der Festnahme"),
@@ -452,6 +457,17 @@ CLASSES = [
         F("float", "tailSwingDeg", "Schwanz: Pendeln in Grad"), F("float", "tailFreq", "Schwanz: Frequenz"),
         F("float", "kneeBendDeg", "Knie beim Laufen in Grad"),
         F("float", "shiverDeg", "Zittern des Rumpfs bei INSTABIL in Grad"), F("float", "shiverFreq", "Zittern: Frequenz")]),
+    ("MutationConfig", "Eine sichtbare Laune der Natur am Tier (D232).", [
+        F("string", "id", "Kurzname; Teile am Modell in AnimalMutations, Name in Texte_de.json unter mutations"),
+        F("string", "animal", "cow, hen oder both"),
+        F("string", "group", "Nur eine Mutation je Gruppe gleichzeitig (leer = frei)"),
+        F("int", "minA", "Nötige Dosis Wachstum im Tier"), F("int", "minB", "Nötige Dosis Laktation im Tier"), F("int", "minC", "Nötige Dosis Stabilität im Tier"),
+        F("float", "weight", "Gewicht beim Auslosen")]),
+    ("MutationsConfig", "Zufällige Veränderungen im Aussehen nach dem Sprühen, ohne Wirkung auf Werte (D232).", [
+        F("float", "rollsPerDose", "Neue Veränderungen je gesprühter Dosis (aufgerundet)"), F("int", "maxPerSpray"), F("int", "maxTotal", "Höchstzahl je Tier"),
+        F("float", "growSpeed", "Herauswachsen pro s"), F("string", "baldColor", "Haut ohne Fell oder Federn (Hex)"),
+        F("string[]", "spotColors", "Zufallsfarben für bunte Flecken (Hex)"), F("float", "flapDeg", "Zappeln von Flügeln und Beinen in Grad"), F("float", "flapFreq"),
+        F("MutationConfig[]", "items")]),
     ("LevelConfig", "Ein Level des Level-Modus (ca. 1 Minute, Ziel statt Uhr).", [
         F("string", "id", "Kurzname, z. B. cow, meat, hen, inspector, ultimate"),
         F("GoodsValues", "goal", "Ziel in Tonnen je Ware (0 = nicht verlangt)"),

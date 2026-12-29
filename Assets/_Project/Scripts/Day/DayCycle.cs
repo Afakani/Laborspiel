@@ -442,11 +442,15 @@ namespace PlanErfuellt
                 Handle(e);
                 if (Mode != DayMode.Play) return;
             }
-            if (!s.levelMode && s.anger >= cfg.anger.max)
-            {
-                SetMode(DayMode.Arrest);
-                EventBus.RaiseDirectorRageArrest();
-            }
+            if (!s.levelMode && s.anger >= cfg.anger.max) CallStasi();
+        }
+
+        /// <summary>Der Direktor ruft die Stasi (volle Wut oder zu viele Schläge): Festnahme beginnt.</summary>
+        public void CallStasi()
+        {
+            if (Mode != DayMode.Play) return;
+            SetMode(DayMode.Arrest);
+            EventBus.RaiseDirectorRageArrest();
         }
 
         void Handle(DayEvent e)

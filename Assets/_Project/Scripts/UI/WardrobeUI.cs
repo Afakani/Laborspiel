@@ -54,11 +54,14 @@ namespace PlanErfuellt
                 if (has && ColorUtility.TryParseHtmlString(Parts[row].colors[color], out var c)) fills[i].color = c;
             }
             if (WardrobeStation.Instance != null) WardrobeStation.Instance.ShowPreview(true);
+            // Beim Einkleiden vergeht keine Schichtzeit
+            GM.Clock.SetHeld(true);
         }
 
         protected override void OnClosed()
         {
             if (WardrobeStation.Instance != null) WardrobeStation.Instance.ShowPreview(false);
+            if (GM != null) GM.Clock.SetHeld(false);
         }
 
         public override void Refresh(bool force)

@@ -68,6 +68,16 @@ namespace PlanErfuellt.EditorTools
                 men[i] = LookDevStasi.Build(gate, "Stasi" + i, new Vector3(x, 0f, -Depth * 0.5f), out legsL[i], out legsR[i], i == 0);
                 men[i].localEulerAngles = new Vector3(0f, 180f, 0f);
                 men[i].localScale = Vector3.one * c.stasiScale;
+                // Kaltes Licht von unten macht aus dem Gesicht eine Fratze
+                var face = new GameObject("FaceLight").AddComponent<Light>();
+                face.transform.SetParent(men[i], false);
+                face.transform.localPosition = new Vector3(0f, 1.5f, 0.42f);
+                face.type = LightType.Point;
+                face.range = 0.9f;
+                face.intensity = 0.55f;
+                face.color = LabMaterials.Hex("#B9CBE6");
+                face.shadows = LightShadows.None;
+                face.lightmapBakeType = LightmapBakeType.Realtime;
                 men[i].gameObject.SetActive(false);
             }
 

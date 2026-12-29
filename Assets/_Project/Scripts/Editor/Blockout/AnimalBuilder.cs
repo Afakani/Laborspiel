@@ -11,7 +11,7 @@ namespace PlanErfuellt.EditorTools
     /// (Aufblähen, Atmen) und Knochen (Euter wächst). Kleine harte Teile (Augen, Hörner, Hufe, Kamm, Schnabel)
     /// hängen als eigene Meshes an den Knochen. Maße wie im Prototyp (buildCowModel/buildChickenModel), Blick in +X.
     /// </summary>
-    public static class AnimalBuilder
+    public static partial class AnimalBuilder
     {
         public const string CowPath = "Assets/_Project/Prefabs/Animals/Cow.prefab";
         public const string HenPath = "Assets/_Project/Prefabs/Animals/Hen.prefab";
@@ -288,6 +288,7 @@ namespace PlanErfuellt.EditorTools
                 neckWear = new List<Transform> { collarGo.transform },
                 bodyRenderers = bodyRenderers, spots = spots
             });
+            CowMutations(root, spine, neck, head);
             return root;
         }
 
@@ -391,6 +392,9 @@ namespace PlanErfuellt.EditorTools
             var skinMesh = SkinMesh("Hen_Skin", HenSkin, new Bounds(new Vector3(-0.05f, 1.15f, 0f), new Vector3(1.75f, 1.3f, 1.0f)), 0.014f, new List<SkinPart>(parts), boneArr, shapes);
             var skins = new List<SkinnedMeshRenderer> { SkinMesher.Renderer(t, "Skin", skinMesh, boneArr, spine, body, true) };
             var bodyRenderers = new List<Renderer> { skins[0] };
+            // Kuhflecken als dünne Schale, nur nach einer Mutation sichtbar
+            var spotMesh = SkinMesh("Hen_SkinSpots", HenSpotShell, new Bounds(new Vector3(-0.05f, 1.15f, 0f), new Vector3(1.75f, 1.3f, 1.0f)), 0.014f, new List<SkinPart>(parts), boneArr, shapes, c => HenSkin(c) > -0.012f);
+            skins.Add(SkinMesher.Renderer(t, "Spots", spotMesh, boneArr, spine, M("CowSpot", "#1C1A19", 0.15f), false));
 
             Part(head, "Comb", Vector3.zero, BuildMesh("Hen_Comb", HenComb, new Bounds(new Vector3(0f, 0.05f, 0f), new Vector3(0.5f, 0.6f, 0.2f)), 0.008f, Vector3.zero), comb, null);
             LookDevKit.Obj(head, "Beak", LookDevKit.Lathe("HenBeak", new[] { new Vector2(0.065f, 0f), new Vector2(0.06f, 0.05f), new Vector2(0.035f, 0.12f), new Vector2(0f, 0.18f) }, 16),
@@ -435,8 +439,9 @@ namespace PlanErfuellt.EditorTools
                 spine = spine, neck = neck, head = head, ears = new List<Transform>(), tail = new List<Transform> { tail }, legs = legs,
                 shins = new List<Transform>(), udder = null, extra = extra, wings = wings, skins = skins, bodyRenderers = bodyRenderers, inflAxis = HenInflAxis,
                 neckWear = new List<Transform>(),
-                spots = new List<Renderer>()
+                spots = new List<Renderer> { skins[1] }
             });
+            HenMutations(root, spine, head);
             return root;
         }
 

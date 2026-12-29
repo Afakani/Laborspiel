@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace PlanErfuellt
@@ -34,6 +35,10 @@ namespace PlanErfuellt
         public bool brave;
         /// <summary>Schon gezeigte Warnzeichen.</summary>
         public RiskWarnings warned;
+        /// <summary>Zufällige Veränderungen im Aussehen (MutationLogic, D232), nur Optik.</summary>
+        public readonly List<string> mutations = new List<string>();
+        /// <summary>Zufallsfarbe für bunte Flecken (Index in mutations.spotColors).</summary>
+        public int spotColor;
 
         /// <summary>Alles außer der Tierart zurücksetzen (Prototyp resetSubj).</summary>
         public void Reset(float eggInterval)
@@ -57,6 +62,8 @@ namespace PlanErfuellt
             eggTimer = eggInterval;
             brave = false;
             warned = RiskWarnings.None;
+            mutations.Clear();
+            spotColor = 0;
         }
 
         public bool IsUltimate => ultimate != null;

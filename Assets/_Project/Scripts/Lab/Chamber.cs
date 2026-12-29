@@ -595,6 +595,11 @@ namespace PlanErfuellt
                 var kindToast = stab < a.sprayToastBad ? ToastKind.Bad : stab < a.sprayToastWarn ? ToastKind.Warn : ToastKind.Good;
                 GM.Toast(auto ? (first ? "ui.toasts.sprayAutoNew" : "ui.toasts.sprayAuto") : first ? "ui.toasts.sprayGasNew" : "ui.toasts.sprayGas", kindToast,
                     ("name", Formula.ComboName(serum.dose, Cfg, GM.Texts)), ("stab", Formula.RoundHalfUp(stab)));
+
+                // Laune der Natur: zufällige Veränderungen im Aussehen
+                var fresh = MutationLogic.Roll(stats, serum.dose.Total, Cfg, () => Random.value);
+                if (fresh.Count > 0)
+                    GM.Toast("ui.toasts.mutation", ToastKind.Info, ("list", string.Join(", ", fresh.ConvertAll(id => GM.Texts.Get("mutations." + id)))));
             }
             S.totalDoses += serum.dose.Total;
             EventBus.RaiseSerumRackChanged();

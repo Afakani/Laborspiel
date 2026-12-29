@@ -42,6 +42,7 @@ namespace PlanErfuellt
         public PultConfig pult = new PultConfig();
         public AnimalConfig animal = new AnimalConfig();
         public AnimalVisualsConfig animalVisuals = new AnimalVisualsConfig();
+        public MutationsConfig mutations = new MutationsConfig();
         public ChamberDoorsConfig chamberDoors = new ChamberDoorsConfig();
         public ChamberFireConfig chamberFire = new ChamberFireConfig();
         public FxConfig fx = new FxConfig();
