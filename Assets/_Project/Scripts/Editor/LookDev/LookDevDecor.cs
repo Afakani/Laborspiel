@@ -21,11 +21,7 @@ namespace PlanErfuellt.EditorTools
             float xWall = r.sideWallX, zBack = -r.backWallZ, zFront = -r.frontWallZ;
             var d = BlockoutKit.Group(root, "LookDevDecor", Vector3.zero);
 
-            // Plakate: linke Wand sauber ÜBER dem gelben Seiten-Laufsteg (y = 5.65, kein Geländer-Clipping, D176)
-            Poster(d, 0, new Vector3(-xWall + 0.02f, 5.65f, -2.5f), -90f, "#D01A1A", "#F4EFE3");
-            Poster(d, 1, new Vector3(-xWall + 0.02f, 5.65f, -5.2f), -90f, "#2A2622", "#FFD24A");
-            Poster(d, 2, new Vector3(-xWall + 0.02f, 5.65f, -7.6f), -90f, "#B3121B", "#F4EFE3");
-            Poster(d, 3, new Vector3(7.2f, 5.4f, zFront - 0.03f), 0f, "#1D3A8A", "#F4EFE3");
+            Posters(d, xWall, zBack, zFront);
             CowPoster(d, new Vector3(xWall - 0.02f, 3.35f, -13.45f), 90f);
 
             // Ein Glasregal an der linken Wand (Torbereich z=-13.5..-9.5 bleibt komplett frei, D169)
@@ -50,13 +46,26 @@ namespace PlanErfuellt.EditorTools
 
         // ---------- Plakate und Schilder ----------
 
-        /// <summary>Eigenständiges Propaganda-Plakat (Poster_0..3.png aus Tools/gen_posters.py) an Messingnägeln (D227).</summary>
-        static void Poster(Transform parent, int index, Vector3 pos, float yaw, string bgHex, string fgHex)
+        /// <summary>Propaganda-Plakate (D228): fünf auf Augenhöhe dort, wo man vorbeiläuft, zwei oben an den Laufstegen.</summary>
+        public static void Posters(Transform d, float xWall, float zBack, float zFront)
+        {
+            const float eye = 2.12f;
+            Poster(d, 0, new Vector3(-11.7f, eye, zBack + 0.03f), 180f);          // Auto: neben dem Lager
+            Poster(d, 4, new Vector3(-xWall + 0.03f, eye, -8.0f), -90f);           // Urlaub: linke Wand
+            Poster(d, 5, new Vector3(7.98f, eye, zBack + 0.03f), 180f, 0.86f);     // 25 Stunden: neben dem Grammophon
+            Poster(d, 3, new Vector3(12.85f, eye + 0.1f, zBack + 0.03f), 180f);    // Teilen: neben der Kantine
+            Poster(d, 2, new Vector3(6.32f, eye, -20.6f), 90f);             // Schlaf ist Sabotage: im Schlafraum
+            Poster(d, 1, new Vector3(-xWall + 0.02f, 5.65f, -5.2f), -90f);         // Stille: linker Laufsteg
+            Poster(d, 6, new Vector3(7.2f, 5.4f, zFront - 0.03f), 0f);             // Datsche: vorderer Laufsteg
+        }
+
+        /// <summary>Plakat (Poster_i.png aus Tools/gen_posters.py) an Messingnägeln (D227).</summary>
+        static void Poster(Transform parent, int index, Vector3 pos, float yaw, float scale = 1f)
         {
             var g = BlockoutKit.Group(parent, "Poster_" + index, pos, yaw);
             var texFile = $"Poster_{index}.png";
             var picture = LookDevKit.Textured("LD_PosterArt_" + index, texFile, Color.white, 0f, 0.14f);
-            const float w = 1.38f, h = 1.90f;
+            float w = 1.38f * scale, h = 1.90f * scale;
             LookDevKit.Box(g, "Back", new Vector3(0f, 0f, 0.004f), new Vector3(w + 0.02f, h + 0.02f, 0.008f), L.SteelDark);
             LookDevKit.Plane(g, "Picture", new Vector3(0f, 0f, -0.004f), new Vector2(w, h), picture);
             foreach (var c in new[]

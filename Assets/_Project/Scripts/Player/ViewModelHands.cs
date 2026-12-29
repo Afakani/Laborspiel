@@ -18,9 +18,59 @@ namespace PlanErfuellt
 
         Vector3 rightBase, leftBase, plungerBase;
         Vector3 rightEulerBase;
+        Quaternion leftRotBase;
         float hold, thrust;
         Serum lastCarried;
         Material carriedMat;
+
+        const float PunchWindup = 0.12f, PunchHit = 0.2f, PunchHold = 0.27f, PunchEnd = 0.6f;
+        float punch = -1f;
+        bool punchLeft;
+        System.Action punchHit;
+
+        /// <summary>Faustschlag nach vorn; onHit kommt im Moment des Treffers. Mit Tank in der Hand schlägt die linke Faust.</summary>
+        public void Punch(System.Action onHit)
+        {
+            punch = 0f;
+            punchHit = onHit;
+            punchLeft = carriedTank != null && carriedTank.activeSelf;
+        }
+
+        /// <summary>Ausholen, zuschlagen, kurz stehen lassen, zurückziehen.</summary>
+        void TickPunch(float dt)
+        {
+            if (punch < 0f) return;
+            punch += dt;
+            if (punch >= PunchHit && punchHit != null)
+            {
+                var hit = punchHit;
+                punchHit = null;
+                hit();
+            }
+            float side = punchLeft ? -1f : 1f;
+            var hand = punchLeft ? leftHand : rightHand;
+            var home = punchLeft ? leftBase : rightBase;
+            var back = home + new Vector3(0.07f * side, 0.05f, -0.2f);
+            var front = new Vector3(0.02f * side, 0.1f, 0.8f);
+            // Unterarm kommt schräg von unten außen, damit man die Faust und nicht den Ärmel sieht
+            var aim = Quaternion.LookRotation(front - new Vector3(0.42f * side, -0.5f, 0.3f));
+            var rest = hand.localRotation;
+            if (punch < PunchWindup)
+                hand.localPosition = Vector3.Lerp(home, back, Mathf.SmoothStep(0f, 1f, punch / PunchWindup));
+            else if (punch < PunchHold)
+            {
+                float u = Mathf.Clamp01((punch - PunchWindup) / (PunchHit - PunchWindup));
+                hand.localPosition = Vector3.Lerp(back, front, u * u);
+                hand.localRotation = Quaternion.Slerp(rest, aim, u);
+            }
+            else
+            {
+                float u = Mathf.SmoothStep(0f, 1f, (punch - PunchHold) / (PunchEnd - PunchHold));
+                hand.localPosition = Vector3.Lerp(front, home, u);
+                hand.localRotation = Quaternion.Slerp(aim, punchLeft ? leftRotBase : Quaternion.Euler(rightEulerBase), u);
+            }
+            if (punch >= PunchEnd) punch = -1f;
+        }
 
         /// <summary>Spritzbewegung auslösen (Dauer in Sekunden).</summary>
         public void Thrust(float seconds) => thrust = Mathf.Max(thrust, seconds);
@@ -31,6 +81,7 @@ namespace PlanErfuellt
             leftBase = leftHand.localPosition;
             if (plunger != null) plungerBase = plunger.localPosition;
             rightEulerBase = rightHand.localEulerAngles;
+            leftRotBase = leftHand.localRotation;
         }
 
         void LateUpdate()
@@ -59,6 +110,8 @@ namespace PlanErfuellt
 
             var lTarget = leftBase + new Vector3(-sway, -bob + Mathf.Sin(t * 1.2f + 1f) * h.idleAmp, 0f);
             leftHand.localPosition = Vector3.Lerp(leftHand.localPosition, lTarget, k);
+
+            TickPunch(dt);
 
             if (plunger != null) plunger.localPosition = Vector3.Lerp(plunger.localPosition, plungerBase + new Vector3(0f, 0f, th * h.thrustZ * 0.27f), k);
 

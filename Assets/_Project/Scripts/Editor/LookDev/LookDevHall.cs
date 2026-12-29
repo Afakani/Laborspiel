@@ -38,9 +38,6 @@ namespace PlanErfuellt.EditorTools
             LookDevKit.Bolts(stable, new Vector3(-0.7f, 0.48f, -0.006f), new Vector3(0.7f, 0.48f, -0.006f), 2, Vector3.back, L.Brass, 0.014f);
             LookDevKit.Bolts(stable, new Vector3(-0.7f, -0.48f, -0.006f), new Vector3(0.7f, -0.48f, -0.006f), 2, Vector3.back, L.Brass, 0.014f);
 
-            // Große beleuchtete Plan-Tafel rechts neben Kammer B-12 (ersetzt das Checkboard in der Hand, D227)
-            BuildPlanBoard(hall, new Vector3(6.05f, 2.35f, zWall - 0.06f));
-
             // Warme Wandlampen über den Laufstegen und an der Wand
             BuildHaze(hall, xMax, zWall);
 
@@ -89,12 +86,14 @@ namespace PlanErfuellt.EditorTools
             TallBanner(g, new Vector3(6.6f, 5.15f, z), "ui.signs.bannerScienceTall", 180f);
             var plate = BlockoutKit.Group(g, "Slogan", new Vector3(-0.25f, 5.3f, zBack + 0.04f), 180f);
             LookDevKit.Box(plate, "Plate", new Vector3(0f, 0f, 0.01f), new Vector3(3.9f, 0.78f, 0.04f), L.RedPaint);
-            LookDevKit.Label(plate, "Text", "ui.signs.wallSlogan", new Vector3(0f, 0f, -0.02f), 3.0f, LabMaterials.CreamText);
+            LookDevKit.Label(plate, "Text", "ui.signs.wallSlogan", new Vector3(0f, 0f, -0.02f), 2.25f, LabMaterials.CreamText);
             LookDevKit.Bolts(plate, new Vector3(-1.85f, 0.3f, -0.01f), new Vector3(1.85f, 0.3f, -0.01f), 6, Vector3.back, L.Brass, 0.02f);
             LookDevKit.Bolts(plate, new Vector3(-1.85f, -0.3f, -0.01f), new Vector3(1.85f, -0.3f, -0.01f), 6, Vector3.back, L.Brass, 0.02f);
             LookDevKit.Cyl(g, "Pipe", new Vector3(0f, h - 1.3f, zBack + 0.35f), 0.18f, 2f * xMax, L.SteelDark, new Vector3(0f, 0f, 90f), true, 16);
-            foreach (var x in new[] { -xMax + 1.4f, -0.25f, 4.9f, xMax - 1.4f })
+            foreach (var x in new[] { -xMax + 1.4f, 4.9f, xMax - 1.4f })
                 WallLamp(g, new Vector3(x, 3.4f, zBack), true, 180f);
+            // Plan-Tafel über dem Verkostungs-Automaten, dem Pult gegenüber (D228); ihre Lampe ersetzt die Wandlampe
+            BuildPlanBoard(g, new Vector3(-0.25f, 3.68f, zBack + 0.06f), 180f);
         }
 
         /// <summary>Warmer Hallendunst: wenige große, sehr transparente Partikel, die langsam treiben.</summary>
@@ -323,48 +322,64 @@ namespace PlanErfuellt.EditorTools
             }
         }
 
-        /// <summary>Hohes Stoffbanner mit Emblem, Leiste oben und unten.</summary>
-        static void BuildPlanBoard(Transform parent, Vector3 pos)
+        /// <summary>Große Plan-Tafel (D227/D228): Kopfband, drei Zeilen mit Balken, Fußzeile, Lampe oben.</summary>
+        public static GameObject BuildPlanBoard(Transform parent, Vector3 pos, float yaw)
         {
-            const float w = 2.75f, h = 1.85f;
-            var g = BlockoutKit.Group(parent, "HallPlanBoard", pos);
-            var boardMat = BlockoutKit.Mat("LD_HallPlanSlate", LabMaterials.Hex("#141914"), 0f, 0.25f);
+            const float w = 3.2f, h = 1.9f, headH = 0.36f, rowH = 0.42f, pad = 0.14f;
+            var g = BlockoutKit.Group(parent, "HallPlanBoard", pos, yaw);
+            var slate = BlockoutKit.Mat("LD_HallPlanSlate", LabMaterials.Hex("#141914"), 0f, 0.25f);
+            var track = BlockoutKit.Mat("LD_HallPlanTrack", LabMaterials.Hex("#3A3D36"), 0f, 0.2f);
+            var open = BlockoutKit.Emissive("LD_HallPlanFill", LabMaterials.Hex("#C9A24A"), 0.8f, false);
+            var met = BlockoutKit.Emissive("LD_HallPlanFillMet", LabMaterials.Hex("#6FBF4F"), 0.8f, false);
             LookDevKit.Box(g, "Frame", new Vector3(0f, 0f, 0.02f), new Vector3(w + 0.14f, h + 0.14f, 0.06f), L.SteelFrame);
-            LookDevKit.Box(g, "Slate", new Vector3(0f, -0.14f, -0.005f), new Vector3(w, h - 0.30f, 0.02f), boardMat);
-            LookDevKit.Box(g, "HeaderBand", new Vector3(0f, h * 0.5f - 0.15f, -0.008f), new Vector3(w, 0.30f, 0.025f), L.RedPaint);
-            LookDevKit.Bolts(g, new Vector3(-w * 0.48f, h * 0.5f + 0.02f, -0.015f), new Vector3(w * 0.48f, h * 0.5f + 0.02f, -0.015f), 5, Vector3.back, L.Brass, 0.016f);
-            LookDevKit.Bolts(g, new Vector3(-w * 0.48f, -h * 0.5f - 0.02f, -0.015f), new Vector3(w * 0.48f, -h * 0.5f - 0.02f, -0.015f), 5, Vector3.back, L.Brass, 0.016f);
-            LookDevKit.Box(g, "LampHood", new Vector3(0f, h * 0.5f + 0.14f, -0.18f), new Vector3(1.4f, 0.07f, 0.22f), L.SteelDark, new Vector3(20f, 0f, 0f));
-            LookDevKit.Box(g, "LampStrip", new Vector3(0f, h * 0.5f + 0.11f, -0.20f), new Vector3(1.26f, 0.025f, 0.06f), L.LampBulb);
+            LookDevKit.Box(g, "Slate", new Vector3(0f, -headH * 0.5f, -0.005f), new Vector3(w, h - headH, 0.02f), slate);
+            LookDevKit.Box(g, "HeaderBand", new Vector3(0f, (h - headH) * 0.5f, -0.008f), new Vector3(w, headH, 0.025f), L.RedPaint);
+            foreach (float s in new[] { -1f, 1f })
+                LookDevKit.Bolts(g, new Vector3(-w * 0.48f, s * (h * 0.5f + 0.035f), -0.015f), new Vector3(w * 0.48f, s * (h * 0.5f + 0.035f), -0.015f), 5, Vector3.back, L.Brass, 0.016f);
+            LookDevKit.Box(g, "LampHood", new Vector3(0f, h * 0.5f + 0.12f, -0.18f), new Vector3(1.4f, 0.07f, 0.22f), L.SteelDark, new Vector3(20f, 0f, 0f));
+            LookDevKit.Box(g, "LampStrip", new Vector3(0f, h * 0.5f + 0.09f, -0.20f), new Vector3(1.26f, 0.025f, 0.06f), L.LampBulb);
 
-            var headGo = new GameObject("HeaderText");
-            headGo.transform.SetParent(g, false);
-            headGo.transform.localPosition = new Vector3(0f, h * 0.5f - 0.15f, -0.026f);
-            var head = headGo.AddComponent<TMPro.TextMeshPro>();
-            head.rectTransform.sizeDelta = new Vector2(w - 0.16f, 0.28f);
-            head.font = UiFonts.Bold;
-            head.alignment = TMPro.TextAlignmentOptions.Center;
-            head.enableAutoSizing = true;
-            head.fontSizeMin = 0.8f;
-            head.fontSizeMax = 1.9f;
-            head.color = LabMaterials.CreamText;
-            head.text = "TAGESPLAN";
+            const float inner = w - 2f * pad;
+            var head = BoardText(g, "HeaderText", new Vector3(0f, (h - headH) * 0.5f, -0.026f), new Vector2(inner, headH), 2.7f, UiFonts.Bold, TMPro.TextAlignmentOptions.Center);
+            var rows = new GameObject[3];
+            var names = new TMPro.TMP_Text[3];
+            var values = new TMPro.TMP_Text[3];
+            var tracks = new Transform[3];
+            var fills = new Transform[3];
+            var rends = new Renderer[3];
+            for (int i = 0; i < 3; i++)
+            {
+                var row = BlockoutKit.Group(g, "Row_" + i, new Vector3(0f, h * 0.5f - headH - 0.07f - rowH * (i + 0.5f), -0.02f));
+                names[i] = BoardText(row, "Name", new Vector3(-inner * 0.29f, 0.05f, 0f), new Vector2(inner * 0.42f, 0.3f), 2.9f, UiFonts.Bold, TMPro.TextAlignmentOptions.Left);
+                values[i] = BoardText(row, "Value", new Vector3(inner * 0.24f, 0.05f, 0f), new Vector2(inner * 0.52f, 0.3f), 2.9f, UiFonts.Mono, TMPro.TextAlignmentOptions.Right);
+                tracks[i] = LookDevKit.Box(row, "Track", new Vector3(0f, -0.145f, 0.004f), new Vector3(inner, 0.07f, 0.01f), track, null, false).transform;
+                var pivot = BlockoutKit.Group(row, "FillPivot", new Vector3(-inner * 0.5f, -0.145f, -0.002f));
+                rends[i] = LookDevKit.Box(pivot, "Fill", new Vector3(inner * 0.5f, 0f, 0f), new Vector3(inner, 0.07f, 0.01f), open, null, false).GetComponent<Renderer>();
+                fills[i] = pivot;
+                rows[i] = row.gameObject;
+            }
+            var foot = BoardText(g, "FooterText", new Vector3(0f, -h * 0.5f + 0.11f, -0.02f), new Vector2(inner, 0.18f), 1.5f, UiFonts.Body, TMPro.TextAlignmentOptions.Center);
+            foot.color = new Color(0.78f, 0.7f, 0.54f);
+            g.gameObject.AddComponent<HallPlanBoard>().Setup(head, foot, rows, names, values, tracks, fills, rends, open, met);
+            return g.gameObject;
+        }
 
-            var bodyGo = new GameObject("BodyText");
-            bodyGo.transform.SetParent(g, false);
-            bodyGo.transform.localPosition = new Vector3(0f, -0.16f, -0.022f);
-            var body = bodyGo.AddComponent<TMPro.TextMeshPro>();
-            body.rectTransform.sizeDelta = new Vector2(w - 0.24f, h - 0.42f);
-            body.font = UiFonts.Mono;
-            body.alignment = TMPro.TextAlignmentOptions.TopLeft;
-            body.enableAutoSizing = true;
-            body.fontSizeMin = 0.8f;
-            body.fontSizeMax = 1.75f;
-            body.lineSpacing = 14f;
-            body.color = LabMaterials.CreamText;
-            body.text = "Lade Plan ...";
-
-            g.gameObject.AddComponent<HallPlanBoard>().Setup(head, body);
+        static TMPro.TMP_Text BoardText(Transform parent, string name, Vector3 pos, Vector2 size, float maxSize, TMPro.TMP_FontAsset font, TMPro.TextAlignmentOptions align)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            var t = go.AddComponent<TMPro.TextMeshPro>();
+            t.rectTransform.sizeDelta = size;
+            t.font = font;
+            t.alignment = align;
+            t.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            t.enableAutoSizing = true;
+            t.fontSizeMin = 0.6f;
+            t.fontSizeMax = maxSize;
+            t.color = LabMaterials.CreamText;
+            t.text = "";
+            return t;
         }
 
         /// <summary>Hohes Stoffbanner mit Emblem, Leiste oben und unten – weht dezent in der Hallenluft (D227).</summary>

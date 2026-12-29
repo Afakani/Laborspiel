@@ -52,26 +52,175 @@ namespace PlanErfuellt
             AudioService.Instance?.Play("ding", 0.85f, 0.7f);
         }
 
-        /// <summary>Wütende Reaktion, wenn der Spieler den Direktor oben auf dem Geländer anboxt (D227).</summary>
-        public void OnPoked()
+        // Umfallen nach einem Schlag (D228): Kopf ruckt, er kippt nach hinten, liegt benommen da und rappelt sich auf
+        const float ReelSec = 0.14f, FallSec = 0.5f, LieSec = 2.4f, RiseSec = 1.0f, BodyLength = 2.7f, CapFlySec = 0.8f;
+        const int StarCount = 5;
+        float downT = -1f;
+        bool landed;
+        Vector3 fallDir, downFrom, downTo, capFrom, capTo;
+        Quaternion capBaseRot;
+        Transform[] stars;
+        Material starMat;
+
+        /// <summary>Liegt er gerade am Boden (Schlag bis wieder aufgestanden)?</summary>
+        public bool IsDown => downT >= 0f;
+
+        /// <summary>Faustschlag getroffen: Er fällt vom Spieler weg, immer längs des Laufstegs und nie über das Geländer.</summary>
+        public void KnockDown(Vector3 attacker)
         {
-            speakTimer = 4.8f;
-            gruntAnimTimer = 1.2f;
+            if (IsDown || rageCinematic) return;
+            var away = transform.position - attacker;
+            bool front = transform.position.z > 2.8f;
+            fallDir = front ? new Vector3(away.x >= 0f ? 1f : -1f, 0f, 0f) : new Vector3(0f, 0f, away.z >= 0f ? 1f : -1f);
+            downFrom = downTo = transform.position;
+            if (front) downTo.x = Mathf.Clamp(downTo.x + fallDir.x * BodyLength, -13.6f, 11.5f) - fallDir.x * BodyLength;
+            else downTo.z = Mathf.Clamp(downTo.z + fallDir.z * BodyLength, -15.2f, 4.6f) - fallDir.z * BodyLength;
+            downT = 0f;
+            landed = false;
+            if (officerCap != null)
+            {
+                capFrom = officerCap.position;
+                capTo = downTo + fallDir * (BodyLength + 0.55f) + Vector3.up * 0.06f;
+                officerCap.SetParent(transform.parent, true);
+            }
+        }
+
+        void RestoreCap()
+        {
+            if (officerCap == null || head == null) return;
+            officerCap.SetParent(head, false);
+            officerCap.localPosition = capBasePos;
+            officerCap.localRotation = capBaseRot;
+            officerCap.localScale = Vector3.one;
+        }
+
+        void StopDown()
+        {
+            if (downT < 0f) return;
+            downT = -1f;
+            RestoreCap();
+            ShowStars(false);
+            body.localPosition = Vector3.zero;
+            body.localRotation = Quaternion.identity;
             stayTimer = Mathf.Max(stayTimer, 5f);
+        }
+
+        void TickDown(float dt)
+        {
+            downT += dt;
+            float fallEnd = ReelSec + FallSec, lieEnd = fallEnd + LieSec, end = lieEnd + RiseSec;
+            if (downT >= end) { StopDown(); return; }
+
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(-fallDir), Mathf.Min(1f, dt * 16f));
+            transform.position = Vector3.Lerp(downFrom, downTo, Mathf.Clamp01(downT / fallEnd));
+
+            float pitch, limp, kick = 0f, headX = -20f, headZ = 0f;
+            if (downT < ReelSec)
+            {
+                float u = downT / ReelSec;
+                pitch = -10f * u; limp = u * 0.3f; headX = -38f * u;
+            }
+            else if (downT < fallEnd)
+            {
+                float u = (downT - ReelSec) / FallSec;
+                pitch = Mathf.Lerp(-10f, -88f, u * u); limp = Mathf.Lerp(0.3f, 1f, u); kick = u * 40f; headX = -38f + 26f * u;
+            }
+            else if (downT < lieEnd)
+            {
+                if (!landed)
+                {
+                    landed = true;
+                    AudioService.Instance?.Play("boom", 1.6f, 0.45f);
+                    FindAnyObjectByType<CameraShake>()?.Add(GameManager.Instance.Config.fx.shakeBelt * 0.5f);
+                }
+                float t = downT - fallEnd;
+                pitch = -88f + Mathf.Abs(Mathf.Sin(t * 11f)) * 9f * Mathf.Exp(-t * 5f);
+                limp = 1f;
+                kick = 40f * Mathf.Exp(-t * 4f) + (Mathf.Sin(t * 9f) > 0.8f ? 7f : 0f);
+                headX = -8f; headZ = Mathf.Sin(t * 3.2f) * 16f;
+            }
+            else
+            {
+                float u = Mathf.SmoothStep(0f, 1f, (downT - lieEnd) / RiseSec);
+                pitch = -88f * (1f - u); limp = 1f - u; kick = Mathf.Sin(u * Mathf.PI) * 45f;
+                headZ = Mathf.Sin(u * 18f) * 8f * (1f - u);
+                if (u > 0.55f && officerCap != null && officerCap.parent != head) { RestoreCap(); AudioService.Instance?.Play("click", 0.7f, 0.6f); }
+            }
+
+            // Drehpunkt sind die Füße; im Liegen hebt ihn der Bauchumfang vom Gitter ab
+            body.localEulerAngles = new Vector3(pitch, 0f, 0f);
+            body.localPosition = new Vector3(0f, 0.42f * Mathf.Clamp01(-pitch / 88f), 0f);
+            if (armL != null) armL.localEulerAngles = new Vector3(-25f * limp, 0f, Mathf.Lerp(12f, -78f, limp));
+            if (armR != null) armR.localEulerAngles = new Vector3(-25f * limp, 0f, Mathf.Lerp(-12f, 78f, limp));
+            if (legL != null) legL.localEulerAngles = new Vector3(-kick, 0f, -8f * limp);
+            if (legR != null) legR.localEulerAngles = new Vector3(-kick * 0.6f, 0f, 8f * limp);
+            if (head != null) head.localEulerAngles = new Vector3(headX, 0f, headZ);
+            if (mouth != null) mouth.localScale = new Vector3(1.1f, 3f, 1f);
+
+            // Die Mütze fliegt im Bogen davon und bleibt liegen, bis er sie wieder aufsetzt
+            if (officerCap != null && officerCap.parent != head)
+            {
+                float c = Mathf.Clamp01(downT / CapFlySec);
+                officerCap.position = Vector3.Lerp(capFrom, capTo, c) + Vector3.up * (Mathf.Sin(c * Mathf.PI) * 0.9f);
+                officerCap.rotation = Quaternion.LookRotation(-fallDir) * Quaternion.Euler(-540f * c, 0f, 0f) * Quaternion.Euler(c >= 1f ? 180f : 0f, 0f, 0f);
+            }
+
+            bool dizzy = downT >= fallEnd && downT < lieEnd + RiseSec * 0.7f;
+            ShowStars(dizzy);
+            if (dizzy && head != null)
+                for (int i = 0; i < StarCount; i++)
+                {
+                    float a = downT * 4.5f + i * Mathf.PI * 2f / StarCount;
+                    stars[i].position = head.position + new Vector3(Mathf.Cos(a) * 0.5f, 0.5f + Mathf.Sin(a * 2f) * 0.05f, Mathf.Sin(a) * 0.5f);
+                    stars[i].rotation = Quaternion.Euler(0f, downT * 200f, 45f);
+                }
+        }
+
+        /// <summary>Kreisende goldene Sternchen über dem Kopf (kleine gekreuzte Würfel, einmalig erzeugt).</summary>
+        void ShowStars(bool on)
+        {
+            if (stars == null)
+            {
+                if (!on || skinMat == null) return;
+                starMat = new Material(skinMat);
+                var gold = new Color(1f, 0.78f, 0.25f);
+                starMat.SetColor("_BaseColor", gold);
+                starMat.EnableKeyword("_EMISSION");
+                starMat.SetColor("_EmissionColor", gold * 1.2f);
+                stars = new Transform[StarCount];
+                for (int i = 0; i < StarCount; i++)
+                {
+                    stars[i] = new GameObject("DizzyStar").transform;
+                    stars[i].SetParent(transform, true);
+                    foreach (float roll in new[] { 0f, 45f })
+                    {
+                        var part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                        Destroy(part.GetComponent<Collider>());
+                        part.transform.SetParent(stars[i], false);
+                        part.transform.localEulerAngles = new Vector3(0f, 0f, roll);
+                        part.transform.localScale = new Vector3(0.09f, 0.09f, 0.03f);
+                        part.GetComponent<Renderer>().sharedMaterial = starMat;
+                    }
+                }
+            }
+            foreach (var s in stars)
+                if (s.gameObject.activeSelf != on) s.gameObject.SetActive(on);
+        }
+
+        void OnDestroy()
+        {
+            if (skinMat != null) Destroy(skinMat);
+            if (starMat != null) Destroy(starMat);
         }
 
         /// <summary>Stellt den Direktor für die Wut-Cutscene vorn ans Geländer und dreht ihn voll auf (D194).</summary>
         public Vector3 StartRageCinematic()
         {
+            StopDown();
             rageCinematic = true;
             transform.position = Spots[0];
             transform.rotation = Quaternion.Euler(0f, 180f, 0f);
             speakTimer = 10f;
-            if (officerCap == null && head != null)
-            {
-                officerCap = head.Find("OfficerCap");
-                if (officerCap != null) capBasePos = officerCap.localPosition;
-            }
             return transform.position;
         }
 
@@ -105,6 +254,12 @@ namespace PlanErfuellt
                 skinMat = new Material(skinRenderers[0].sharedMaterial);
                 foreach (var r in skinRenderers)
                     if (r != null) r.sharedMaterial = skinMat;
+            }
+            if (head != null) officerCap = head.Find("OfficerCap");
+            if (officerCap != null)
+            {
+                capBasePos = officerCap.localPosition;
+                capBaseRot = officerCap.localRotation;
             }
             transform.position = Spots[0];
         }
@@ -171,6 +326,12 @@ namespace PlanErfuellt
                     head.localEulerAngles = new Vector3(10f, Mathf.Sin(rt * 48f) * 7f, Mathf.Cos(rt * 36f) * 3f);
                 if (officerCap != null)
                     officerCap.localPosition = capBasePos + new Vector3(0f, Mathf.Abs(Mathf.Sin(rt * 14f)) * 0.09f, 0f);
+                return;
+            }
+
+            if (IsDown)
+            {
+                TickDown(dt);
                 return;
             }
 

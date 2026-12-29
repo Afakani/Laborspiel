@@ -370,3 +370,4 @@ Stand der Umsetzung nach `09_Prompts.md`. Pro Phase ein Git-Commit „Phase N: �
 - Falsche Meldungen (Baumodus, Fleisch übererfüllt) entfernt, Soll als Kopie (D224), 28.12., 202 Tests grün.
 - Bestellterminal umgebaut: eine Liste für morgen, jederzeit änderbar (D225), 29.12., 203 Tests grün.
 - Wandplakat „Planwirtschaft“ (Kuh mit fünf Beinen) neben der Kantine, „Fünfjahrplan“ vereinheitlicht (D226), 29.12., 203 Tests grün.
+- Dunkle Propaganda-Plakate, Plan-Tafel über dem Automaten, Schlag mit Umfall-Animation (D228), 29.12., 203 Tests grün.

@@ -139,8 +139,8 @@
         "say": "Sprühen Sie, Genosse! Für das Volk!"
       },
       {
-        "step": "Milch läuft. Mit TAB schaust du auf dein Checkboard. Für Fleisch (ab Plan 3): WEITER-Hebel.",
-        "say": "Schau auf dein Checkboard, Genosse! Der Plan wartet nicht."
+        "step": "Milch läuft. Was noch fehlt, steht auf der großen Plan-Tafel hinter dir. Für Fleisch (ab Plan 3): WEITER-Hebel.",
+        "say": "Schau auf die Plan-Tafel, Genosse! Der Plan wartet nicht."
       },
       {
         "step": "(Abschluss)",
@@ -210,6 +210,69 @@
     "ZUSAMMEN|FÜR DEN|PLAN",
     "MEHR NAHRUNG · STÄRKERE MENSCHEN · HELLERE ZUKUNFT",
     "ACHTUNG · MUTAGENE STOFFE · NICHT TRINKEN"
+  ],
+  "posterArt": [
+    {
+      "head": [
+        "SCHUFTE",
+        "DICH KAPUTT!"
+      ],
+      "sub": "Der Direktor braucht ein drittes Auto."
+    },
+    {
+      "head": [
+        "STILLE",
+        "IST",
+        "STÄRKE"
+      ],
+      "sub": "KEIN WORT ZUM KOMMISSAR",
+      "top": "VERTRAULICH · SEKTOR B-12",
+      "stamp": "GEHEIM"
+    },
+    {
+      "head": [
+        "SCHLAF IST",
+        "SABOTAGE"
+      ],
+      "sub": "Müde? Dann blinzeln Sie leiser."
+    },
+    {
+      "head": [
+        "WIR TEILEN",
+        "ALLES"
+      ],
+      "sub": "Gerecht. Geprüft. Aufgegessen.",
+      "labels": [
+        "PARTEI",
+        "DU"
+      ]
+    },
+    {
+      "head": [
+        "ENDLICH",
+        "URLAUB"
+      ],
+      "sub": "Er gab alles. Wir nahmen es.",
+      "labels": [
+        "HELD DER",
+        "ARBEIT",
+        "PLAN: 104 %"
+      ]
+    },
+    {
+      "head": [
+        "DER TAG HAT",
+        "25 STUNDEN"
+      ],
+      "sub": "Beschluss des Zentralkomitees"
+    },
+    {
+      "head": [
+        "DEIN RÜCKEN,",
+        "UNSERE DATSCHE"
+      ],
+      "sub": "Danke für dein freiwilliges Kreuz."
+    }
   ],
   "posterCow": {
     "title": "PLANWIRTSCHAFT",
@@ -428,7 +491,7 @@
       "meterQuality": "QUALITÄT",
       "meterStability": "STABILITÄT",
       "subtitleSpeaker": "DIREKTOR: ",
-      "controls": "W A S D laufen · Shift sprinten · Maus drehen · Leertaste springen · Linksklick: Bedienen/Aufheben · 1–6/Rad: Inventar · TAB: Checkboard · G: Gegenmittel · L: Logbuch · M: Ton · P: Pause",
+      "controls": "W A S D laufen · Shift sprinten · Maus drehen · Leertaste springen · Linksklick: Bedienen/Aufheben · 1–6/Rad: Inventar · G: Gegenmittel · L: Logbuch · M: Ton · P: Pause",
       "chipSerums": "Seren im Regal",
       "chipAntidote": "Gegenmittel",
       "pauseHint": "P oder Esc: weiter",
@@ -470,7 +533,7 @@
       "spraySerum": "Am Pult den Serum-Tank per Linksklick einsetzen und am PC sprühen.",
       "mixSerum": "An der Mischstation (links) ein Serum mischen und den Tank per Linksklick aufnehmen.",
       "meatOnlyProc": "Fleisch gibt es über den WEITER-Hebel am Pult zur Verarbeitung.",
-      "buildPump": "TAB drücken: Checkboard hochhalten, um den aktuellen Plan zu prüfen.",
+      "buildPump": "Die Plan-Tafel über dem Verkostungs-Automaten zeigt, was für den Plan noch fehlt.",
       "default": "Mehr Stoff = mehr Ertrag, aber weniger Stabilität. C-04 stabilisiert."
     },
     "prompts": {
@@ -905,7 +968,7 @@
       "startNoTutorial": "Ohne Einführung",
       "next": "Weiter →",
       "pageOf": "{n}/{max}",
-      "controls": "WASD laufen · Maus umsehen · Linksklick benutzen\nTAB Checkboard · P Pause",
+      "controls": "WASD laufen · Maus umsehen · Linksklick benutzen\nP Pause",
       "lines": [
         "Sie sind also der neue Genosse Biochemiker. Ihr Vorgänger wurde … versetzt. Nach Sibirien.",
         "Die Partei verlangt Milch, Eier und Fleisch. Fünf Pläne. Sie klonen die Tiere, Sie mischen das Serum, Sie liefern.",
@@ -956,6 +1019,31 @@
         "build": "Baumodus",
         "mute": "Ton aus/an"
       }
+    },
+    "hallBoard": {
+      "title": "PLAN {n}/{max}  ·  TAG {d}",
+      "titleMet": "PLAN {n}/{max}  ·  ERFÜLLT",
+      "idle": "NOCH KEIN PLAN",
+      "milk": "MILCH",
+      "eggs": "EIER",
+      "meat": "FLEISCH",
+      "value": "{cur} / {goal} t",
+      "streak": "LOHN-SERIE: {n} Tiere",
+      "streakBonus": "LOHN-SERIE: {n} Tiere  ·  LOHN +{p} %"
+    },
+    "directorPunch": {
+      "prompts": [
+        "Direktor schlagen (riskant!)",
+        "Direktor NOCHMAL schlagen (sehr riskant!)",
+        "Direktor zum 3. Mal schlagen (STASI-GEFAHR!)"
+      ],
+      "lines": [
+        "GENOSSE! HÄNDE WEG VON DER PARTEIFÜHRUNG!",
+        "NOCH EINMAL UND ICH RUFE PERSÖNLICH DIE STASI!",
+        "DAS WAR'S! STASI! AB NACH SIBIRIEN!"
+      ],
+      "toastFirst": "Der Direktor ist empört! (+{n} Wut)",
+      "toastSecond": "Der Direktor kocht vor Wut! Noch einmal und die Stasi kommt!"
     },
     "signs": {
       "chamber": "KAMMER B-12",
@@ -1095,7 +1183,7 @@
         "ultimate": "Goldene Seren: 2-3-5 oder 4-1-4 mischen, bei GRÜN zentrifugieren, dann einfrieren.",
         "rooms": "Hinten liegen Lager, Kantine, Umkleide und Schlafraum. Schau dich um.",
         "inspectionSoon": "Gleich kommt der KOMMISSAR! Geh seitlich an die KAMMER und halte ein LAKEN bereit.",
-        "checkboard": "Mit TAB klappst du dein CHECKBOARD hoch. Dort steht, was für den Plan noch fehlt.",
+        "checkboard": "Auf der PLAN-TAFEL hinter dem Pult steht, was für den Plan noch fehlt.",
         "order": "Für morgen ist nichts bestellt. Geh ins LAGER ans TERMINAL, sonst kommt nur die Standardlieferung.",
         "tasting": "Am VERKOSTUNGSAUTOMATEN kannst du ein Serum selbst trinken. Die Nebenwirkungen vergehen. Meistens."
       },
