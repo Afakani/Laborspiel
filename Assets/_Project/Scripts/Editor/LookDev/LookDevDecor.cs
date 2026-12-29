@@ -50,23 +50,22 @@ namespace PlanErfuellt.EditorTools
 
         // ---------- Plakate und Schilder ----------
 
-        /// <summary>Papierplakat mit Rahmenlinie, Emblem, Schlagzeile und Unterzeile (posters[i]), an Messingnägeln.</summary>
+        /// <summary>Eigenständiges Propaganda-Plakat (Poster_0..3.png aus Tools/gen_posters.py) an Messingnägeln (D227).</summary>
         static void Poster(Transform parent, int index, Vector3 pos, float yaw, string bgHex, string fgHex)
         {
-            var bg = LabMaterials.Hex(bgHex);
-            var fg = LabMaterials.Hex(fgHex);
-            var g = BlockoutKit.Group(parent, "Poster", pos, yaw);
-            var paper = LookDevKit.Textured("LD_Poster_" + bgHex.TrimStart('#'), "Paper.png", Color.Lerp(bg, bg * 1.25f, 0.5f), 0f, 0.15f);
-            var line = BlockoutKit.Mat("LD_PosterLine_" + fgHex.TrimStart('#'), fg, 0f, 0.15f);
-            const float w = 1.3f, h = 1.8f;
-            LookDevKit.Box(g, "Paper", Vector3.zero, new Vector3(w, h, 0.01f), paper);
-            Frame(g, w - 0.12f, h - 0.12f, 0.025f, -0.007f, line);
-            var emblem = LookDevKit.Textured("LD_PosterEmblem_" + fgHex.TrimStart('#'), "EmblemCream.png", fg * 1.1f, 0f, 0.2f, 0f, true);
-            LookDevKit.Plane(g, "Emblem", new Vector3(0f, 0.5f, -0.008f), new Vector2(0.62f, 0.62f), emblem);
-            var head = Text(g, "Head", new Vector3(0f, -0.2f, -0.009f), new Vector2(w - 0.24f, 0.8f), 2.4f, fg);
-            var sub = Text(g, "Sub", new Vector3(0f, -0.73f, -0.009f), new Vector2(w - 0.24f, 0.16f), 0.75f, fg);
-            g.gameObject.AddComponent<PosterText>().Setup($"{PosterKey}[{index}]", head, sub, BlockoutKit.Texts.Get($"{PosterKey}[{index}]"), false);
-            foreach (var c in new[] { new Vector3(-w * 0.5f + 0.05f, h * 0.5f - 0.05f, -0.01f), new Vector3(w * 0.5f - 0.05f, h * 0.5f - 0.05f, -0.01f) })
+            var g = BlockoutKit.Group(parent, "Poster_" + index, pos, yaw);
+            var texFile = $"Poster_{index}.png";
+            var picture = LookDevKit.Textured("LD_PosterArt_" + index, texFile, Color.white, 0f, 0.14f);
+            const float w = 1.38f, h = 1.90f;
+            LookDevKit.Box(g, "Back", new Vector3(0f, 0f, 0.004f), new Vector3(w + 0.02f, h + 0.02f, 0.008f), L.SteelDark);
+            LookDevKit.Plane(g, "Picture", new Vector3(0f, 0f, -0.004f), new Vector2(w, h), picture);
+            foreach (var c in new[]
+            {
+                new Vector3(-w * 0.5f + 0.05f, h * 0.5f - 0.05f, -0.008f),
+                new Vector3(w * 0.5f - 0.05f, h * 0.5f - 0.05f, -0.008f),
+                new Vector3(-w * 0.5f + 0.05f, -h * 0.5f + 0.05f, -0.008f),
+                new Vector3(w * 0.5f - 0.05f, -h * 0.5f + 0.05f, -0.008f)
+            })
                 LookDevKit.Cyl(g, "Nail", c, 0.012f, 0.01f, L.Brass, new Vector3(90f, 0f, 0f), true, 8);
         }
 

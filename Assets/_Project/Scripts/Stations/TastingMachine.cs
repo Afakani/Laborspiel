@@ -157,15 +157,11 @@ namespace PlanErfuellt
                 return;
             }
 
-            // Schritt 1: Serum aus dem Inventar in den Automaten einfüllen -> Shake wird ausgegeben
+            // Serum-Tank bleibt beim Probieren im Inventar erhalten – es wird nur eine kleine Probe gezapft (D227)
             if (PultTankLogic.SelectedSerum(State) == null && State.serums.Count > 0)
                 State.selectedSerum = 0;
             var serum = PultTankLogic.SelectedSerum(State);
             if (serum == null) return;
-
-            if (!State.creativeMode && State.selectedSerum >= 0 && State.selectedSerum < State.serums.Count)
-                State.serums.RemoveAt(State.selectedSerum);
-            EventBus.RaiseSerumRackChanged();
 
             FindCupVisuals();
             dispensedSerum = serum;

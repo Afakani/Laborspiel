@@ -70,8 +70,7 @@ namespace PlanErfuellt.EditorTools
             BuildFist(left, skin, -1f);
             BlockoutKit.Cyl(left, "Armband", new Vector3(0f, 0f, -0.1f), 0.066f, 0.05f, LabMaterials.PropRedBright, false, new Vector3(90f, 0f, 0f));
 
-            // Physisches Checkboard (Klemmbrett) für TAB (D177)
-            BuildClipboard(vm);
+            // Checkboard in der Hand entfernt zugunsten der großen Plan-Tafel in der Halle (D227)
 
             // Hände werfen und empfangen keine Schatten, damit sie nicht flackern
             foreach (var r in vm.GetComponentsInChildren<MeshRenderer>(true))

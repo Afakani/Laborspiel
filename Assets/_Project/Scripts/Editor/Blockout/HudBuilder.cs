@@ -221,9 +221,8 @@ namespace PlanErfuellt.EditorTools
         static void BuildInventoryBar(GameObject hudRoot)
         {
             const int count = PultTankLogic.SlotCount;
-            const float slotW = 84f, slotH = 74f, gap = 14f, clipW = 164f, clipGap = 26f;
-            float slotsW = count * slotW + (count - 1) * gap;
-            float totalW = slotsW + clipGap + clipW;
+            const float slotW = 84f, slotH = 74f, gap = 14f;
+            float totalW = count * slotW + (count - 1) * gap;
             var bar = Rect("InventoryBar", hudRoot.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 66f), new Vector2(totalW + 36f, slotH + 26f));
             var bg = bar.gameObject.AddComponent<Image>();
             bg.color = new Color(0.06f, 0.05f, 0.04f, 0.84f);
@@ -249,17 +248,9 @@ namespace PlanErfuellt.EditorTools
                 labels[i] = lbl;
             }
 
-            // Rechts neben dem Inventar: CHECKBOARD-Feld mit Taste TAB darunter (D177)
-            float clipX = x0 + (count - 1) * (slotW + gap) + slotW * 0.5f + clipGap + clipW * 0.5f;
-            var clipFrame = Img("CheckboardSlot", bar, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(clipX, 0f), new Vector2(clipW, slotH), new Color(0.28f, 0.31f, 0.28f, 0.9f));
-            var clipInner = Img("Inner", clipFrame.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Panel);
-            clipInner.rectTransform.offsetMin = new Vector2(3f, 3f);
-            clipInner.rectTransform.offsetMax = new Vector2(-3f, -3f);
-            Text("Name", clipInner.rectTransform, "CHECKBOARD", 16, Cream, new Vector2(0f, 12f), new Vector2(134f, 24f));
-            Text("Key", clipInner.rectTransform, "[TAB]", 17, Gold, new Vector2(0f, -15f), new Vector2(134f, 24f));
-
+            // Nur noch die 6 Serum-Slots zentriert – Checkboard entfällt zugunsten der großen Plan-Tafel in der Halle (D227)
             var view = hudRoot.AddComponent<InventoryBarView>();
-            view.Setup(bar.gameObject, frames, swatches, labels, clipFrame);
+            view.Setup(bar.gameObject, frames, swatches, labels, null);
         }
 
         static TextMeshProUGUI Text(string name, Transform parent, string text, float size, Color color, Vector2 pos, Vector2 box)

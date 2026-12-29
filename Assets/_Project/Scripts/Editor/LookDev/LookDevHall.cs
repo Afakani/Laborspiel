@@ -38,6 +38,9 @@ namespace PlanErfuellt.EditorTools
             LookDevKit.Bolts(stable, new Vector3(-0.7f, 0.48f, -0.006f), new Vector3(0.7f, 0.48f, -0.006f), 2, Vector3.back, L.Brass, 0.014f);
             LookDevKit.Bolts(stable, new Vector3(-0.7f, -0.48f, -0.006f), new Vector3(0.7f, -0.48f, -0.006f), 2, Vector3.back, L.Brass, 0.014f);
 
+            // Große beleuchtete Plan-Tafel rechts neben Kammer B-12 (ersetzt das Checkboard in der Hand, D227)
+            BuildPlanBoard(hall, new Vector3(6.05f, 2.35f, zWall - 0.06f));
+
             // Warme Wandlampen über den Laufstegen und an der Wand
             BuildHaze(hall, xMax, zWall);
 
@@ -321,15 +324,62 @@ namespace PlanErfuellt.EditorTools
         }
 
         /// <summary>Hohes Stoffbanner mit Emblem, Leiste oben und unten.</summary>
+        static void BuildPlanBoard(Transform parent, Vector3 pos)
+        {
+            const float w = 2.75f, h = 1.85f;
+            var g = BlockoutKit.Group(parent, "HallPlanBoard", pos);
+            var boardMat = BlockoutKit.Mat("LD_HallPlanSlate", LabMaterials.Hex("#141914"), 0f, 0.25f);
+            LookDevKit.Box(g, "Frame", new Vector3(0f, 0f, 0.02f), new Vector3(w + 0.14f, h + 0.14f, 0.06f), L.SteelFrame);
+            LookDevKit.Box(g, "Slate", new Vector3(0f, -0.14f, -0.005f), new Vector3(w, h - 0.30f, 0.02f), boardMat);
+            LookDevKit.Box(g, "HeaderBand", new Vector3(0f, h * 0.5f - 0.15f, -0.008f), new Vector3(w, 0.30f, 0.025f), L.RedPaint);
+            LookDevKit.Bolts(g, new Vector3(-w * 0.48f, h * 0.5f + 0.02f, -0.015f), new Vector3(w * 0.48f, h * 0.5f + 0.02f, -0.015f), 5, Vector3.back, L.Brass, 0.016f);
+            LookDevKit.Bolts(g, new Vector3(-w * 0.48f, -h * 0.5f - 0.02f, -0.015f), new Vector3(w * 0.48f, -h * 0.5f - 0.02f, -0.015f), 5, Vector3.back, L.Brass, 0.016f);
+            LookDevKit.Box(g, "LampHood", new Vector3(0f, h * 0.5f + 0.14f, -0.18f), new Vector3(1.4f, 0.07f, 0.22f), L.SteelDark, new Vector3(20f, 0f, 0f));
+            LookDevKit.Box(g, "LampStrip", new Vector3(0f, h * 0.5f + 0.11f, -0.20f), new Vector3(1.26f, 0.025f, 0.06f), L.LampBulb);
+
+            var headGo = new GameObject("HeaderText");
+            headGo.transform.SetParent(g, false);
+            headGo.transform.localPosition = new Vector3(0f, h * 0.5f - 0.15f, -0.026f);
+            var head = headGo.AddComponent<TMPro.TextMeshPro>();
+            head.rectTransform.sizeDelta = new Vector2(w - 0.16f, 0.28f);
+            head.font = UiFonts.Bold;
+            head.alignment = TMPro.TextAlignmentOptions.Center;
+            head.enableAutoSizing = true;
+            head.fontSizeMin = 0.8f;
+            head.fontSizeMax = 1.9f;
+            head.color = LabMaterials.CreamText;
+            head.text = "TAGESPLAN";
+
+            var bodyGo = new GameObject("BodyText");
+            bodyGo.transform.SetParent(g, false);
+            bodyGo.transform.localPosition = new Vector3(0f, -0.16f, -0.022f);
+            var body = bodyGo.AddComponent<TMPro.TextMeshPro>();
+            body.rectTransform.sizeDelta = new Vector2(w - 0.24f, h - 0.42f);
+            body.font = UiFonts.Mono;
+            body.alignment = TMPro.TextAlignmentOptions.TopLeft;
+            body.enableAutoSizing = true;
+            body.fontSizeMin = 0.8f;
+            body.fontSizeMax = 1.75f;
+            body.lineSpacing = 14f;
+            body.color = LabMaterials.CreamText;
+            body.text = "Lade Plan ...";
+
+            g.gameObject.AddComponent<HallPlanBoard>().Setup(head, body);
+        }
+
+        /// <summary>Hohes Stoffbanner mit Emblem, Leiste oben und unten – weht dezent in der Hallenluft (D227).</summary>
         static void TallBanner(Transform parent, Vector3 pos, string key, float yaw = 0f)
         {
             const float w = 2.1f, hgt = 5.4f;
             var g = BlockoutKit.Group(parent, "TallBanner", pos, yaw);
-            LookDevKit.Box(g, "Cloth", Vector3.zero, new Vector3(w, hgt, 0.02f), L.BannerRed);
             LookDevKit.Cyl(g, "TopBar", new Vector3(0f, hgt * 0.5f + 0.05f, -0.02f), 0.05f, w + 0.3f, L.Brass, new Vector3(0f, 0f, 90f), true, 12);
-            LookDevKit.Cyl(g, "BottomBar", new Vector3(0f, -hgt * 0.5f - 0.03f, -0.02f), 0.04f, w + 0.1f, L.SteelDark, new Vector3(0f, 0f, 90f), true, 12);
-            LookDevKit.Plane(g, "Emblem", new Vector3(0f, hgt * 0.5f - 0.95f, -0.015f), new Vector2(1.35f, 1.35f), L.EmblemCream);
-            LookDevKit.Label(g, "Text", key, new Vector3(0f, -0.55f, -0.015f), 4.6f, LabMaterials.CreamText);
+            var pivot = BlockoutKit.Group(g, "SwayPivot", new Vector3(0f, hgt * 0.5f, 0f));
+            pivot.gameObject.AddComponent<BannerSway>();
+            LookDevKit.Box(pivot, "Cloth", new Vector3(0f, -hgt * 0.5f, 0f), new Vector3(w, hgt, 0.02f), L.BannerRed, null, false);
+            LookDevKit.Cyl(pivot, "BottomBar", new Vector3(0f, -hgt - 0.03f, -0.02f), 0.04f, w + 0.1f, L.SteelDark, new Vector3(0f, 0f, 90f), false, 12);
+            var emb = LookDevKit.Plane(pivot, "Emblem", new Vector3(0f, -0.95f, -0.015f), new Vector2(1.35f, 1.35f), L.EmblemCream);
+            BlockoutKit.SetStatic(emb, false);
+            LookDevKit.Label(pivot, "Text", key, new Vector3(0f, -hgt * 0.5f - 0.55f, -0.015f), 4.6f, LabMaterials.CreamText);
         }
 
         /// <summary>Käfiglampe an der Wand mit warm leuchtendem Kolben und gebackenem Licht.</summary>

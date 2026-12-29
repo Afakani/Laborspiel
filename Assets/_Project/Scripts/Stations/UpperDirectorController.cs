@@ -52,6 +52,14 @@ namespace PlanErfuellt
             AudioService.Instance?.Play("ding", 0.85f, 0.7f);
         }
 
+        /// <summary>Wütende Reaktion, wenn der Spieler den Direktor oben auf dem Geländer anboxt (D227).</summary>
+        public void OnPoked()
+        {
+            speakTimer = 4.8f;
+            gruntAnimTimer = 1.2f;
+            stayTimer = Mathf.Max(stayTimer, 5f);
+        }
+
         /// <summary>Stellt den Direktor für die Wut-Cutscene vorn ans Geländer und dreht ihn voll auf (D194).</summary>
         public Vector3 StartRageCinematic()
         {

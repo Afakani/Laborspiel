@@ -160,6 +160,7 @@ namespace PlanErfuellt.EditorTools
 
             root.gameObject.AddComponent<UpperDirectorController>().Setup(
                 body, head, armL, armR, legL, legR, browL, browR, mouth, vein.gameObject, steam, skinRenderers);
+            root.gameObject.AddComponent<DirectorPoke>();
         }
     }
 }

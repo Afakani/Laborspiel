@@ -34,7 +34,7 @@ namespace PlanErfuellt
             "ultimate" => s.planIdx >= cfg.machinesFixed.ultimate.unlockPlanIdx,
             "rooms" => s.dayNum >= 2,
             "tasting" => s.dayNum >= 2,
-            "checkboard" => s.dayNum == 1 && !c.checkboardOpened,
+            "checkboard" => false,
             "order" => s.pendingOrder == null && s.quota != null && (s.quota.met || s.quota.left <= cfg.tutorial.orderHintLeftSec),
             _ => false
         };
