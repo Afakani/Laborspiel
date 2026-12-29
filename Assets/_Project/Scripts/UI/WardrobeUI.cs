@@ -82,7 +82,9 @@ namespace PlanErfuellt
         void Choose(int row, int color)
         {
             if (!RoomLogic.SetOutfit(GM.State, Parts[row], color)) return;
-            comment.text = GM.Texts.Get("ui.hud.subtitleSpeaker") + GM.Texts.Get($"ui.wardrobe.parts.{Parts[row].id}.comments[{color}]");
+            string line = GM.Texts.Get($"ui.wardrobe.parts.{Parts[row].id}.comments[{color}]");
+            comment.text = GM.Texts.Get("ui.hud.subtitleSpeaker") + line;
+            AudioService.Instance?.SpeakDirector(line, false);
             EventBus.RaiseStation("wardrobe");
             Refresh(true);
         }

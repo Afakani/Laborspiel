@@ -140,7 +140,8 @@ namespace PlanErfuellt
                 {
                     step++;
                     overlay.Say(gm.Texts.Get("ui.hud.subtitleSpeaker") + gm.Texts.Get("siberia.mine.director"));
-                    AudioService.Instance?.Play("director_grunt", 1f, 0.8f);
+                    var audio = AudioService.Instance;
+                    if (audio != null && audio.SpeakDirector(gm.Texts.Get("siberia.mine.director"), false) <= 0f) audio.Play("director_grunt", 1f, 0.8f);
                 }
             }
 

@@ -50,6 +50,8 @@ Keine Fremdquellen.
 |---|---|---|---|
 | Piper (Sprachausgabe), Version 2023.11.14-2 | github.com/rhasspy/piper (Michael Hansen) | MIT | Nur Werkzeug zum Erzeugen der WAVs, nicht im Projekt |
 | Stimme „Thorsten“ (de_DE-thorsten-medium) | huggingface.co/rhasspy/piper-voices; Datensatz Thorsten-Voice (Thorsten Müller) | Datensatz CC0, Modell MIT | Gesprochene Durchsagen und Stasi-Sätze, verarbeitet (tiefer, Lautsprecher-Klang bzw. Nachhall, Gong) |
+| Stimme „Thorsten emotional“ (de_DE-thorsten_emotional-medium) | huggingface.co/rhasspy/piper-voices; Datensatz Thorsten-Voice (Thorsten Müller) | Datensatz CC0 | Sätze des Direktors, verarbeitet (tiefer, rauer, Raumhall) |
+| piper-tts 1.9.3 (Sprachausgabe) | github.com/OHF-voice/piper1-gpl | GPL-3.0-or-later | Nur Werkzeug zum Erzeugen der WAVs, nicht im Projekt |
 
 ## Bibliotheken
 

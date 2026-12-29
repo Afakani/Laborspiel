@@ -53,6 +53,14 @@ namespace PlanErfuellt
             return list;
         }
 
+        /// <summary>Alle Texte unterhalb eines Pfads mit ihrem vollen Pfad.</summary>
+        public IEnumerable<(string path, string text)> AllUnder(string path)
+        {
+            if (root.SelectToken(path) is JContainer c)
+                foreach (var t in c.DescendantsAndSelf())
+                    if (t.Type == JTokenType.String) yield return (t.Path, (string)t);
+        }
+
         /// <summary>Anzahl der Einträge einer Liste beliebiger Art (z. B. Nachrichten-Objekte), 0 wenn keine Liste.</summary>
         public int Count(string path) => root.SelectToken(path) is JArray arr ? arr.Count : 0;
 

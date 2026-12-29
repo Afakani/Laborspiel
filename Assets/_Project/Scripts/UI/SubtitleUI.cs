@@ -29,16 +29,18 @@ namespace PlanErfuellt
             EventBus.AnnounceLine -= OnAnnounce;
         }
 
-        void OnSpeak(string line) => Show("ui.hud.subtitleSpeaker", line);
+        void OnSpeak(string line) =>
+            Show("ui.hud.subtitleSpeaker", line, AudioService.Instance != null ? AudioService.Instance.SpeechLength(line) : 0f);
         void OnRadio(string line) => Show("ui.hud.radioSpeaker", line);
         void OnAnnounce(string line) => Show("ui.hud.announceSpeaker", line);
 
-        void Show(string speakerKey, string line)
+        /// <summary>spokenSec = Länge der Aufnahme: So lange bleibt der Untertitel mindestens stehen.</summary>
+        void Show(string speakerKey, string line, float spokenSec = 0f)
         {
             var gm = GameManager.Instance;
             var ui = gm.Config.ui;
             text.text = gm.Texts.Get(speakerKey) + line;
-            left = Mathf.Max(ui.subtitleMinSec, line.Length * ui.subtitlePerChar);
+            left = Mathf.Max(ui.subtitleMinSec, line.Length * ui.subtitlePerChar, spokenSec);
             root.SetActive(true);
         }
 

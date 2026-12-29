@@ -17,8 +17,10 @@ namespace PlanErfuellt
             public Transform[] show = new Transform[0];
             /// <summary>Teile, die dafür verschwinden.</summary>
             public Renderer[] hide = new Renderer[0];
-            /// <summary>Teile zappeln (Flügel, Beine auf dem Rücken).</summary>
-            public bool flap;
+            /// <summary>Teile bewegen sich: Anteil am Ausschlag (0 = still), Tempo und Versatz von Teil zu Teil.</summary>
+            public float flap;
+            public float flapSpeed = 1f;
+            public float flapPhase = Mathf.PI;
 
             [NonSerialized] public float k;
             [NonSerialized] public Vector3[] pos, scale;
@@ -36,6 +38,11 @@ namespace PlanErfuellt
         public float SpotsK { get; private set; }
         /// <summary>0..1: bunte statt normale Fleckenfarbe.</summary>
         public float ColorK { get; private set; }
+
+        /// <summary>0..1: Fell schillert durch alle Farben.</summary>
+        public float RainbowK { get; private set; }
+        /// <summary>Faktor für die Kopfgröße (Riesenkopf, Schrumpfkopf).</summary>
+        public float HeadScale { get; private set; } = 1f;
 
         public void Setup(Look[] list, Transform spineBone, bool hasSpots)
         {
@@ -65,7 +72,8 @@ namespace PlanErfuellt
         /// <summary>Neues Tier: alles sofort zurück auf normal.</summary>
         public void ResetLook()
         {
-            BaldK = ColorK = 0f;
+            BaldK = ColorK = RainbowK = 0f;
+            HeadScale = 1f;
             SpotsK = spotted ? 1f : 0f;
             foreach (var l in looks)
             {
@@ -84,6 +92,10 @@ namespace PlanErfuellt
             BaldK = Mathf.MoveTowards(BaldK, bald ? 1f : 0f, step);
             SpotsK = Mathf.MoveTowards(SpotsK, spots ? 1f : 0f, step);
             ColorK = Mathf.MoveTowards(ColorK, colored ? 1f : 0f, step);
+            RainbowK = Mathf.MoveTowards(RainbowK, s.mutations.Contains("rainbow") ? 1f : 0f, step);
+            float head = s.mutations.Contains("bigHead") ? c.bigHeadScale : s.mutations.Contains("tinyHead") ? c.tinyHeadScale : 1f;
+            HeadScale = Mathf.MoveTowards(HeadScale, head, step);
+            float body = Mathf.Max(1f, spine.localScale.z * swell(Vector3.forward).z);
             foreach (var l in looks)
             {
                 bool on = s.mutations.Contains(l.id);
@@ -97,7 +109,13 @@ namespace PlanErfuellt
                     if (tr.gameObject.activeSelf != l.k > 0f) tr.gameObject.SetActive(l.k > 0f);
                     tr.localScale = l.scale[i] * Mathf.Max(0.001f, e);
                     if (tr.parent == spine) tr.localPosition = swell(l.pos[i]);
-                    if (l.flap) tr.localRotation = Quaternion.Euler(Mathf.Sin(t * c.flapFreq + i * Mathf.PI) * c.flapDeg, 0f, 0f) * l.rot[i];
+                    else if (tr.parent == transform)
+                    {
+                        // Teile, die auf dem Boden stehen (Spinnenbeine), wachsen von dort aus mit dem Körper mit
+                        tr.localPosition = l.pos[i] * body;
+                        tr.localScale *= body;
+                    }
+                    if (l.flap > 0f) tr.localRotation = Quaternion.Euler(Mathf.Sin(t * c.flapFreq * l.flapSpeed + i * l.flapPhase) * c.flapDeg * l.flap, 0f, 0f) * l.rot[i];
                 }
                 foreach (var r in l.hide) r.enabled = l.k < 0.35f;
             }

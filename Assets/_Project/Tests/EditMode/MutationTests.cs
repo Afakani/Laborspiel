@@ -64,7 +64,7 @@ namespace PlanErfuellt.Tests
         [Test]
         public void PrefabsKnowEveryLook()
         {
-            var onlyColor = new HashSet<string> { "noSpots", "spots", "colorSpots", "bald" };
+            var onlyColor = new HashSet<string> { "noSpots", "spots", "colorSpots", "bald", "rainbow", "bigHead", "tinyHead" };
             foreach (var (path, animal) in new[] { ("Assets/_Project/Prefabs/Animals/Cow.prefab", "cow"), ("Assets/_Project/Prefabs/Animals/Hen.prefab", "hen") })
             {
                 var so = new SerializedObject(AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponent<AnimalMutations>());

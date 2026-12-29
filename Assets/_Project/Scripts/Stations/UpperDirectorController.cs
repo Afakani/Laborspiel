@@ -281,13 +281,14 @@ namespace PlanErfuellt
         void OnEnable() => EventBus.DirectorSpeak += OnSpeak;
         void OnDisable() => EventBus.DirectorSpeak -= OnSpeak;
 
-        void OnSpeak(string _)
+        void OnSpeak(string line)
         {
-            speakTimer = 4.2f;
+            float spoken = AudioService.Instance != null ? AudioService.Instance.SpeechLength(line) : 0f;
+            speakTimer = spoken > 0f ? spoken : 4.2f;
             if (spotIdx == 3) spotIdx = 2;
             var gm = GameManager.Instance;
             float anger01 = gm != null && gm.State != null ? Mathf.Clamp01(gm.State.anger / Mathf.Max(1f, gm.Config.anger.max)) : 0f;
-            PlayGrunt(anger01);
+            if (spoken <= 0f) PlayGrunt(anger01);
         }
 
         void PlayGrunt(float anger01)

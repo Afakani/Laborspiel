@@ -44,6 +44,7 @@ namespace PlanErfuellt
         FirstPersonController player;
         ViewModelHands hands;
         UpperDirectorController director;
+        float shoutSec;
         CanvasGroup hud;
 
         SiberiaConfig C => GameManager.Instance.Config.siberia;
@@ -118,7 +119,10 @@ namespace PlanErfuellt
             if (director != null && rage) director.StartRageCinematic();
             string line = Texts.Get(rage ? "siberia.directorRage" : "siberia.director");
             overlay.Say(Texts.Get("ui.hud.subtitleSpeaker") + line);
-            AudioService.Instance?.Play("director_grunt", 1.12f, 1f);
+            // Erst ausreden lassen, dann geht das Licht aus
+            float voiceSec = AudioService.Instance != null ? AudioService.Instance.SpeakDirector(line, false) : 0f;
+            shoutSec = Mathf.Max(C.shoutSec, voiceSec);
+            if (voiceSec <= 0f) AudioService.Instance?.Play("director_grunt", 1.12f, 1f);
             Enter(Phase.Shout);
         }
 
@@ -151,9 +155,9 @@ namespace PlanErfuellt
             var look = director != null && rage ? director.transform.position + Vector3.up * 1.7f : GatePoint(1.6f);
             player.EscortTick(path.At(0f), 0f, dt, look, 4f);
             // Das Licht flackert und bricht ein, noch bevor das Tor aufgeht
-            float dying = Mathf.Clamp01((t - C.shoutSec * 0.45f) / (C.shoutSec * 0.55f));
+            float dying = Mathf.Clamp01((t - shoutSec * 0.45f) / (shoutSec * 0.55f));
             Dim(dying <= 0f ? 0f : Mathf.PerlinNoise(t * 14f, 3f) < 0.35f + dying * 0.4f ? C.darkness : 0.1f);
-            if (t < C.shoutSec) return;
+            if (t < shoutSec) return;
             Dim(C.darkness);
             if (AudioService.Instance != null) AudioService.Instance.Dread = C.droneVolume;
             overlay.Say("");

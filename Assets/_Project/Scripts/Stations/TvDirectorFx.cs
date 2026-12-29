@@ -75,7 +75,9 @@ namespace PlanErfuellt
             slogan.rectTransform.sizeDelta = new Vector2(1.5f, 2.8f);
             slogan.textWrappingMode = TMPro.TextWrappingModes.Normal;
             slogan.text = line;
-            if (rig != null) rig.Speak(speakLeft);
+            float spoken = AudioService.Instance != null ? AudioService.Instance.SpeechLength(line) : 0f;
+            speakLeft = Mathf.Max(speakLeft, spoken);
+            if (rig != null) rig.Speak(spoken > 0f ? spoken : speakLeft);
         }
 
         void Update()

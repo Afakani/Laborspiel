@@ -52,7 +52,7 @@ namespace PlanErfuellt
         int growA = -1;
         Vector3[] legPos;
         Color[] bodyBase;
-        Color tint = Color.white;
+        Color tint = Color.white, rainbow;
         // Wabbeln nach dem Wachsen: Abweichung je Achse vom gleichmäßigen Maßstab
         Vector3 wobble;
 
@@ -223,6 +223,7 @@ namespace PlanErfuellt
             if (mutations != null) mutations.Tick(s, Swell, dt, t, cfg.mutations);
             float bald = mutations != null ? mutations.BaldK : 0f;
             var skin = Hex(cfg.mutations.baldColor);
+            rainbow = Color.HSVToRGB(Mathf.Repeat(t * cfg.mutations.rainbowFreq, 1f), cfg.mutations.rainbowSat, 0.9f);
             var emission = GlowColor * (glow * v.emissiveFactor * Pulse * GlowBoost);
             for (int i = 0; i < bodyRenderers.Length; i++)
             {
@@ -249,7 +250,7 @@ namespace PlanErfuellt
             for (int i = 0; i < legs.Length; i++) legs[i].localPosition = new Vector3(legPos[i].x * body * stretch, legPos[i].y, legPos[i].z);
             if (head != null)
             {
-                float h = headGrow / grow;
+                float h = headGrow / grow * (mutations != null ? mutations.HeadScale : 1f);
                 head.localScale = new Vector3(h / stretch, h, h);
             }
 
@@ -317,8 +318,12 @@ namespace PlanErfuellt
             }
         }
 
-        /// <summary>Fellfarbe mit Serumfarbe, nackt mit Hautfarbe.</summary>
-        Color Fur(int i, Color skin, float bald) => Color.Lerp(bodyBase[i], Color.Lerp(tint, skin, bald), Mathf.Max(tintK * (1f - bald), bald * 0.9f));
+        /// <summary>Fellfarbe mit Serumfarbe, nackt mit Hautfarbe, als Mutation in Regenbogenfarben.</summary>
+        Color Fur(int i, Color skin, float bald)
+        {
+            var c = Color.Lerp(bodyBase[i], Color.Lerp(tint, skin, bald), Mathf.Max(tintK * (1f - bald), bald * 0.9f));
+            return mutations != null ? Color.Lerp(c, rainbow, mutations.RainbowK) : c;
+        }
 
         /// <summary>Lage eines am Rumpf hängenden Teils nach dem Aufblähen (gleiche Formel wie der Blendshape).</summary>
         Vector3 Swell(Vector3 localPos) => localPos + Vector3.Scale(localPos, inflateAxis) * infl;

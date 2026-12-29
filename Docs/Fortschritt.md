@@ -375,3 +375,5 @@ Stand der Umsetzung nach `09_Prompts.md`. Pro Phase ein Git-Commit „Phase N: �
 - Umkleide: Uniform des Direktors mit vier Farben je Kleidungsstück gestalten (D230), 29.12., 209 Tests grün.
 - Schläge machen den Direktor in jedem Modus wütend und holen die Stasi, Stasi bedrohlicher, Startknopf sichtbar, Uhr steht in der Schneiderei (D231), 29.12., 213 Tests grün.
 - Zufällige Mutationen am Aussehen von Kuh und Huhn (D232), 29.12., 213 Tests grün.
+- Mutationen extremer: 17 neue, vorhandene größer, mehr auf einmal (D233), 29.12., 213 Tests grün.
+- Stimme des Kommissars: 93 Sätze gesprochen, eigene Aufnahmen möglich (D234), Spinnenbeine wachsen mit, 29.12., 217 Tests grün.

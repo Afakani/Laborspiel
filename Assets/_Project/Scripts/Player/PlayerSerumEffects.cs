@@ -105,7 +105,7 @@ namespace PlanErfuellt
             if (fx.ultimate) AudioService.Instance?.Play("fanfare", 1.05f, 0.75f);
             if (fx.effA >= 3 && shake != null) shake.Add(0.55f);
             if (fx.directorScold)
-                EventBus.RaiseDirectorSpeak("GENOSSE! NICHT AUF DEN HALLENBODEN!");
+                EventBus.RaiseDirectorSpeak(GameManager.Instance.Texts.Get("director.floor"));
         }
 
         public void ClearImmediate()

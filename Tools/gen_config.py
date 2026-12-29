@@ -259,6 +259,8 @@ CLASSES = [
     ("AudioConfig", "Ton (GDD 14, Prototyp SFX/updateAudio): Pegel, Tierlaute, Musik, Schleifen, Zuordnung zu Meldungen.", [
         F("float", "master", "Gesamtpegel (Prototyp master 0.45)"), F("float", "music", "Standard Musik 0..1"), F("float", "sfx", "Standard Effekte 0..1"),
         F("int", "voices", "Gleichzeitige Effektquellen"), F("float", "menuVolume", "Lautstärke der Schleife im Startbildschirm"),
+        F("float", "directorVoiceVolume", "Stimme des Direktors: Lautstärke"), F("float", "directorVoiceBlend", "Stimme: 0 überall gleich laut, 1 nur räumlich"),
+        F("float", "directorVoiceDuck", "Stimme: Anteil während einer Durchsage"),
         F("float", "mooEveryMin", "Tierlaut frühestens nach s"), F("float", "mooEveryRand", "plus Zufall bis s"),
         F("float", "cloneVoiceDelay", "Tierlaut nach dem Klonen in s"),
         F("float", "mooBaseHz", "Grundton der Datei moo"), F("float", "mooHzPerA", "tiefer je A"), F("int", "mooWobbleFromB", "wobbelig ab B"),
@@ -466,7 +468,8 @@ CLASSES = [
     ("MutationsConfig", "Zufällige Veränderungen im Aussehen nach dem Sprühen, ohne Wirkung auf Werte (D232).", [
         F("float", "rollsPerDose", "Neue Veränderungen je gesprühter Dosis (aufgerundet)"), F("int", "maxPerSpray"), F("int", "maxTotal", "Höchstzahl je Tier"),
         F("float", "growSpeed", "Herauswachsen pro s"), F("string", "baldColor", "Haut ohne Fell oder Federn (Hex)"),
-        F("string[]", "spotColors", "Zufallsfarben für bunte Flecken (Hex)"), F("float", "flapDeg", "Zappeln von Flügeln und Beinen in Grad"), F("float", "flapFreq"),
+        F("string[]", "spotColors", "Zufallsfarben für bunte Flecken (Hex)"), F("float", "rainbowFreq", "Farbwechsel des Regenbogenfells in Runden pro s"), F("float", "rainbowSat", "Sättigung 0..1"),
+        F("float", "bigHeadScale", "Riesenkopf"), F("float", "tinyHeadScale", "Schrumpfkopf"), F("float", "flapDeg", "Zappeln von Flügeln und Beinen in Grad"), F("float", "flapFreq"),
         F("MutationConfig[]", "items")]),
     ("LevelConfig", "Ein Level des Level-Modus (ca. 1 Minute, Ziel statt Uhr).", [
         F("string", "id", "Kurzname, z. B. cow, meat, hen, inspector, ultimate"),

@@ -16,6 +16,12 @@ namespace PlanErfuellt
         public int voices;
         /// <summary>Lautstärke der Schleife im Startbildschirm</summary>
         public float menuVolume;
+        /// <summary>Stimme des Direktors: Lautstärke</summary>
+        public float directorVoiceVolume;
+        /// <summary>Stimme: 0 überall gleich laut, 1 nur räumlich</summary>
+        public float directorVoiceBlend;
+        /// <summary>Stimme: Anteil während einer Durchsage</summary>
+        public float directorVoiceDuck;
         /// <summary>Tierlaut frühestens nach s</summary>
         public float mooEveryMin;
         /// <summary>plus Zufall bis s</summary>

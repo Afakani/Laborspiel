@@ -42,7 +42,7 @@ namespace PlanErfuellt
 
         bool shown, briefing;
         int page, syllableAt;
-        float typed, pause;
+        float typed, pause, spokenRate;
 
         void Awake()
         {
@@ -91,6 +91,7 @@ namespace PlanErfuellt
                 {
                     menuRoot.SetActive(false);
                     root.SetActive(false);
+                    AudioService.Instance?.StopDirector();
                 }
             }
             // Esc in der Besprechung: zurück ins Hauptmenü
@@ -104,8 +105,16 @@ namespace PlanErfuellt
         /// <summary>Satz einlaufen lassen; alle paar Zeichen brummt der Direktor eine Silbe.</summary>
         void TypeLine(float dt)
         {
-            speaker.Speaking = Typing && pause <= 0f;
+            bool talking = AudioService.Instance != null && AudioService.Instance.DirectorTalking;
+            speaker.Speaking = talking || Typing && pause <= 0f && spokenRate <= 0f;
             if (!Typing) return;
+            // Mit Stimme (D234): Der Text läuft im Tempo der Aufnahme mit
+            if (spokenRate > 0f)
+            {
+                typed += dt * spokenRate;
+                body.maxVisibleCharacters = Mathf.Min((int)typed, body.textInfo.characterCount);
+                return;
+            }
             if (pause > 0f)
             {
                 pause -= dt;
@@ -139,6 +148,7 @@ namespace PlanErfuellt
             menuRoot.SetActive(!on);
             root.SetActive(on);
             if (on) ShowPage(0);
+            else AudioService.Instance?.StopDirector();
         }
 
         static int PageCount => GameManager.Instance.Texts.Count("ui.intro.lines");
@@ -155,6 +165,8 @@ namespace PlanErfuellt
             body.ForceMeshUpdate();
             typed = pause = 0f;
             syllableAt = 0;
+            float sec = AudioService.Instance != null ? AudioService.Instance.SpeakDirector(t.Get($"ui.intro.lines[{page}]"), false) : 0f;
+            spokenRate = sec > 0f ? body.textInfo.characterCount / sec : 0f;
             startLabel.text = t.Get(page < n - 1 ? "ui.intro.next" : "ui.intro.start");
         }
 

@@ -18,7 +18,8 @@ namespace PlanErfuellt
         readonly Dictionary<string, List<AudioClip>> bank = new Dictionary<string, List<AudioClip>>();
         AudioSource[] voices;
         int nextVoice;
-        AudioSource siren, whir, announce, gramophoneSrc, ambience, menu, dread;
+        AudioSource siren, whir, announce, gramophoneSrc, ambience, menu, dread, speech;
+        DirectorVoice directorVoice;
 
         /// <summary>Lautstärke des Dröhnens bei der Festnahme (0 = aus, D231).</summary>
         public float Dread { get; set; }
@@ -56,6 +57,7 @@ namespace PlanErfuellt
             siren = NewSource("Siren", Clip("siren_loop"), true);
             whir = NewSource("Whir", Clip("whir_loop"), true);
             announce = NewSource("Announce", null, false);
+            speech = NewSource("DirectorVoice", null, false);
             gramophoneSrc = NewSource("GramophoneMusic", TrackClip(0), true);
             ambience = NewSource("HallAmbience", Clip("ambience_loop"), true);
             menu = NewSource("MenuAmbience", Clip("menu_loop"), true);
@@ -222,6 +224,45 @@ namespace PlanErfuellt
             return clip.length;
         }
 
+        DirectorVoice Lines => directorVoice ??= new DirectorVoice(GM.Texts);
+
+        /// <summary>Spricht der Direktor gerade hörbar (D234)?</summary>
+        public bool DirectorTalking => speech != null && speech.isPlaying;
+
+        /// <summary>Länge der Aufnahme zu einem Satz des Direktors in s, 0 = keine vorhanden.</summary>
+        public float SpeechLength(string line)
+        {
+            var clip = Lines.Clip(line);
+            return clip != null ? clip.length : 0f;
+        }
+
+        /// <summary>
+        /// Der Direktor spricht den Satz (ein neuer Satz unterbricht den alten). inHall = er steht oben auf dem Laufsteg,
+        /// sonst ohne Raumklang (Szenen, Menüs). Gibt die Länge in s zurück, 0 = keine Aufnahme.
+        /// </summary>
+        public float SpeakDirector(string line, bool inHall)
+        {
+            if (speech == null) return 0f;
+            speech.Stop();
+            var clip = Lines.Clip(line);
+            if (clip == null) return 0f;
+            if (inHall && directorT != null)
+                Configure3D(speech, directorT.position + Vector3.up * 1.6f, C.directorVoiceBlend, 6f, 40f);
+            else speech.spatialBlend = 0f;
+            speech.clip = clip;
+            speech.volume = SpeechLevel;
+            speech.Play();
+            return clip.length;
+        }
+
+        public void StopDirector()
+        {
+            if (speech != null) speech.Stop();
+        }
+
+        /// <summary>Während einer Hallen-Durchsage spricht er leiser.</summary>
+        float SpeechLevel => Mathf.Clamp01(Level(false) * C.directorVoiceVolume) * (announce.isPlaying ? C.directorVoiceDuck : 1f);
+
         /// <summary>Laut des Tiers in der Kammer: Muhen (tiefer mit A, wobbelig bei B ≥ 2 / Ultimativ) bzw. Gackern.</summary>
         void AnimalVoice(float delay) => AnimalVoice(delay, 1f, false);
 
@@ -244,6 +285,7 @@ namespace PlanErfuellt
 
         void Grumble(string text)
         {
+            if (SpeakDirector(text, true) > 0f) return;
             float anger = GM.State.anger;
             int n = AudioLogic.GrumbleCount(text, C);
             bool hasDir = directorT != null;
@@ -305,6 +347,8 @@ namespace PlanErfuellt
             bool play = dc != null && dc.Mode == DayMode.Play && !gm.Clock.Paused;
             float dt = gm.Clock.DeltaTime;
             var s = gm.State;
+
+            if (speech.isPlaying) speech.volume = SpeechLevel;
 
             // Sirene bei INSTABIL, Surren der Zentrifuge, subtile Hallen-Ambience
             Loop(siren, play && chamber != null && chamber.State == AnimalState.Unstable, 1f);

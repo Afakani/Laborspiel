@@ -17,6 +17,14 @@ namespace PlanErfuellt
         public string baldColor;
         /// <summary>Zufallsfarben für bunte Flecken (Hex)</summary>
         public string[] spotColors = new string[0];
+        /// <summary>Farbwechsel des Regenbogenfells in Runden pro s</summary>
+        public float rainbowFreq;
+        /// <summary>Sättigung 0..1</summary>
+        public float rainbowSat;
+        /// <summary>Riesenkopf</summary>
+        public float bigHeadScale;
+        /// <summary>Schrumpfkopf</summary>
+        public float tinyHeadScale;
         /// <summary>Zappeln von Flügeln und Beinen in Grad</summary>
         public float flapDeg;
         public float flapFreq;
