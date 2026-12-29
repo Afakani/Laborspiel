@@ -139,8 +139,8 @@
         "say": "Sprühen Sie, Genosse! Für das Volk!"
       },
       {
-        "step": "Milch läuft. Was noch fehlt, steht auf der großen Plan-Tafel hinter dir. Für Fleisch (ab Plan 3): WEITER-Hebel.",
-        "say": "Schau auf die Plan-Tafel, Genosse! Der Plan wartet nicht."
+        "step": "Milch läuft. Was noch fehlt, zeigen dein Checkboard (TAB) und die große Plan-Tafel. Für Fleisch (ab Plan 3): WEITER-Hebel.",
+        "say": "Schau auf dein Checkboard, Genosse! Der Plan wartet nicht."
       },
       {
         "step": "(Abschluss)",
@@ -424,7 +424,7 @@
     },
     "fired": {
       "title": "Fristlos entlassen",
-      "text": "Der Direktor hat dich gefeuert und deine Erfolge als seine gemeldet. Dein Arbeitszeugnis: „Er war anwesend.“"
+      "text": "Der Direktor hat dich gefeuert, deine Erfolge als seine gemeldet und dir eine Fahrkarte nach Sibirien geschenkt. Einfache Fahrt. Dein Arbeitszeugnis: „Er war anwesend.“"
     },
     "scandal": {
       "title": "Skandal in der Säule",
@@ -491,7 +491,7 @@
       "meterQuality": "QUALITÄT",
       "meterStability": "STABILITÄT",
       "subtitleSpeaker": "DIREKTOR: ",
-      "controls": "W A S D laufen · Shift sprinten · Maus drehen · Leertaste springen · Linksklick: Bedienen/Aufheben · 1–6/Rad: Inventar · G: Gegenmittel · L: Logbuch · M: Ton · P: Pause",
+      "controls": "W A S D laufen · Shift sprinten · Maus drehen · Leertaste springen · Linksklick: Bedienen/Aufheben · 1–6/Rad: Inventar · TAB: Checkboard · G: Gegenmittel · L: Logbuch · M: Ton · P: Pause",
       "chipSerums": "Seren im Regal",
       "chipAntidote": "Gegenmittel",
       "pauseHint": "P oder Esc: weiter",
@@ -533,7 +533,7 @@
       "spraySerum": "Am Pult den Serum-Tank per Linksklick einsetzen und am PC sprühen.",
       "mixSerum": "An der Mischstation (links) ein Serum mischen und den Tank per Linksklick aufnehmen.",
       "meatOnlyProc": "Fleisch gibt es über den WEITER-Hebel am Pult zur Verarbeitung.",
-      "buildPump": "Die Plan-Tafel über dem Verkostungs-Automaten zeigt, was für den Plan noch fehlt.",
+      "buildPump": "TAB drücken: Checkboard hochhalten, um den aktuellen Plan zu prüfen.",
       "default": "Mehr Stoff = mehr Ertrag, aber weniger Stabilität. C-04 stabilisiert."
     },
     "prompts": {
@@ -613,7 +613,8 @@
       "pultTankEmpty": "Kein Serum im Inventar – erst mischen und anklicken",
       "pultTankInvFull": "Inventar voll (6/6) – {name} bleibt im Pult",
       "pultAdvance": "WEITER · Tier zur Verarbeitung",
-      "pultAdvanceDisabled": "Kein Tier bereit für Verarbeitung"
+      "pultAdvanceDisabled": "Kein Tier bereit für Verarbeitung",
+      "wardrobe": "Uniform des Direktors gestalten"
     },
     "toasts": {
       "dayStart": "Tag {day} · Plan {plan}/{max}: {text}",
@@ -968,7 +969,7 @@
       "startNoTutorial": "Ohne Einführung",
       "next": "Weiter →",
       "pageOf": "{n}/{max}",
-      "controls": "WASD laufen · Maus umsehen · Linksklick benutzen\nP Pause",
+      "controls": "WASD laufen · Maus umsehen · Linksklick benutzen\nTAB Checkboard · P Pause",
       "lines": [
         "Sie sind also der neue Genosse Biochemiker. Ihr Vorgänger wurde … versetzt. Nach Sibirien.",
         "Die Partei verlangt Milch, Eier und Fleisch. Fünf Pläne. Sie klonen die Tiere, Sie mischen das Serum, Sie liefern.",
@@ -1117,7 +1118,14 @@
       "serumRack": "Seren im Regal  {n}/{max}",
       "gate": "TOR 3",
       "siberiaSign": "SIBIRIEN-EXPRESS",
-      "siberiaSign2": "EINFACHE FAHRT"
+      "siberiaSign2": "EINFACHE FAHRT",
+      "mineName": "SCHACHT 5 „ENDSTATION“",
+      "minePlan": "PLAN: 1000 t",
+      "mineActual": "IST: 3 t",
+      "mineTrend": "TENDENZ: FRIERT",
+      "mineTicket": "RÜCKFAHRKARTEN: AUSVERKAUFT",
+      "mineTemp": "−48 °C · HITZEFREI: NEIN",
+      "minePredecessor": "IHR VORGÄNGER"
     },
     "names": {
       "pult": "Pult",
@@ -1183,7 +1191,7 @@
         "ultimate": "Goldene Seren: 2-3-5 oder 4-1-4 mischen, bei GRÜN zentrifugieren, dann einfrieren.",
         "rooms": "Hinten liegen Lager, Kantine, Umkleide und Schlafraum. Schau dich um.",
         "inspectionSoon": "Gleich kommt der KOMMISSAR! Geh seitlich an die KAMMER und halte ein LAKEN bereit.",
-        "checkboard": "Auf der PLAN-TAFEL hinter dem Pult steht, was für den Plan noch fehlt.",
+        "checkboard": "Mit TAB klappst du dein CHECKBOARD hoch. Dort steht, was für den Plan noch fehlt. Groß steht es auch auf der PLAN-TAFEL.",
         "order": "Für morgen ist nichts bestellt. Geh ins LAGER ans TERMINAL, sonst kommt nur die Standardlieferung.",
         "tasting": "Am VERKOSTUNGSAUTOMATEN kannst du ein Serum selbst trinken. Die Nebenwirkungen vergehen. Meistens."
       },
@@ -1316,6 +1324,75 @@
       "missingEggs": "{n} t Eier",
       "missingMeat": "{n} t Fleisch",
       "inspectionSoon": "ACHTUNG: In {sec} s kommt der Kommissar (Halle rechts)! An die Kammer stellen und Laken bereithalten."
+    },
+    "wardrobe": {
+      "title": "Volkseigene Maßschneiderei",
+      "info": "Kleide den Direktor neu ein. Er hat nichts bestellt, aber gefragt hat ihn auch niemand.",
+      "row": "{part}: {color}",
+      "reset": "Dienstuniform",
+      "close": "Fertig",
+      "parts": {
+        "cap": {
+          "name": "Mütze",
+          "colors": [
+            "Vorschriftsgrün",
+            "Parteitagsrot",
+            "Nachtschichtblau",
+            "Flamingo"
+          ],
+          "comments": [
+            "Wie gestern. Wie immer. Sehr gut.",
+            "Rot! Endlich sieht man mich beim Applaudieren.",
+            "Blau wie die Finger der Heizungsabteilung.",
+            "Wer lacht, zählt Kohle. In Sibirien."
+          ]
+        },
+        "coat": {
+          "name": "Mantel",
+          "colors": [
+            "Tarngrün",
+            "Rote-Bete-Rot",
+            "Kapitänsblau",
+            "Senfgelb"
+          ],
+          "comments": [
+            "Tarnung ist alles. Sie haben mich nicht gesehen.",
+            "Der Fleck war schon vorher da. Jetzt passt er.",
+            "Kapitän sein ist leicht, wenn das Schiff schon sinkt.",
+            "Zur Bockwurst fehlt nur noch die Bockwurst."
+          ]
+        },
+        "pants": {
+          "name": "Hose",
+          "colors": [
+            "Dienstschwarz",
+            "Plattenbaugrau",
+            "Westpaket-Blau",
+            "Rosa Elefant"
+          ],
+          "comments": [
+            "Schwarz. Da sieht man den Ruß nicht.",
+            "Vier Zimmer, Ofenheizung, zwei Hosenbeine.",
+            "Die Hose kam mit der Post. Fragen Sie nicht, woher.",
+            "Im Fünfjahrplan stand eindeutig: Hose."
+          ]
+        },
+        "trim": {
+          "name": "Besatz",
+          "colors": [
+            "Fahnenrot",
+            "Übersollgold",
+            "Pfefferminz",
+            "Kapitulationsweiß"
+          ],
+          "comments": [
+            "Rot am Kragen, Blutdruck im Kopf.",
+            "Alles Gold! Also gelb. Gold war aus.",
+            "Riecht nach nichts. Minze war auch aus.",
+            "Weiß ist nur die Farbe, Genosse. Nur die Farbe."
+          ]
+        }
+      }
     }
   },
   "radio": {
@@ -1342,12 +1419,22 @@
     "passed": "Die Kontrolle ist beendet. Die Partei dankt für Ihre Mitarbeit. Weiterarbeiten!"
   },
   "siberia": {
-    "_info": "Zwischensequenz beim Spielende Sibirien (D162). lines werden mit Tools/gen_announce.py gesprochen (Datei siberia_<n>.wav).",
+    "_info": "Spielende Sibirien (D162/D229): Festnahme in der Halle, dann Mine. lines sind gesprochen (Tools/gen_announce.py, stasi_line<n>.wav); lineRage, push und mine.* nur als Untertitel.",
     "director": "Ich kenne diesen Mann nicht! Er war nie hier!",
     "directorRage": "GENUG!! GENOSSEN VON DER STASI – SOFORT ABHOLEN!!",
     "lines": [
       "Genosse, drei Pläne verfehlt. Sie kommen mit.",
       "Packen Sie warm ein. Oder auch nicht. Sie werden es nicht brauchen."
-    ]
+    ],
+    "lineRage": "Genosse, der Direktor ist sehr enttäuscht. Hände nach vorn. Sie kommen mit.",
+    "follow": "[W]  Den Genossen folgen",
+    "push": [
+      "Weitergehen, Genosse. Der Zug wartet nicht.",
+      "Stehenbleiben ist erst ab Dienstgrad Oberst erlaubt."
+    ],
+    "mine": {
+      "guard": "Ihr neuer Arbeitsplatz. Frische Luft, sicherer Job, unkündbar.",
+      "director": "Der Plan: 1000 Tonnen Kohle. Sie haben drei. Ich bin enttäuscht, aber warm."
+    }
   }
 }

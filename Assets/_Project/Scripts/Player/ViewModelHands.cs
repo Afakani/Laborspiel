@@ -15,6 +15,7 @@ namespace PlanErfuellt
         [SerializeField] Transform plunger;
         [SerializeField] GameObject carriedTank;
         [SerializeField] Renderer carriedLiquid;
+        [SerializeField] GameObject[] cuffParts = new GameObject[0];
 
         Vector3 rightBase, leftBase, plungerBase;
         Vector3 rightEulerBase;
@@ -72,6 +73,31 @@ namespace PlanErfuellt
             if (punch >= PunchEnd) punch = -1f;
         }
 
+        bool cuffed;
+
+        public void SetupCuffs(GameObject[] parts) => cuffParts = parts;
+
+        /// <summary>Handschellen an oder ab (D229): beide Fäuste eng zusammen vor dem Bauch, kein Tank in der Hand.</summary>
+        public void SetCuffed(bool on)
+        {
+            cuffed = on;
+            punch = -1f;
+            punchHit = null;
+            foreach (var p in cuffParts) p.SetActive(on);
+            if (on && carriedTank != null) carriedTank.SetActive(false);
+        }
+
+        void TickCuffed()
+        {
+            float dt = Time.unscaledDeltaTime, k = 1f - Mathf.Exp(-9f * dt);
+            float bob = controller.IsMoving ? Mathf.Sin(controller.BobPhase) * 0.012f : Mathf.Sin(Time.unscaledTime * 1.4f) * 0.003f;
+            rightHand.localPosition = Vector3.Lerp(rightHand.localPosition, new Vector3(0.095f, -0.2f + bob, 0.52f), k);
+            leftHand.localPosition = Vector3.Lerp(leftHand.localPosition, new Vector3(-0.095f, -0.2f + bob, 0.52f), k);
+            // Unterarme laufen nach außen unten zum Körper
+            rightHand.localRotation = Quaternion.Slerp(rightHand.localRotation, Quaternion.Euler(-24f, -16f, 0f), k);
+            leftHand.localRotation = Quaternion.Slerp(leftHand.localRotation, Quaternion.Euler(-24f, 16f, 0f), k);
+        }
+
         /// <summary>Spritzbewegung auslösen (Dauer in Sekunden).</summary>
         public void Thrust(float seconds) => thrust = Mathf.Max(thrust, seconds);
 
@@ -88,6 +114,11 @@ namespace PlanErfuellt
         {
             var gm = GameManager.Instance;
             if (gm == null) return;
+            if (cuffed)
+            {
+                TickCuffed();
+                return;
+            }
             var h = gm.Config.player.hands;
             float dt = gm.Clock.DeltaTime;
             float t = gm.Clock.Time;

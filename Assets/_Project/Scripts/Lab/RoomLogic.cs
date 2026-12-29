@@ -30,6 +30,18 @@ namespace PlanErfuellt
         /// <summary>Hält der Kittel die Ansteckung bei dieser Explosion ab? roll in [0, 1).</summary>
         public static bool CoatBlocks(GameState s, GameConfig cfg, float roll) => s.coatOn && roll < cfg.sideRooms.locker.protectChance;
 
+        /// <summary>Gewählte Farbe eines Kleidungsstücks; 0 = Dienstuniform, auch wenn die Wahl nicht mehr zur Liste passt.</summary>
+        public static int OutfitColor(GameState s, OutfitPartConfig part) =>
+            s.outfit.TryGetValue(part.id, out int i) && i >= 0 && i < part.colors.Length ? i : 0;
+
+        /// <summary>Farbe eines Kleidungsstücks wählen; false, wenn es sie nicht gibt.</summary>
+        public static bool SetOutfit(GameState s, OutfitPartConfig part, int color)
+        {
+            if (color < 0 || color >= part.colors.Length) return false;
+            s.outfit[part.id] = color;
+            return true;
+        }
+
         /// <summary>Im Schlafraum die Schicht früher beenden – nur mit erfülltem Plan.</summary>
         public static Feedback Sleep(GameState s)
         {

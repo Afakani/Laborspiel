@@ -8,6 +8,7 @@ namespace PlanErfuellt
     {
         public CanteenConfig canteen = new CanteenConfig();
         public LockerRoomConfig locker = new LockerRoomConfig();
+        public WardrobeConfig wardrobe = new WardrobeConfig();
         public DirectorDeskConfig desk = new DirectorDeskConfig();
     }
 }

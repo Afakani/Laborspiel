@@ -22,12 +22,22 @@ namespace PlanErfuellt.EditorTools
             root.position = new Vector3(-5.5f, 3.63f, 4.0f);
             root.rotation = Quaternion.Euler(0f, 180f, 0f);
             root.localScale = Vector3.one * 1.18f;
+            Figure(root, false);
+        }
 
+        /// <summary>Teile der Puppe, die nur zum lebenden Direktor gehören (der Schnauzbart bleibt).</summary>
+        static readonly string[] LivingParts = { "Nose", "DoubleChin", "Bridge", "GlassRim", "Lens", "Pupil", "Eyelid", "BrowL", "BrowR", "Mouth", "AngerVein", "AngerSteam", "EarL", "EarR" };
+
+        /// <summary>Schneiderpuppe in voller Uniform für die Umkleide (D230): Holzkopf ohne Gesicht, aber mit Schnauzbart.</summary>
+        public static void Dummy(Transform root) => Figure(root, true);
+
+        static void Figure(Transform root, bool dummy)
+        {
             var uniform = BlockoutKit.Mat("LD_DirUniform", M.Hex("#36402B"), 0f, 0.24f);
             var coatDark = BlockoutKit.Mat("LD_DirCoatDark", M.Hex("#242B1E"), 0f, 0.22f);
             var capGreen = BlockoutKit.Mat("LD_DirCapGreen", M.Hex("#2F3A26"), 0f, 0.28f);
             var pants = BlockoutKit.Mat("LD_DirPants", M.Hex("#1E221A"), 0f, 0.18f);
-            var face = BlockoutKit.Mat("LD_DirFace", M.Hex("#ECC298"), 0f, 0.28f);
+            var face = dummy ? L.Wood : BlockoutKit.Mat("LD_DirFace", M.Hex("#ECC298"), 0f, 0.28f);
             var hair = BlockoutKit.Mat("LD_DirHairDark", M.Hex("#47443F"), 0f, 0.2f);
             var pupil = BlockoutKit.Mat("LD_DirPupil", M.Hex("#111111"), 0f, 0.7f);
             var lensMat = BlockoutKit.Mat("LD_DirLens", M.Hex("#EEF3F8"), 0f, 0.85f);
@@ -151,6 +161,14 @@ namespace PlanErfuellt.EditorTools
             var steam = LookDevChamberFx.Emitter(head, "AngerSteam", new Vector3(0f, 0.02f, 0f), L.Steam,
                 new Color(1f, 0.92f, 0.9f, 0.7f), 0.7f, 1.2f, 0.45f, 0.95f, 0.1f, 0.24f, 0.15f, ParticleSystemShapeType.Box, new Vector3(0.6f, 0.05f, 0.05f), 0f);
 
+            Outfit(root, uniform, coatDark, capGreen, pants);
+            if (dummy)
+            {
+                foreach (var t in head.GetComponentsInChildren<Transform>(true))
+                    if (t != null && System.Array.IndexOf(LivingParts, t.name) >= 0) Object.DestroyImmediate(t.gameObject);
+                return;
+            }
+
             var skinRenderers = new[]
             {
                 faceGo.GetComponent<Renderer>(), chinGo.GetComponent<Renderer>(), noseGo.GetComponent<Renderer>(),
@@ -161,6 +179,19 @@ namespace PlanErfuellt.EditorTools
             root.gameObject.AddComponent<UpperDirectorController>().Setup(
                 body, head, armL, armR, legL, legR, browL, browR, mouth, vein.gameObject, steam, skinRenderers);
             root.gameObject.AddComponent<DirectorPoke>();
+        }
+
+        /// <summary>Ordnet alle Stoffteile über ihr Material den Kleidungsstücken zu (sideRooms.wardrobe).</summary>
+        static void Outfit(Transform root, Material uniform, Material coatDark, Material cap, Material pants)
+        {
+            var pieces = new System.Collections.Generic.List<DirectorOutfit.Piece>();
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                var m = r.sharedMaterial;
+                string part = m == uniform || m == coatDark ? "coat" : m == cap ? "cap" : m == pants ? "pants" : m == L.RedPaint ? "trim" : null;
+                if (part != null) pieces.Add(new DirectorOutfit.Piece { part = part, shade = m == coatDark ? 0.68f : 1f, renderer = r, original = m });
+            }
+            root.gameObject.AddComponent<DirectorOutfit>().Setup(uniform, pieces.ToArray());
         }
     }
 }

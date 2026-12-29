@@ -213,15 +213,17 @@ namespace PlanErfuellt
             if (starMat != null) Destroy(starMat);
         }
 
-        /// <summary>Stellt den Direktor für die Wut-Cutscene vorn ans Geländer und dreht ihn voll auf (D194).</summary>
-        public Vector3 StartRageCinematic()
+        /// <summary>Der Direktor tobt bei der Festnahme, wo er gerade steht, und schreit den Spieler an (D194/D229).</summary>
+        public void StartRageCinematic()
         {
             StopDown();
             rageCinematic = true;
-            transform.position = Spots[0];
-            transform.rotation = Quaternion.Euler(0f, 180f, 0f);
             speakTimer = 10f;
-            return transform.position;
+            if (player == null)
+            {
+                var fps = FindAnyObjectByType<FirstPersonController>();
+                if (fps != null) player = fps.transform;
+            }
         }
 
         public void EndRageCinematic()
@@ -296,8 +298,12 @@ namespace PlanErfuellt
             if (rageCinematic)
             {
                 float rt = Time.unscaledTime;
-                transform.position = Spots[0];
-                transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+                if (player != null)
+                {
+                    var toPlayer = player.position - transform.position;
+                    toPlayer.y = 0f;
+                    if (toPlayer.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(toPlayer);
+                }
                 if (legL != null) legL.localEulerAngles = Vector3.zero;
                 if (legR != null) legR.localEulerAngles = Vector3.zero;
                 if (body != null) body.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(rt * 22f) * 3.5f);

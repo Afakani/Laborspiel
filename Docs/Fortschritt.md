@@ -371,3 +371,5 @@ Stand der Umsetzung nach `09_Prompts.md`. Pro Phase ein Git-Commit „Phase N: �
 - Bestellterminal umgebaut: eine Liste für morgen, jederzeit änderbar (D225), 29.12., 203 Tests grün.
 - Wandplakat „Planwirtschaft“ (Kuh mit fünf Beinen) neben der Kantine, „Fünfjahrplan“ vereinheitlicht (D226), 29.12., 203 Tests grün.
 - Dunkle Propaganda-Plakate, Plan-Tafel über dem Automaten, Schlag mit Umfall-Animation (D228), 29.12., 203 Tests grün.
+- Festnahme mit Handschellen und Gang zum Tor, Minen-Szene in Sibirien, Checkboard mit TAB zurück (D229), 29.12., 209 Tests grün.
+- Umkleide: Uniform des Direktors mit vier Farben je Kleidungsstück gestalten (D230), 29.12., 209 Tests grün.

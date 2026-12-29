@@ -77,8 +77,69 @@ namespace PlanErfuellt
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         }
 
+        // ---------- Festnahme (D229) ----------
+
+        /// <summary>In Handschellen: ArrestEscort bewegt den Spieler, er selbst kann sich nur umsehen.</summary>
+        public bool Escorted { get; private set; }
+        float lastLook;
+        const float LookFreeSec = 1.2f;
+
+        public void BeginEscort()
+        {
+            Escorted = true;
+            lastLook = -LookFreeSec;
+            vy = 0f;
+            sideSpeed = 0f;
+            cc.enabled = false;
+        }
+
+        /// <summary>Zurück zum Startplatz und Steuerung freigeben.</summary>
+        public void EndEscort()
+        {
+            Escorted = false;
+            IsMoving = false;
+            var start = GameManager.Instance.Config.layout.playerStart;
+            Teleport(LayoutConfig.ToUnity(start.x, 0f, start.z), 0f, 0f);
+        }
+
+        /// <summary>Spieler setzen und den Blick zum Ziel ziehen, solange die Maus ruht (pull = Stärke).</summary>
+        public void EscortTick(Vector3 pos, float speed, float dt, Vector3 lookAt, float pull)
+        {
+            transform.position = pos;
+            IsMoving = speed > 0.01f;
+            if (Time.unscaledTime - lastLook > LookFreeSec)
+            {
+                var to = lookAt - (pos + Vector3.up * eyeHeight);
+                float k = 1f - Mathf.Exp(-pull * dt);
+                float flat = new Vector2(to.x, to.z).magnitude;
+                yaw = Mathf.LerpAngle(yaw, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, k);
+                pitch = Mathf.Lerp(pitch, Mathf.Clamp(-Mathf.Atan2(to.y, flat) * Mathf.Rad2Deg, -P.lookUpMaxDeg, P.lookDownMaxDeg), k);
+            }
+            transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            if (!IsMoving) return;
+            float prevSin = Mathf.Sin(bobPhase);
+            bobPhase += dt * P.bob.phaseSpeed * speed / P.walkSpeed;
+            if (prevSin >= -0.75f && Mathf.Sin(bobPhase) < -0.75f) AudioService.Instance?.Play("step", 1f, 0.28f);
+        }
+
+        void EscortLook()
+        {
+            UpdateCursor(true);
+            if (Cursor.lockState != CursorLockMode.Locked) return;
+            var d = InputReader.LookDelta;
+            if (d.sqrMagnitude < 0.01f) return;
+            lastLook = Time.unscaledTime;
+            yaw += d.x * P.mouseSensitivityDeg * GameSettings.Mouse;
+            pitch = Mathf.Clamp(pitch - d.y * P.mouseSensitivityDeg * GameSettings.Mouse, -P.lookUpMaxDeg, P.lookDownMaxDeg);
+        }
+
         void Update()
         {
+            if (Escorted)
+            {
+                EscortLook();
+                return;
+            }
             var gm = GameManager.Instance;
             float dt = gm.Clock.DeltaTime;
             bool control = gm.PlayerControlEnabled;
@@ -153,8 +214,9 @@ namespace PlanErfuellt
         {
             if (P == null) return;
             var gm = GameManager.Instance;
-            float dt = gm.Clock.DeltaTime;
-            float t = gm.Clock.Time;
+            // Die Spieluhr steht während der Festnahme
+            float dt = Escorted ? Time.unscaledDeltaTime : gm.Clock.DeltaTime;
+            float t = Escorted ? Time.unscaledTime : gm.Clock.Time;
             var b = P.bob;
 
             bobAmp = Mathf.Lerp(bobAmp, IsMoving ? 1f : 0f, Mathf.Min(1f, dt * b.fadeSpeed));

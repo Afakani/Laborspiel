@@ -25,12 +25,14 @@ namespace PlanErfuellt.Tests
         {
             var s = Started();
             s.hintsSeen.Clear();
-            // Checkboard entfällt zugunsten der Plan-Tafel in der Halle (D227)
-            Assert.IsNull(HintLogic.Tick(s, cfg, new HintLogic.Context(), 0.1f));
+            Assert.AreEqual("checkboard", HintLogic.Tick(s, cfg, new HintLogic.Context(), 0.1f));
+            var opened = new HintLogic.Context { checkboardOpened = true };
+            Assert.IsNull(HintLogic.Tick(s, cfg, opened, 0.1f), "Checkboard offen: erledigt");
+            Assert.IsNull(s.hint);
             s.quota.left = cfg.tutorial.orderHintLeftSec;
-            Assert.AreEqual("order", HintLogic.Tick(s, cfg, new HintLogic.Context(), 0.1f));
+            Assert.AreEqual("order", HintLogic.Tick(s, cfg, opened, 0.1f));
             s.pendingOrder = new int[OrderLogic.Items];
-            HintLogic.Tick(s, cfg, new HintLogic.Context(), 0.1f);
+            HintLogic.Tick(s, cfg, opened, 0.1f);
             Assert.IsNull(s.hint, "bestellt: erledigt");
         }
 

@@ -70,7 +70,10 @@ namespace PlanErfuellt.EditorTools
             BuildFist(left, skin, -1f);
             BlockoutKit.Cyl(left, "Armband", new Vector3(0f, 0f, -0.1f), 0.066f, 0.05f, LabMaterials.PropRedBright, false, new Vector3(90f, 0f, 0f));
 
-            // Checkboard in der Hand entfernt zugunsten der großen Plan-Tafel in der Halle (D227)
+            // Physisches Checkboard (Klemmbrett) für TAB (D177)
+            BuildClipboard(vm);
+
+            var cuffs = BuildCuffs(vm, right, left);
 
             // Hände werfen und empfangen keine Schatten, damit sie nicht flackern
             foreach (var r in vm.GetComponentsInChildren<MeshRenderer>(true))
@@ -86,6 +89,41 @@ namespace PlanErfuellt.EditorTools
             Set(hands, "leftHand", left);
             Set(hands, "carriedTank", carriedTank);
             Set(hands, "carriedLiquid", carriedLiquid);
+            hands.SetupCuffs(cuffs);
+        }
+
+        /// <summary>Handschellen (D229): Schelle an jedem Handgelenk und Kette dazwischen, anfangs aus.</summary>
+        public static GameObject[] BuildCuffs(Transform vm, Transform right, Transform left)
+        {
+            var steel = BlockoutKit.Mat("LD_CuffSteel", LabMaterials.Hex("#B9BEC4"), 0.6f, 0.65f);
+            var parts = new GameObject[3];
+            for (int i = 0; i < 2; i++)
+            {
+                var g = BlockoutKit.Group(i == 0 ? right : left, "Cuff", new Vector3(0f, 0f, 0.02f));
+                LookDevKit.Obj(g, "Ring", LookDevKit.Ring(0.066f, 0.08f, 0.035f), Vector3.zero, steel, new Vector3(90f, 0f, 0f), false, false);
+                BlockoutKit.Box(g, "Lock", new Vector3(0f, 0.082f, 0f), new Vector3(0.045f, 0.025f, 0.04f), steel, false);
+                parts[i] = g.gameObject;
+            }
+            // Kette zwischen den Handgelenken in der gefesselten Haltung
+            var chain = BlockoutKit.Group(vm, "CuffChain", new Vector3(0f, -0.13f, 0.51f));
+            for (int i = 0; i < 5; i++)
+            {
+                float u = (i - 2) / 2f;
+                LookDevKit.Obj(chain, "Link_" + i, LookDevKit.Ring(0.011f, 0.018f, 0.007f), new Vector3(u * 0.075f, -0.018f * (1f - u * u), 0f), steel,
+                    new Vector3(i % 2 == 0 ? 90f : 0f, 0f, 0f), false, false);
+            }
+            parts[2] = chain.gameObject;
+            foreach (var p in parts)
+            {
+                foreach (var c in p.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
+                foreach (var r in p.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    r.shadowCastingMode = ShadowCastingMode.Off;
+                    r.receiveShadows = false;
+                }
+                p.SetActive(false);
+            }
+            return parts;
         }
 
         /// <summary>Einfache Blockout-Faust (D170): Handballen, eingerollte Finger und angelegter Daumen. side = +1 rechts, -1 links.</summary>
@@ -121,7 +159,7 @@ namespace PlanErfuellt.EditorTools
         }
 
         /// <summary>Physisches Checkboard (Klemmbrett) mit 3D-Text für TAB (D177).</summary>
-        static void BuildClipboard(Transform vm)
+        public static void BuildClipboard(Transform vm)
         {
             var board = BlockoutKit.Group(vm, "Clipboard", new Vector3(-0.14f, -0.06f, 0.44f));
             BlockoutKit.Box(board, "Wood", Vector3.zero, new Vector3(0.24f, 0.31f, 0.012f), LookDevMaterials.Wood, false);

@@ -280,20 +280,23 @@ CLASSES = [
     ("EndingsConfig", "Schwellen für die Spielenden (GDD 13).", [
         F("float", "heroMinPop"), F("int", "heroMaxFailedDays"), F("float", "deadBelowPop"),
         F("int", "siberiaFailStreak", "So viele verfehlte Pläne in Folge: ab nach Sibirien (D162)")]),
-    ("SiberiaConfig", "Zwischensequenz Sibirien (D162): Rolltor, zwei Stasi-Männer, Kamera, Ablauf in s.", [
+    ("SiberiaConfig", "Spielende Sibirien (D162/D229): Rolltor, Festnahme durch zwei Stasi-Männer, Gang zum Tor, Mine.", [
         F("float", "gateX", "Tor in der Wand (Proto-x)"), F("float", "gateZ", "Wand (Proto-z)"),
         F("float", "gateYaw", "Drehung des Tors um Y in Unity-Grad (0 = Frontwand nach -Z, -90 = linke Wand nach +X)"),
-        F("float", "gateWidth"), F("float", "gateHeight"),
-        F("float", "camX", "Kamera (Proto)"), F("float", "camZ"), F("float", "camHeight"), F("float", "camLookHeight"),
-        F("float", "camFov"), F("float", "dolly", "Kamerafahrt nach vorn in m"),
-        F("float", "fadeInSec"), F("float", "directorSec", "Direktor verleugnet den Spieler"),
-        F("float", "openStartSec", "Tor geht hoch ab"), F("float", "openSec"),
-        F("float", "walkStartSec", "Stasi-Männer gehen los ab"), F("float", "walkSec"), F("float", "walkDist", "Weg nach vorn in m"),
-        F("float", "line1Sec"), F("float", "line2Sec"), F("float", "fadeOutStartSec"), F("float", "endSec"),
+        F("float", "gateWidth"), F("float", "gateHeight"), F("float", "openSec", "Dauer, bis das Tor offen ist"),
+        F("float", "shoutSec", "Direktor schreit, bevor das Tor aufgeht"),
+        F("float", "approachSpeed", "Gehtempo der Männer zum Spieler in m/s"), F("float", "approachMaxSpeed", "Laufschritt bei langen Wegen"),
+        F("float", "approachMaxSec", "So lange darf ihr Hinweg dauern"), F("float", "stopDist", "Abstand vor dem Spieler in m"),
+        F("float", "cuffAtSec", "Handschellen klicken nach"), F("float", "cuffSec", "Dauer der Festnahme"),
+        F("float", "escortSpeed", "Tempo des Spielers in Handschellen in m/s"), F("float", "leadDist", "Vorsprung der Männer in m"),
+        F("float", "idlePushSec", "Bleibt der Spieler so lange stehen, wird er geschoben"),
         F("float", "stasiScale", "Größe der Stasi-Männer"), F("float", "stasiSpacing", "Abstand zwischen beiden in m"),
-        F("float", "stepFreq", "Schritte pro s"), F("float", "legSwingDeg"),
+        F("float", "strideM", "Weg je Doppelschritt in m"), F("float", "legSwingDeg"),
         F("string", "lightColor", "Gegenlicht im Tor (Hex)"), F("float", "lightIntensity"), F("float", "letterbox", "Kinobalken je Anteil der Bildhöhe"),
-        F("float", "voiceVolume")]),
+        F("float", "voiceVolume"), F("float", "fadeSec", "Blende am Tor und am Ende"),
+        F("float", "mineFov"), F("float", "mineWalkSec", "Erste Einstellung: auf die Mine zu"), F("float", "mineWorkSec", "Zweite Einstellung: Kohle hacken"),
+        F("float", "mineSwingSec", "Dauer eines Schlags mit der Spitzhacke"),
+        F("string", "mineSkyColor", "Himmel und Nebel (Hex)"), F("string", "mineAmbientColor", "Umgebungslicht (Hex)"), F("float", "mineFogDensity")]),
     ("ComboNameEntry", "Fester Name einer Kombination, z. B. 1-1-1 = Planformel.", [
         F("string", "key", "Dosis als A-B-C"), F("string", "displayName", "Name")]),
     ("RoomLayout", "Raummaße in Prototyp-Koordinaten (GDD 3).", [
@@ -340,17 +343,20 @@ CLASSES = [
     ("CanteenConfig", "Kantine: Essen als Produktions-Schub.", [F("MealConfig[]", "meals")]),
     ("LockerRoomConfig", "Umkleide: Schutzkittel für eine Schicht.", [
         F("float", "protectChance", "Anteil der Explosionen, deren Ansteckung der Kittel abhält")]),
+    ("OutfitPartConfig", "Kleidungsstück des Direktors mit wählbaren Farben (Texte ui.wardrobe.parts.<id>).", [
+        F("string", "id", "cap, coat, pants, trim"), F("string[]", "colors", "Farben als #RRGGBB, die erste ist die Dienstuniform")]),
+    ("WardrobeConfig", "Umkleide: Uniform des Direktors gestalten.", [F("OutfitPartConfig[]", "parts")]),
     ("DirectorDeskConfig", "Direktorbüro: Kaviar persönlich abgeben.", [
         F("float", "angerReduce", "Wut −x bei guter Laune"), F("float", "shoutChance", "Chance, dass er stattdessen brüllt"),
         F("float", "shoutAnger", "Wut +x beim Brüllen")]),
     ("SideRoomsConfig", "Funktionen der Nebenzimmer (Kantine, Umkleide, Schlafraum, Direktorbüro).", [
-        F("CanteenConfig", "canteen"), F("LockerRoomConfig", "locker"), F("DirectorDeskConfig", "desk")]),
+        F("CanteenConfig", "canteen"), F("LockerRoomConfig", "locker"), F("WardrobeConfig", "wardrobe"), F("DirectorDeskConfig", "desk")]),
     ("HoldTimesConfig", "Haltezeiten der Interaktionen in Sekunden.", [
         F("float", "pult"), F("float", "mixing"), F("float", "lever", "Hebel der Mischstation ziehen (+1 Dosis)"),
         F("float", "mixStart", "MISCHEN-Knopf"), F("float", "mixReset", "Hebel-Reset-Knopf"), F("float", "mixRecall", "Rezeptkarte: letzte Mischung einstellen"), F("float", "rackHide"), F("float", "cloth"), F("float", "vodka"),
         F("float", "tasting"), F("float", "rohrpost"), F("float", "beltRepair"), F("float", "centrifugeLoad"),
         F("float", "centrifugeBrake"), F("float", "cryoLoad"), F("float", "cryoTake"), F("float", "terminal"),
-        F("float", "canteen"), F("float", "coat"), F("float", "bed"), F("float", "desk")]),
+        F("float", "canteen"), F("float", "coat"), F("float", "wardrobe"), F("float", "bed"), F("float", "desk")]),
     ("InteractionConfig", "Zielwahl und Haltezeiten (GDD 2, Prototyp pickTarget).", [
         F("float", "pultScore", "Wertung, wenn der Spieler in der Pult-Zone steht"), F("float", "clothScore"),
         F("float", "clothAimDeg", "Laken: so weit (Grad) darf man neben die Kammer zielen"),

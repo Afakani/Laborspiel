@@ -86,8 +86,8 @@ namespace PlanErfuellt
             EventBus.RaiseDirectorSpeak(Texts.Get(Key0 + "lines[" + Mathf.Clamp(hits - 1, 0, ArrestAt - 1) + "]"));
             if (hits >= ArrestAt && !s.creativeMode)
             {
+                // Volle Wut: DayCycle ruft daraufhin die Stasi
                 s.AddAnger(cfg.anger.max, cfg);
-                EventBus.RaiseDirectorRageArrest();
                 return;
             }
             float gain = hits == 1 ? AngerFirst : AngerSecond;

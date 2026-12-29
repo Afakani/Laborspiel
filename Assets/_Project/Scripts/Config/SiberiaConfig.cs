@@ -2,7 +2,7 @@ using System;
 
 namespace PlanErfuellt
 {
-    /// <summary>Zwischensequenz Sibirien (D162): Rolltor, zwei Stasi-Männer, Kamera, Ablauf in s.</summary>
+    /// <summary>Spielende Sibirien (D162/D229): Rolltor, Festnahme durch zwei Stasi-Männer, Gang zum Tor, Mine.</summary>
     [Serializable]
     public class SiberiaConfig
     {
@@ -14,35 +14,34 @@ namespace PlanErfuellt
         public float gateYaw;
         public float gateWidth;
         public float gateHeight;
-        /// <summary>Kamera (Proto)</summary>
-        public float camX;
-        public float camZ;
-        public float camHeight;
-        public float camLookHeight;
-        public float camFov;
-        /// <summary>Kamerafahrt nach vorn in m</summary>
-        public float dolly;
-        public float fadeInSec;
-        /// <summary>Direktor verleugnet den Spieler</summary>
-        public float directorSec;
-        /// <summary>Tor geht hoch ab</summary>
-        public float openStartSec;
+        /// <summary>Dauer, bis das Tor offen ist</summary>
         public float openSec;
-        /// <summary>Stasi-Männer gehen los ab</summary>
-        public float walkStartSec;
-        public float walkSec;
-        /// <summary>Weg nach vorn in m</summary>
-        public float walkDist;
-        public float line1Sec;
-        public float line2Sec;
-        public float fadeOutStartSec;
-        public float endSec;
+        /// <summary>Direktor schreit, bevor das Tor aufgeht</summary>
+        public float shoutSec;
+        /// <summary>Gehtempo der Männer zum Spieler in m/s</summary>
+        public float approachSpeed;
+        /// <summary>Laufschritt bei langen Wegen</summary>
+        public float approachMaxSpeed;
+        /// <summary>So lange darf ihr Hinweg dauern</summary>
+        public float approachMaxSec;
+        /// <summary>Abstand vor dem Spieler in m</summary>
+        public float stopDist;
+        /// <summary>Handschellen klicken nach</summary>
+        public float cuffAtSec;
+        /// <summary>Dauer der Festnahme</summary>
+        public float cuffSec;
+        /// <summary>Tempo des Spielers in Handschellen in m/s</summary>
+        public float escortSpeed;
+        /// <summary>Vorsprung der Männer in m</summary>
+        public float leadDist;
+        /// <summary>Bleibt der Spieler so lange stehen, wird er geschoben</summary>
+        public float idlePushSec;
         /// <summary>Größe der Stasi-Männer</summary>
         public float stasiScale;
         /// <summary>Abstand zwischen beiden in m</summary>
         public float stasiSpacing;
-        /// <summary>Schritte pro s</summary>
-        public float stepFreq;
+        /// <summary>Weg je Doppelschritt in m</summary>
+        public float strideM;
         public float legSwingDeg;
         /// <summary>Gegenlicht im Tor (Hex)</summary>
         public string lightColor;
@@ -50,5 +49,19 @@ namespace PlanErfuellt
         /// <summary>Kinobalken je Anteil der Bildhöhe</summary>
         public float letterbox;
         public float voiceVolume;
+        /// <summary>Blende am Tor und am Ende</summary>
+        public float fadeSec;
+        public float mineFov;
+        /// <summary>Erste Einstellung: auf die Mine zu</summary>
+        public float mineWalkSec;
+        /// <summary>Zweite Einstellung: Kohle hacken</summary>
+        public float mineWorkSec;
+        /// <summary>Dauer eines Schlags mit der Spitzhacke</summary>
+        public float mineSwingSec;
+        /// <summary>Himmel und Nebel (Hex)</summary>
+        public string mineSkyColor;
+        /// <summary>Umgebungslicht (Hex)</summary>
+        public string mineAmbientColor;
+        public float mineFogDensity;
     }
 }

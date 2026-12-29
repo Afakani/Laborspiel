@@ -28,6 +28,8 @@ namespace PlanErfuellt
         public float mealBoost = 1f;
         /// <summary>Schutzkittel aus der Umkleide für diese Schicht angezogen?</summary>
         public bool coatOn;
+        /// <summary>Gewählte Farbe je Kleidungsstück des Direktors (sideRooms.wardrobe, D230); ohne Eintrag Dienstuniform.</summary>
+        public readonly Dictionary<string, int> outfit = new Dictionary<string, int>();
 
         /// <summary>Seren im Regal (max. mixing.rackSize).</summary>
         public readonly List<Serum> serums = new List<Serum>();

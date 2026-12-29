@@ -63,7 +63,7 @@ namespace PlanErfuellt
             int funMax = cfg.funRecipes != null ? cfg.funRecipes.Count : 0;
 
             title.text = $"{t.Get("ui.logbook.title")}  ·  {combos} Rezepte · {secrets}/{secretsMax} Geheim · {funFound}/{funMax} Kuriositäten";
-            string controls = "Steuerung: [LMB] Bedienen, Aufheben & Einsetzen · [1–6/Rad] Inventar · Plan-Tafel rechts an der Wand";
+            string controls = "Steuerung: [LMB] Bedienen, Aufheben & Einsetzen · [1–6/Rad] Inventar · [TAB] Checkboard";
             if (s != null && s.quota != null)
             {
                 var q = s.quota;

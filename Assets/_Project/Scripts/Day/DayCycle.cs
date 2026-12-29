@@ -305,7 +305,7 @@ namespace PlanErfuellt
             }
             if (r.siberia && !s.levelMode)
             {
-                // Zwischensequenz am Rolltor, danach GameOver(Siberia) durch SiberiaCinematic
+                // Festnahme (ArrestEscort), Mine (MineCinematic), danach GameOver(Siberia)
                 SetMode(DayMode.Arrest);
                 EventBus.RaiseArrest();
                 return;

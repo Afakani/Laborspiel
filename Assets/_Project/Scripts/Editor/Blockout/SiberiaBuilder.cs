@@ -1,13 +1,12 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
 namespace PlanErfuellt.EditorTools
 {
     /// <summary>
-    /// Spielende Sibirien (D162): Rolltor als Nische vor der Vorderwand rechts unter dem Laufsteg, zwei Stasi-Männer
-    /// darin, Gegenlicht, eigene Kamera und Kinobalken-Overlay; dazu SiberiaCinematic. Maße aus siberia.
+    /// Spielende Sibirien (D162/D229): Rolltor als Nische an der linken Seitenwand mit Gegenlicht und Schneetreiben, zwei
+    /// Stasi-Männer (ArrestEscort), die Mine als eigene Kulisse (MineCinematic) und das Overlay. Maße aus siberia.
     /// </summary>
     public static class SiberiaBuilder
     {
@@ -26,7 +25,9 @@ namespace PlanErfuellt.EditorTools
             float w = c.gateWidth, h = c.gateHeight;
             var dark = BlockoutKit.Mat("LD_GateDark", LabMaterials.Hex("#0B0C0E"), 0f, 0.1f);
             var steel = LookDevMaterials.SteelFrame;
-            LookDevKit.Box(gate, "Back", new Vector3(0f, h * 0.5f, 0.02f), new Vector3(w, h, 0.04f), dark);
+            // Hinter dem Tor nur weißes Schneelicht: die Männer verschwinden darin
+            var white = BlockoutKit.Emissive("LD_GateWhiteout", LabMaterials.Hex("#D5E2F2"), 1.6f, false);
+            LookDevKit.Box(gate, "Back", new Vector3(0f, h * 0.5f, 0.02f), new Vector3(w, h, 0.04f), white, null, false);
             foreach (float x in new[] { -1f, 1f })
                 LookDevKit.Box(gate, x < 0f ? "SideL" : "SideR", new Vector3(x * (w * 0.5f + 0.05f), h * 0.5f, -Depth * 0.5f), new Vector3(0.1f, h, Depth), dark);
             LookDevKit.Box(gate, "Ceiling", new Vector3(0f, h + 0.05f, -Depth * 0.5f), new Vector3(w + 0.2f, 0.1f, Depth), dark);
@@ -70,14 +71,16 @@ namespace PlanErfuellt.EditorTools
                 men[i].gameObject.SetActive(false);
             }
 
-            // Kamera der Zwischensequenz
-            var camGo = new GameObject("SiberiaCam");
-            camGo.transform.SetParent(root, false);
-            var cam = camGo.AddComponent<Camera>();
-            cam.depth = 10f;
-            cam.nearClipPlane = 0.05f;
-            cam.enabled = false;
-            camGo.AddComponent<UniversalAdditionalCameraData>().renderPostProcessing = true;
+            // Schnee weht durchs offene Tor in die Halle
+            var snowMat = LookDevKit.Additive("LD_Snow", "SoftDot.png", new Color(0.9f, 0.95f, 1f, 0.9f), false);
+            var gateSnow = LookDevChamberFx.Emitter(gate, "GateSnow", new Vector3(0f, h * 0.55f, -Depth), snowMat, Color.white,
+                1.2f, 2.4f, 1.2f, 3f, 0.03f, 0.08f, 0.12f, ParticleSystemShapeType.Box, new Vector3(w * 0.9f, 0.1f, h * 0.8f), 1f);
+            gateSnow.transform.localEulerAngles = new Vector3(0f, 180f, 0f);
+            var gateShape = gateSnow.shape;
+            gateShape.scale = new Vector3(w * 0.9f, h * 0.8f, 0.1f);
+            var gateMain = gateSnow.main;
+            gateMain.useUnscaledTime = true;
+            gateSnow.gameObject.SetActive(false);
 
             // Overlay: Kinobalken, Untertitel, Blende
             var canvasGo = new GameObject("SiberiaOverlay", typeof(RectTransform));
@@ -105,9 +108,24 @@ namespace PlanErfuellt.EditorTools
             sub.color = new Color(0.96f, 0.93f, 0.82f);
             sub.raycastTarget = false;
             var fade = Bar(canvasGo.transform, "Fade", Vector2.zero, Vector2.one).GetComponent<Image>();
+            var promptGo = new GameObject("Prompt", typeof(RectTransform));
+            promptGo.transform.SetParent(canvasGo.transform, false);
+            promptGo.transform.SetSiblingIndex(fade.transform.GetSiblingIndex());
+            var prt = (RectTransform)promptGo.transform;
+            prt.anchorMin = prt.anchorMax = new Vector2(0.5f, c.letterbox + 0.05f);
+            prt.sizeDelta = new Vector2(900f, 60f);
+            var prompt = promptGo.AddComponent<TextMeshProUGUI>();
+            prompt.font = UiFonts.Bold;
+            UiFonts.Fit(prompt, 34f);
+            prompt.alignment = TextAlignmentOptions.Center;
+            prompt.color = LabMaterials.Gold;
+            prompt.raycastTarget = false;
+            var overlay = canvasGo.AddComponent<CinemaOverlay>();
+            overlay.Setup(top, bottom, fade, sub, prompt);
             canvasGo.SetActive(false);
 
-            root.gameObject.AddComponent<SiberiaCinematic>().Setup(cam, shutter, light, men, legsL, legsR, canvasGo, top, bottom, fade, sub);
+            var mine = LookDevMine.Build(root, snowMat, overlay);
+            root.gameObject.AddComponent<ArrestEscort>().Setup(shutter, light, gateSnow, men, legsL, legsR, overlay, mine);
         }
 
         static RectTransform Bar(Transform parent, string name, Vector2 min, Vector2 max)

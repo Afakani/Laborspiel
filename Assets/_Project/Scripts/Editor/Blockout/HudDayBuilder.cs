@@ -46,6 +46,7 @@ namespace PlanErfuellt.EditorTools
             P.Init();
             BuildOrder(canvas);
             BuildCanteen(canvas);
+            BuildWardrobe(canvas);
             BuildDayStart(canvas);
             BuildIntro(canvas);
             BuildEnd(canvas);
@@ -330,6 +331,57 @@ namespace PlanErfuellt.EditorTools
                 descs.GetArrayElementAtIndex(i).objectReferenceValue = desc;
             }
             var close = P.MakeButton(frame, "Close", new Vector2(-30f, -560f), new Vector2(220f, 58f), P.ButtonBg, Gold, 22, false);
+            so.FindProperty("closeButton").objectReferenceValue = close;
+            so.FindProperty("closeLabel").objectReferenceValue = close.GetComponentInChildren<TMP_Text>();
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>Farbauswahl für die Uniform des Direktors (WardrobeUI): rechts vier Zeilen mit Farbfeldern, links bleibt die Puppe frei.</summary>
+        static void BuildWardrobe(Transform canvas)
+        {
+            const int rows = 4, perRow = 4;
+            const float swatch = 92f, gap = 22f, rowHeight = 148f, top = -168f;
+            var holder = Holder(canvas, "WardrobeOverlay");
+            var root = FullScreen(holder, "Screen", Color.clear);
+            var frame = CenterFrame(root, "Frame", new Vector2(720f, 940f));
+            frame.anchoredPosition = new Vector2(500f, 0f);
+            var ui = holder.gameObject.AddComponent<WardrobeUI>();
+            var so = new SerializedObject(ui);
+            so.FindProperty("panelId").stringValue = "wardrobe";
+            so.FindProperty("root").objectReferenceValue = root;
+            so.FindProperty("title").objectReferenceValue = P.Text(frame, "Title", 34, Gold, new Vector2(40f, -28f), new Vector2(640f, 46f), TextAlignmentOptions.Left);
+            var info = P.Text(frame, "Info", 20, P.Cream, new Vector2(40f, -82f), new Vector2(640f, 62f), TextAlignmentOptions.TopLeft);
+            info.textWrappingMode = TMPro.TextWrappingModes.Normal;
+            so.FindProperty("info").objectReferenceValue = info;
+            var names = so.FindProperty("rowNames");
+            var buttons = so.FindProperty("swatches");
+            var fills = so.FindProperty("fills");
+            var marks = so.FindProperty("marks");
+            names.arraySize = rows;
+            buttons.arraySize = fills.arraySize = marks.arraySize = rows * perRow;
+            for (int r = 0; r < rows; r++)
+            {
+                float y = top - r * rowHeight;
+                names.GetArrayElementAtIndex(r).objectReferenceValue = P.Text(frame, "Row_" + r, 22, P.Cream, new Vector2(40f, y), new Vector2(640f, 30f), TextAlignmentOptions.Left);
+                for (int i = 0; i < perRow; i++)
+                {
+                    int k = r * perRow + i;
+                    var pos = new Vector2(40f + i * (swatch + gap), y - 38f);
+                    var b = P.MakeButton(frame, $"Swatch_{r}_{i}", pos, new Vector2(swatch, 72f), Color.white, P.Muted, 18, false);
+                    b.GetComponentInChildren<TMP_Text>().text = "";
+                    var mark = P.Img(frame, $"Mark_{r}_{i}", pos + new Vector2(0f, -78f), new Vector2(swatch, 6f), Gold, null, false);
+                    buttons.GetArrayElementAtIndex(k).objectReferenceValue = b;
+                    fills.GetArrayElementAtIndex(k).objectReferenceValue = b.transform.Find("Bg").GetComponent<Image>();
+                    marks.GetArrayElementAtIndex(k).objectReferenceValue = mark.gameObject;
+                }
+            }
+            var comment = P.Text(frame, "Comment", 20, Gold, new Vector2(40f, -768f), new Vector2(640f, 62f), TextAlignmentOptions.TopLeft);
+            comment.textWrappingMode = TMPro.TextWrappingModes.Normal;
+            so.FindProperty("comment").objectReferenceValue = comment;
+            var reset = P.MakeButton(frame, "Reset", new Vector2(40f, -848f), new Vector2(300f, 60f), P.ButtonBg, P.Muted, 22, false);
+            so.FindProperty("resetButton").objectReferenceValue = reset;
+            so.FindProperty("resetLabel").objectReferenceValue = reset.GetComponentInChildren<TMP_Text>();
+            var close = P.MakeButton(frame, "Close", new Vector2(380f, -848f), new Vector2(300f, 60f), ConfirmBg, ConfirmBorder, 22, false);
             so.FindProperty("closeButton").objectReferenceValue = close;
             so.FindProperty("closeLabel").objectReferenceValue = close.GetComponentInChildren<TMP_Text>();
             so.ApplyModifiedPropertiesWithoutUndo();

@@ -48,6 +48,7 @@ namespace PlanErfuellt.EditorTools
                 case "planBoard": PlanBoard(v); break;
                 case "worldBoard": WorldBoard(v); break;
                 case "serumBoard": SerumBoard(v); break;
+                case "wardrobe": Wardrobe(v); break;
                 // Nebenzimmer: Möbel baut LookDevRooms, hier nur die Interaktion
                 case "canteen":
                 case "coat":
@@ -136,11 +137,52 @@ namespace PlanErfuellt.EditorTools
                 case "storage": c = root.AddComponent<Storage>(); break;
                 case "canteen": c = root.AddComponent<CanteenCounter>(); break;
                 case "coat": c = root.AddComponent<CoatRack>(); break;
+                case "wardrobe":
+                    var tailor = root.AddComponent<WardrobeStation>();
+                    tailor.Setup(root.GetComponentInChildren<Camera>(true), root.transform.Find("Visual/Dummy"), root.GetComponentInChildren<Light>(true));
+                    c = tailor;
+                    break;
                 case "bed": c = root.AddComponent<Bunk>(); break;
                 case "desk": c = root.AddComponent<DirectorDesk>(); break;
                 default: return;
             }
             c.SetStationId(id);
+        }
+
+        /// <summary>Schneiderpuppe in Direktoren-Uniform auf einem Podest, mit Vorschaukamera (D230). Vorderseite zeigt nach −Z.</summary>
+        static void Wardrobe(Transform v)
+        {
+            LookDevKit.Cyl(v, "Podium", new Vector3(0f, 0.06f, 0f), 0.52f, 0.12f, LookDevMaterials.Wood, null, true, 24);
+            LookDevKit.Cyl(v, "PodiumRim", new Vector3(0f, 0.115f, 0f), 0.535f, 0.02f, LookDevMaterials.Brass, null, false, 24);
+            var dummy = BlockoutKit.Group(v, "Dummy", new Vector3(0f, 0.12f, 0f), 180f);
+            dummy.localScale = Vector3.one * 0.92f;
+            LookDevUpperDirector.Dummy(dummy);
+
+            var camGo = new GameObject("PreviewCam");
+            camGo.transform.SetParent(v, false);
+            // Neben die Puppe zielen, damit sie links steht und rechts Platz für die Farbauswahl bleibt
+            camGo.transform.localPosition = new Vector3(0f, 1.35f, -3.1f);
+            camGo.transform.localRotation = Quaternion.Euler(8f, 18f, 0f);
+            var cam = camGo.AddComponent<Camera>();
+            cam.depth = 10f;
+            cam.fieldOfView = 54f;
+            cam.nearClipPlane = 0.1f;
+            cam.farClipPlane = 40f;
+            cam.enabled = false;
+            camGo.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>().renderPostProcessing = true;
+
+            // Lampe nur für die Vorschau, damit man die Farben erkennt
+            var lampGo = new GameObject("PreviewLamp");
+            lampGo.transform.SetParent(v, false);
+            lampGo.transform.localPosition = new Vector3(-0.9f, 2.5f, -2.4f);
+            lampGo.transform.localRotation = Quaternion.LookRotation(new Vector3(0.9f, -1.5f, 2.4f));
+            var lamp = lampGo.AddComponent<Light>();
+            lamp.type = LightType.Spot;
+            lamp.spotAngle = 70f;
+            lamp.range = 7f;
+            lamp.intensity = 11f;
+            lamp.color = new Color(1f, 0.93f, 0.84f);
+            lamp.enabled = false;
         }
 
         /// <summary>

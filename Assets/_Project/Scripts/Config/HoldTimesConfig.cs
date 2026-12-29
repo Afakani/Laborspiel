@@ -29,6 +29,7 @@ namespace PlanErfuellt
         public float terminal;
         public float canteen;
         public float coat;
+        public float wardrobe;
         public float bed;
         public float desk;
     }
