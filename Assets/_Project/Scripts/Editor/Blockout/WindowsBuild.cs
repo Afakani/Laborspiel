@@ -12,14 +12,19 @@ namespace PlanErfuellt.EditorTools
     public static class WindowsBuild
     {
         public const string OutDir = "Builds/Windows";
+        /// <summary>Entwicklungs-Build mit Konsole (F12) und Debug-Menü (F1), nur zum Testen.</summary>
+        public const string TestOutDir = "Builds/Windows_Test";
         public const string ExeName = "PlanErfuellt.exe";
         public const string ResultPath = "Temp/build_result.txt";
 
         [MenuItem("Plan erfüllt/Windows-Build erstellen")]
         public static void Build() => Build(BuildOptions.None);
 
+        [MenuItem("Plan erfüllt/Test-Build mit Konsole erstellen")]
+        public static void BuildTest() => Build(BuildOptions.Development, TestOutDir);
+
         /// <summary>Baut das Spiel. CleanBuildCache baut alle Szenen neu (nötig nach Änderungen an Szenen-Nachbearbeitung wie dem StaticMeshMerger).</summary>
-        public static BuildSummary Build(BuildOptions buildOptions)
+        public static BuildSummary Build(BuildOptions buildOptions, string outDir = OutDir)
         {
             PlayerSettings.productName = "Plan erfüllt";
             PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
@@ -31,7 +36,7 @@ namespace PlanErfuellt.EditorTools
             var options = new BuildPlayerOptions
             {
                 scenes = scenes,
-                locationPathName = $"{OutDir}/{ExeName}",
+                locationPathName = $"{outDir}/{ExeName}",
                 target = BuildTarget.StandaloneWindows64,
                 options = buildOptions
             };

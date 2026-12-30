@@ -122,6 +122,7 @@ namespace PlanErfuellt
             }
 
             if (ins.pause > 0f) ins.pause -= dt;
+            else if (ins.busy > 0f) ins.busy -= dt;
             else
             {
                 ins.x -= c.speed * dt;

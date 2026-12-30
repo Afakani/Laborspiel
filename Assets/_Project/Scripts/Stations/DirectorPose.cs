@@ -15,6 +15,8 @@ namespace PlanErfuellt
         /// <summary>Schläft im Stehen, mit Schnarchblase.</summary>
         Nap,
         /// <summary>Steht stramm am Telefon (Moskau).</summary>
-        Phone
+        Phone,
+        /// <summary>Salutiert um die Wette mit dem Kommissar (D244).</summary>
+        Salute
     }
 }

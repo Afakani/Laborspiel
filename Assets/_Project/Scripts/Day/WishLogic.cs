@@ -33,16 +33,22 @@ namespace PlanErfuellt
             if (w == null) return WishEvent.None;
             if (Fulfils(inChamber, w.id, w.kind))
             {
-                s.wish = null;
-                s.AddMoney(cfg.directorActs.wishMoney);
-                s.earned += cfg.directorActs.wishMoney;
-                s.AddAnger(cfg.directorActs.wishAnger, cfg);
+                Pay(s, cfg);
                 return WishEvent.Done;
             }
             w.left -= dt;
             if (w.left > 0f) return WishEvent.None;
             s.wish = null;
             return WishEvent.Missed;
+        }
+
+        /// <summary>Wunsch erfüllt: Belohnung, der Wunsch ist weg.</summary>
+        public static void Pay(GameState s, GameConfig cfg)
+        {
+            s.wish = null;
+            s.AddMoney(cfg.directorActs.wishMoney);
+            s.earned += cfg.directorActs.wishMoney;
+            s.AddAnger(cfg.directorActs.wishAnger, cfg);
         }
 
         /// <summary>Nötige Gesamtdosis für die Veränderung (für den Rezept-Hinweis).</summary>

@@ -29,8 +29,21 @@ namespace PlanErfuellt
         [SerializeField] float loupeArmDeg = 45f, spyTurnDeg = 45f;
         [SerializeField] float scanDeg = 24f, scanFreq = 0.35f, bobHeight = 0.035f;
 
+        // Auftritte (D244)
+        [SerializeField] HumanMutation mutation;
+        [SerializeField] Transform monocle, list, trail;
+        [SerializeField] GameObject spyLoupe;
+
+        const float MonocleDrop = 0.42f, MonocleOut = 0.17f;
+        /// <summary>Schleppe der Mängelliste in m je Einheit über der vollen Länge.</summary>
+        const float TrailMeters = 3f;
+
         MaterialPropertyBlock mpb;
-        float phase, drinkK, loupeK;
+        InspectorAct act;
+        float actTime, listLen;
+        Vector3 monocleRest;
+        Transform player, director;
+        float phase, drinkK, loupeK, leanK;
         bool shownBoss, visible;
         Camera cam;
 
@@ -54,8 +67,22 @@ namespace PlanErfuellt
             barFill = fill;
         }
 
+        public void SetupActs(HumanMutation m, Transform monocleRim, Transform listRoot, Transform listTrail, GameObject loupeAtEye)
+        {
+            mutation = m;
+            monocle = monocleRim;
+            list = listRoot;
+            trail = listTrail;
+            spyLoupe = loupeAtEye;
+        }
+
         void Awake()
         {
+            monocleRest = monocle.localPosition;
+            var fps = FindAnyObjectByType<FirstPersonController>();
+            if (fps != null) player = fps.transform;
+            var boss = FindAnyObjectByType<UpperDirectorController>();
+            if (boss != null) director = boss.transform;
             mpb = new MaterialPropertyBlock();
             SetVisible(false);
         }
@@ -129,7 +156,14 @@ namespace PlanErfuellt
             transform.position = LayoutConfig.ToUnity(ins.x, 0f, c.pathZ);
 
             // Gehen: Beine und Arme pendeln, solange er nicht trinkt
-            bool walking = !ins.Drinking && dt > 0f;
+            if (act != ins.act)
+            {
+                act = ins.act;
+                actTime = 0f;
+            }
+            actTime += dt;
+            bool acting = act != InspectorAct.None && !ins.Drinking;
+            bool walking = !ins.Drinking && ins.busy <= 0f && dt > 0f;
             if (walking) phase += dt * c.stepFreq * Mathf.PI * 2f;
             float swing = walking ? Mathf.Sin(phase) * c.legSwingDeg : 0f;
             legL.localRotation = Quaternion.Euler(swing, 0f, 0f);
@@ -137,29 +171,40 @@ namespace PlanErfuellt
             armL.localRotation = Quaternion.Euler(-swing * 0.7f, 0f, 0f);
 
             // Trinken: rechter Arm mit Flasche zum Mund, ganzer Körper schwankt
-            drinkK = Mathf.MoveTowards(drinkK, ins.Drinking ? 1f : 0f, dt * 3f);
+            drinkK = Mathf.MoveTowards(drinkK, ins.Drinking || act == InspectorAct.Seize && actTime > 1.6f ? 1f : 0f, dt * 3f);
             // Vor der Kammer hebt er die Lupe ans Auge: Arm anheben, dann auf den angewinkelten Arm wechseln
-            bool spying = !ins.Drinking && Mathf.Abs(ins.x - cfg.layout.chamber.x) < cfg.inspection.range;
+            // Im Verhör betrachtet er damit den Spieler, beim Wettsalutieren liegt die Hand ohne Lupe an der Mütze
+            bool saluting = acting && act == InspectorAct.Quarrel;
+            bool nearChamber = Mathf.Abs(ins.x - cfg.layout.chamber.x) < cfg.inspection.range;
+            bool spying = !ins.Drinking && (acting ? act == InspectorAct.Ask || act == InspectorAct.React : nearChamber);
             loupeK = Mathf.MoveTowards(loupeK, spying ? 1f : 0f, dt * 2f);
             armR.localRotation = Quaternion.Euler(swing * 0.7f * (1f - loupeK) - Mathf.Max(drinkArmDeg * drinkK, loupeArmDeg * loupeK), 0f, 0f);
             bottle.SetActive(drinkK > 0.05f);
             if (loupe != null) loupe.SetActive(drinkK <= 0.05f);
-            bool atEye = spying && loupeK > 0.6f && spyArm != null;
+            bool atEye = (spying && loupeK > 0.6f || saluting && UpperDirectorController.SaluteBeat(actTime) < 0f) && spyArm != null;
+            spyLoupe.SetActive(!saluting);
             if (spyArm != null) spyArm.SetActive(atEye);
             armR.gameObject.SetActive(!atEye);
             float sway = ins.Drinking ? Mathf.Sin(t * c.swayFreq) * c.swayDeg : 0f;
-            figure.localRotation = Quaternion.Euler(0f, 0f, sway);
+            // Schnüffeln: weit vorgebeugt; Verhör: er rückt einem langsam auf die Pelle
+            float lean = !acting ? 0f : act == InspectorAct.Sniff ? 14f + Mathf.Sin(actTime * 13f) * 3f : act == InspectorAct.Ask ? Mathf.Min(9f, actTime * 2f) : 0f;
+            leanK = Mathf.MoveTowards(leanK, lean, dt * 40f);
+            figure.localRotation = Quaternion.Euler(leanK, 0f, sway);
+            if (dt > 0f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(Facing(acting, cfg)), Mathf.Min(1f, dt * 5f));
+            TickProps(ins, cfg.inspectorActs, dt);
             figure.localPosition = new Vector3(0f, walking ? Mathf.Abs(Mathf.Sin(phase)) * bobHeight : 0f, 0f);
 
             // Kopf zur Kammer drehen, wenn sie in Reichweite ist
-            float yaw = ins.Drinking ? 0f : Mathf.Sin(t * scanFreq * Mathf.PI * 2f) * scanDeg;
-            if (Mathf.Abs(ins.x - cfg.layout.chamber.x) < cfg.inspection.range)
+            float nod = !acting ? 0f : act == InspectorAct.Quarrel ? -18f : act == InspectorAct.Read ? 22f : act == InspectorAct.Sniff ? Mathf.Sin(actTime * 13f) * 9f : act == InspectorAct.Monocle ? 24f : 0f;
+            float yaw = ins.Drinking || acting ? 0f : Mathf.Sin(t * scanFreq * Mathf.PI * 2f) * scanDeg;
+            if (!acting && nearChamber)
             {
                 var chamberPos = LayoutConfig.ToUnity(cfg.layout.chamber.x, 0f, cfg.layout.chamber.z);
                 var local = transform.InverseTransformDirection(chamberPos - transform.position);
                 yaw = Mathf.Clamp(Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg, -headTurnDeg, atEye ? spyTurnDeg : headTurnDeg);
             }
-            head.localRotation = Quaternion.Slerp(head.localRotation, Quaternion.Euler(0f, yaw, 0f), Mathf.Min(1f, dt * 4f));
+            head.localRotation = Quaternion.Slerp(head.localRotation, Quaternion.Euler(nod, yaw, 0f), Mathf.Min(1f, dt * (act == InspectorAct.Sniff ? 14f : 4f)));
+            head.localScale = Vector3.one * mutation.HeadScale;
 
             // Verdachtsbalken und Schild zur Kamera
             float k = Mathf.Clamp01(ins.suspicion / cfg.inspection.suspMax);
@@ -174,6 +219,45 @@ namespace PlanErfuellt
             }
         }
 
+        /// <summary>Blickrichtung: sonst nach links den Weg entlang, in einer Szene zu dem, um den es geht.</summary>
+        Vector3 Facing(bool acting, GameConfig cfg)
+        {
+            var target = transform.position + Vector3.left;
+            if (acting)
+                switch (act)
+                {
+                    case InspectorAct.Quarrel: if (director != null) target = director.position; break;
+                    case InspectorAct.Sniff: case InspectorAct.Monocle: target = LayoutConfig.ToUnity(cfg.layout.chamber.x, 0f, cfg.layout.chamber.z); break;
+                    case InspectorAct.Seize: target = LayoutConfig.ToUnity(cfg.layout.Station("mixing").x, 0f, cfg.layout.Station("mixing").z); break;
+                    default: if (player != null) target = player.position; break;
+                }
+            var d = target - transform.position;
+            d.y = 0f;
+            return d.sqrMagnitude > 0.01f ? d : Vector3.left;
+        }
+
+        /// <summary>Monokel am Kettchen und die wachsende Mängelliste.</summary>
+        void TickProps(Inspection ins, InspectorActsConfig c, float dt)
+        {
+            float fall = 0f;
+            if (act == InspectorAct.Monocle)
+            {
+                // Fallen, am Kettchen nachfedern, am Ende setzt er es wieder auf
+                float t = Mathf.Max(0f, actTime - 0.3f);
+                fall = Mathf.Min(1f, t * t * 9f) * (1f - 0.25f * Mathf.Abs(Mathf.Sin(t * 9f)) * Mathf.Exp(-t * 1.6f));
+                fall *= Mathf.Clamp01((c.monocleSec - actTime) * 2.5f);
+            }
+            monocle.localPosition = monocleRest + new Vector3(Mathf.Sin(actTime * 7f) * 0.05f * fall, -MonocleDrop * fall, MonocleOut * fall);
+
+            listLen = Mathf.MoveTowards(listLen, c.listStart + ins.notes.Count * c.listPerNote, dt * 0.5f);
+            // Mit Gummiarmen hängt das Klemmbrett tiefer
+            float room = Mathf.Clamp01(1f - (mutation.ArmScale - 1f) * 0.85f);
+            list.localScale = new Vector3(1f, Mathf.Min(1f, listLen) * room, 1f);
+            float over = (listLen - 1f) * TrailMeters;
+            if (trail.gameObject.activeSelf != over > 0.05f) trail.gameObject.SetActive(over > 0.05f);
+            if (over > 0.05f) trail.localScale = new Vector3(1f, 1f, over);
+        }
+
         void ApplyLook(bool boss, GameManager gm)
         {
             SetVisible(true);
@@ -184,6 +268,7 @@ namespace PlanErfuellt
             signPlate.GetPropertyBlock(mpb);
             mpb.SetColor(BaseColorId, boss ? bossSignColor : signColor);
             signPlate.SetPropertyBlock(mpb);
+            listLen = gm.Config.inspectorActs.listStart;
             // Laufrichtung: nach links (−X)
             transform.rotation = Quaternion.LookRotation(Vector3.left);
         }

@@ -445,12 +445,13 @@ namespace PlanErfuellt
             if (!s.levelMode && s.anger >= cfg.anger.max) CallStasi();
         }
 
-        /// <summary>Der Direktor ruft die Stasi (volle Wut oder zu viele Schläge): Festnahme beginnt.</summary>
-        public void CallStasi()
+        /// <summary>Der Direktor ruft die Stasi (volle Wut oder zu viele Schläge): Festnahme beginnt. failedPlan = wegen verfehlter Pläne (Konsole).</summary>
+        public void CallStasi(bool failedPlan = false)
         {
             if (Mode != DayMode.Play) return;
             SetMode(DayMode.Arrest);
-            EventBus.RaiseDirectorRageArrest();
+            if (failedPlan) EventBus.RaiseArrest();
+            else EventBus.RaiseDirectorRageArrest();
         }
 
         void Handle(DayEvent e)

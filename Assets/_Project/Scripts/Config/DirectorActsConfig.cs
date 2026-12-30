@@ -52,7 +52,6 @@ namespace PlanErfuellt
         public float spiceAnger;
         /// <summary>So lange ist er selbst mutiert</summary>
         public float spiceSec;
-        public float spiceHeadScale;
         /// <summary>Abstand seiner Tierlaute</summary>
         public float spiceVoiceSec;
     }

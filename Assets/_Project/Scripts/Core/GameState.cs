@@ -128,6 +128,8 @@ namespace PlanErfuellt
         [JsonIgnore] public DirectorWish wish;
         /// <summary>Der Direktor macht ein Nickerchen: Leerlauf fällt nicht auf (nur zur Laufzeit).</summary>
         [JsonIgnore] public bool directorAsleep;
+        /// <summary>Mutation des Kommissars nach dem beschlagnahmten Serum, bleibt bis zur nächsten Kontrolle (D244).</summary>
+        [JsonIgnore] public string inspectorMutation;
         public float anger;
         public float authority;
 

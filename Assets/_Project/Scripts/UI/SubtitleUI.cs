@@ -19,6 +19,7 @@ namespace PlanErfuellt
         {
             EventBus.DirectorSpeak += OnSpeak;
             EventBus.RadioSpeak += OnRadio;
+            EventBus.InspectorSpeak += OnInspector;
             EventBus.AnnounceLine += OnAnnounce;
         }
 
@@ -26,11 +27,14 @@ namespace PlanErfuellt
         {
             EventBus.DirectorSpeak -= OnSpeak;
             EventBus.RadioSpeak -= OnRadio;
+            EventBus.InspectorSpeak -= OnInspector;
             EventBus.AnnounceLine -= OnAnnounce;
         }
 
         void OnSpeak(string line) =>
             Show("ui.hud.subtitleSpeaker", line, AudioService.Instance != null ? AudioService.Instance.SpeechLength(line) : 0f);
+        void OnInspector(string line) =>
+            Show("ui.hud.inspectorSpeaker", line, AudioService.Instance != null ? AudioService.Instance.SpeechLength(line) : 0f);
         void OnRadio(string line) => Show("ui.hud.radioSpeaker", line);
         void OnAnnounce(string line) => Show("ui.hud.announceSpeaker", line);
 

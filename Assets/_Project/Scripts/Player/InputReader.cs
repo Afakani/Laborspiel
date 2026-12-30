@@ -58,7 +58,23 @@ namespace PlanErfuellt
             TestUse = null;
             TestSprint = null;
             CursorLockedFrame = -1;
+            blocked = false;
+            unblockedFrame = -1;
         }
+
+        static bool blocked;
+        static int unblockedFrame = -1;
+        /// <summary>Spieltasten gesperrt, solange die Entwicklerkonsole offen ist (und in dem Frame, in dem sie zugeht).</summary>
+        public static bool Blocked
+        {
+            get => blocked || Time.frameCount == unblockedFrame;
+            set
+            {
+                if (blocked && !value) unblockedFrame = Time.frameCount;
+                blocked = value;
+            }
+        }
+        static bool Active => ready && !Blocked;
 
         /// <summary>Nur für automatisierte Tests: ersetzt die Laufeingabe, solange gesetzt.</summary>
         public static Vector2? TestMove { get; set; }
@@ -72,14 +88,14 @@ namespace PlanErfuellt
         public static int CursorLockedFrame { get; set; } = -1;
 
         /// <summary>x = seitwärts, y = vorwärts.</summary>
-        public static Vector2 Move { get { if (TestMove.HasValue) return TestMove.Value; Init(); return ready ? move.ReadValue<Vector2>() : Vector2.zero; } }
+        public static Vector2 Move { get { if (TestMove.HasValue) return TestMove.Value; Init(); return Active ? move.ReadValue<Vector2>() : Vector2.zero; } }
         /// <summary>-1 = links drehen (Q), +1 = rechts (E).</summary>
-        public static float Turn { get { Init(); return ready ? turn.ReadValue<float>() : 0f; } }
+        public static float Turn { get { Init(); return Active ? turn.ReadValue<float>() : 0f; } }
         /// <summary>Mausbewegung in Pixeln seit dem letzten Frame.</summary>
-        public static Vector2 LookDelta { get { Init(); return ready ? look.ReadValue<Vector2>() : Vector2.zero; } }
+        public static Vector2 LookDelta { get { Init(); return Active ? look.ReadValue<Vector2>() : Vector2.zero; } }
 
         /// <summary>Aufheben/Einsetzen (F gehalten).</summary>
-        public static bool InteractHeld { get { if (TestInteract.HasValue) return TestInteract.Value; Init(); return ready && interact.IsPressed(); } }
+        public static bool InteractHeld { get { if (TestInteract.HasValue) return TestInteract.Value; Init(); return Active && interact.IsPressed(); } }
         /// <summary>Bedienen/Hebel/Knöpfe (Linksklick gehalten bei gefangenem Mauszeiger; in Tests fällt TestInteract als Fallback ein).</summary>
         public static bool UseHeld
         {
@@ -88,35 +104,35 @@ namespace PlanErfuellt
                 if (TestUse.HasValue) return TestUse.Value;
                 if (TestInteract.HasValue) return TestInteract.Value;
                 Init();
-                return ready && Cursor.lockState == CursorLockMode.Locked && Time.frameCount != CursorLockedFrame && capture.IsPressed();
+                return Active && Cursor.lockState == CursorLockMode.Locked && Time.frameCount != CursorLockedFrame && capture.IsPressed();
             }
         }
         /// <summary>Sprinten (Shift gehalten).</summary>
-        public static bool SprintHeld { get { if (TestSprint.HasValue) return TestSprint.Value; Init(); return ready && sprint.IsPressed(); } }
+        public static bool SprintHeld { get { if (TestSprint.HasValue) return TestSprint.Value; Init(); return Active && sprint.IsPressed(); } }
         /// <summary>Springen (Leertaste), sofern in den Einstellungen nicht abgeschaltet.</summary>
-        public static bool JumpPressed { get { Init(); return ready && GameSettings.JumpEnabled && jump.WasPressedThisFrame(); } }
-        public static bool InteractPressed { get { Init(); return ready && interact.WasPressedThisFrame(); } }
-        public static bool PausePressed { get { Init(); return ready && pause.WasPressedThisFrame(); } }
-        public static bool AntidotePressed { get { Init(); return ready && antidote.WasPressedThisFrame(); } }
-        public static bool LogbookPressed { get { Init(); return ready && logbook.WasPressedThisFrame(); } }
-        public static bool BuildPressed { get { Init(); return ready && build.WasPressedThisFrame(); } }
-        public static bool MutePressed { get { Init(); return ready && mute.WasPressedThisFrame(); } }
-        public static bool ConfirmPressed { get { Init(); return ready && confirm.WasPressedThisFrame(); } }
-        public static bool CapturePressed { get { Init(); return ready && capture.WasPressedThisFrame(); } }
+        public static bool JumpPressed { get { Init(); return Active && GameSettings.JumpEnabled && jump.WasPressedThisFrame(); } }
+        public static bool InteractPressed { get { Init(); return Active && interact.WasPressedThisFrame(); } }
+        public static bool PausePressed { get { Init(); return Active && pause.WasPressedThisFrame(); } }
+        public static bool AntidotePressed { get { Init(); return Active && antidote.WasPressedThisFrame(); } }
+        public static bool LogbookPressed { get { Init(); return Active && logbook.WasPressedThisFrame(); } }
+        public static bool BuildPressed { get { Init(); return Active && build.WasPressedThisFrame(); } }
+        public static bool MutePressed { get { Init(); return Active && mute.WasPressedThisFrame(); } }
+        public static bool ConfirmPressed { get { Init(); return Active && confirm.WasPressedThisFrame(); } }
+        public static bool CapturePressed { get { Init(); return Active && capture.WasPressedThisFrame(); } }
 
         // ---------- Baumodus ----------
         /// <summary>Mausposition in Bildschirmpixeln.</summary>
-        public static Vector2 Point { get { Init(); return ready ? point.ReadValue<Vector2>() : Vector2.zero; } }
-        public static bool PlacePressed { get { Init(); return ready && place.WasPressedThisFrame(); } }
-        public static bool DeselectPressed { get { Init(); return ready && deselect.WasPressedThisFrame(); } }
-        public static bool SellPressed { get { Init(); return ready && sell.WasPressedThisFrame(); } }
+        public static Vector2 Point { get { Init(); return Active ? point.ReadValue<Vector2>() : Vector2.zero; } }
+        public static bool PlacePressed { get { Init(); return Active && place.WasPressedThisFrame(); } }
+        public static bool DeselectPressed { get { Init(); return Active && deselect.WasPressedThisFrame(); } }
+        public static bool SellPressed { get { Init(); return Active && sell.WasPressedThisFrame(); } }
         /// <summary>Werkzeug-Taste 1..4 in diesem Frame gedrückt? Liefert den Index oder −1.</summary>
         public static int ToolPressed
         {
             get
             {
                 Init();
-                if (!ready) return -1;
+                if (!Active) return -1;
                 for (int i = 0; i < tools.Length; i++)
                     if (tools[i].WasPressedThisFrame()) return i;
                 return -1;

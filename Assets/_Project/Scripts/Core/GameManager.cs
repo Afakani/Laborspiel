@@ -24,7 +24,7 @@ namespace PlanErfuellt
         /// <summary>Ein Panel (Pult, Mischstation, Bestellung …) ist offen und braucht die Maus.</summary>
         public bool PanelOpen { get; set; }
         /// <summary>Darf der Spieler laufen, sich umsehen und interagieren?</summary>
-        public bool PlayerControlEnabled => !Clock.Paused && !PanelOpen;
+        public bool PlayerControlEnabled => !Clock.Paused && !PanelOpen && !InputReader.Blocked;
 
         void Awake()
         {

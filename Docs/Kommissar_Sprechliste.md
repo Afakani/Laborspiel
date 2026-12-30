@@ -1,12 +1,12 @@
 # Sprechliste für den Kommissar
 
-Erzeugt von `Tools/gen_director_voice.py`. So ersetzt du die KI-Stimme durch deine eigene:
+Erzeugt von `Tools/gen_director_voice.py`. So gibst du Direktor (director-…) und Kommissar (inspector-…) deine Stimme:
 
 1. Satz aufnehmen (WAV, MP3 oder OGG).
 2. Datei genau so nennen wie in der Spalte „Datei“ (Endung egal).
 3. In den Ordner `Assets/_Project/Resources/Kommissar/Eigene` legen.
 
-Mehr ist nicht nötig. Fehlt eine Aufnahme, spricht die KI-Stimme.
+Mehr ist nicht nötig. Fehlt eine Aufnahme, brummt die Figur nur und der Untertitel erscheint.
 
 | Datei | Stimmung | Satz |
 |---|---|---|
@@ -126,6 +126,55 @@ Mehr ist nicht nötig. Fehlt eine Aufnahme, spricht die KI-Stimme.
 | `director-spiceEat-1` | betrunken | Köstlich! Ich fühle mich plötzlich so schön. |
 | `director-spiceCaught-0` | wütend | Dieser Kaviar LEUCHTET! Halten Sie mich für eine Kuh? |
 | `director-spiceOver-0` | müde | Warum schauen Sie so? War ich etwa nicht mehr schön? |
+| `director-quarrel-0` | wütend | Nein, nach Ihnen! Ich kann das den ganzen Tag! |
+| `director-spiced-tiny-0` | überrascht | Wer hat das Büro vergrößert? |
+| `director-spiced-longArms-0` | überrascht | Jetzt erreiche ich endlich jeden von euch! |
+| `director-spiced-muscles-0` | belustigt | Seht her! Das ist alles Planübererfüllung! |
+| `director-spiced-extraArms-0` | überrascht | Mehr Hände! Mehr Orden! |
+| `director-spiced-extraEyes-0` | überrascht | Ich sehe alles! Sogar doppelt! |
+| `inspector-questions-twoHeads-ask` | kommissar | Warum hat dieses Tier zwei Köpfe? |
+| `inspector-questions-director-ask` | kommissar | Warum sieht dieses Tier aus wie der Direktor? |
+| `inspector-questions-wrongVoice-ask` | kommissar | Dieses Tier macht das falsche Geräusch. Erklären Sie das. |
+| `inspector-questions-smell-ask` | kommissar | Was ist das für ein Geruch? |
+| `inspector-questions-stare-ask` | kommissar | Warum schaut mich dieses Tier so an? |
+| `inspector-questions-sweat-ask` | kommissar | Warum schwitzen Sie? |
+| `inspector-questions-yesterday-ask` | kommissar | Wo waren Sie gestern um drei? |
+| `inspector-questions-press-ask` | kommissar | Lesen Sie manchmal die Westpresse? |
+| `inspector-good-0` | kommissar | Vorbildlich gelogen. Ich meine, geantwortet. |
+| `inspector-good-1` | kommissar | Eine schöne Antwort. Ich werde sie mir klauen. |
+| `inspector-good-2` | kommissar | Sie bringen es noch weit. Vielleicht bis nach Sibirien. |
+| `inspector-lame-0` | kommissar | Hm. Das habe ich heute schon dreimal gehört. |
+| `inspector-lame-1` | kommissar | Langweilig. Ich vermerke: langweilig. |
+| `inspector-honest-0` | kommissar | Ehrlichkeit. Wie verdächtig. |
+| `inspector-honest-1` | kommissar | Die Wahrheit? In diesem Haus? |
+| `inspector-silent-0` | kommissar | Schweigen. Das notiere ich in Großbuchstaben. |
+| `inspector-noted-0` | kommissar | Vermerkt. |
+| `inspector-noted-1` | kommissar | Interessant. |
+| `inspector-noted-2` | kommissar | Das kommt auf die Liste. |
+| `inspector-notes-contaminated-0` | kommissar | Punkt zwölf: Die Luft riecht nach Abweichlern. |
+| `inspector-notes-belt-0` | kommissar | Punkt acht: Das Förderband liegt faul herum. |
+| `inspector-notes-mutated-0` | kommissar | Punkt neunzehn: Das Tier hat mehr Teile, als der Plan erlaubt. |
+| `inspector-notes-wrongVoice-0` | kommissar | Punkt siebenundvierzig: Das Huhn hat mich angemuht. Oder umgekehrt. |
+| `inspector-notes-covered-0` | kommissar | Punkt einunddreißig: Unter dem Laken atmet die Wäsche. |
+| `inspector-notes-rack-0` | kommissar | Punkt sechs: Im Regal steht Limonade, die leuchtet. |
+| `inspector-notes-asleep-0` | kommissar | Punkt drei: Der Direktor schnarcht. Aber im Takt. |
+| `inspector-notes-general-0` | kommissar | Punkt vierzig: Auf Rohr sieben liegt ein Staubkorn. Ich habe es verhört. |
+| `inspector-notes-general-1` | kommissar | Punkt einundvierzig: Eine Arbeitskraft hat gelächelt. Ohne Genehmigung. |
+| `inspector-notes-general-2` | kommissar | Punkt zweiundvierzig: Die Lampe brummt eine verbotene Melodie. |
+| `inspector-notes-general-3` | kommissar | Punkt dreiundvierzig: Mein Schatten folgt mir. Ich lasse ihn überwachen. |
+| `inspector-sniff-0` | kommissar | Ich rieche Verrat. Und Kuh. |
+| `inspector-sniff-1` | kommissar | Meine Nase lügt nie. Im Gegensatz zu Ihnen. |
+| `inspector-monocle-0` | kommissar | Mein Monokel! Das war ein Angriff auf die Staatsorgane! |
+| `inspector-seize-0` | kommissar | Beschlagnahmt. Zu Forschungszwecken. Prost. |
+| `inspector-again-0` | kommissar | Kein Wort über mein Aussehen. Kein einziges. |
+| `inspector-quarrel-0` | kommissar | Nach Ihnen, Genosse Direktor. |
+| `inspector-quarrelEnd-0` | kommissar | Unentschieden. Ich vermerke das. |
+| `inspector-mutated-tiny-0` | kommissar | Warum ist hier plötzlich alles so groß? |
+| `inspector-mutated-bigHead-0` | kommissar | Mein Kopf ist voller Beweise. |
+| `inspector-mutated-longArms-0` | kommissar | Der Arm des Gesetzes reicht weit. |
+| `inspector-mutated-muscles-0` | kommissar | Ich war schon immer so. Schreiben Sie das auf. |
+| `inspector-mutated-extraArms-0` | kommissar | Endlich kann ich alle gleichzeitig verdächtigen. |
+| `inspector-mutated-extraEyes-0` | kommissar | Jetzt sehe ich auch, was Sie denken. |
 | `ui-tutorial-steps-0-say` | normal | Zuerst das Serum, Genosse. Folgen Sie dem grünen Leuchten. |
 | `ui-tutorial-steps-1-say` | normal | Zeit für dein erstes Testobjekt! Kühe geben Milch. Das ist angewandte Wissenschaft. |
 | `ui-tutorial-steps-2-say` | normal | Tank ins Pult! Ohne Tank sprüht der Injektor nur heiße Luft. |

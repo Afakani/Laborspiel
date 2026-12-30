@@ -16,7 +16,7 @@ TEXTS = json.load(io.open(os.path.join(ROOT, 'Assets', '_Project', 'Data', 'Json
 MODEL = sys.argv[1]
 ONLY = sys.argv[2] if len(sys.argv) > 2 else ''
 
-EMOTIONS = {'belustigt': 0, 'wütend': 1, 'angewidert': 2, 'betrunken': 3, 'normal': 4, 'müde': 5, 'überrascht': 6, 'flüsternd': 7}
+EMOTIONS = {'belustigt': 0, 'wütend': 1, 'angewidert': 2, 'betrunken': 3, 'normal': 4, 'müde': 5, 'überrascht': 6, 'flüsternd': 7, 'kommissar': 4}
 # Stimmung nach Anfang des Dateinamens (der längste Treffer gilt); GROSS geschriebene Sätze sind immer wütend
 MOODS = {
     '': 'normal', 'director-shouts-1': 'angewidert', 'director-idle-1': 'angewidert', 'director-start-1': 'angewidert',
@@ -28,10 +28,13 @@ MOODS = {
     'director-threat': 'wütend', 'director-throwing': 'wütend', 'director-idle-2': 'wütend', 'director-wish': 'belustigt', 'director-wishDone': 'betrunken', 'director-wishMissed': 'angewidert',
     'director-tourUnstable': 'überrascht', 'director-tourContaminated': 'angewidert', 'director-tourBelt': 'angewidert', 'director-tourAt': 'belustigt',
     'director-moscow': 'überrascht', 'director-napWoken': 'überrascht', 'director-spiceEat': 'betrunken', 'director-spiceCaught': 'wütend', 'director-spiceOver': 'müde',
+    'director-quarrel': 'wütend', 'director-spiced': 'überrascht', 'director-spiced-muscles': 'belustigt',
+    # Der Kommissar der Parteikontrolle (inspector-*) spricht höher, langsam und überhöflich
+    'inspector': 'kommissar',
     'ui-wardrobe': 'belustigt', 'ui-intro-lines-3': 'angewidert',
 }
 # (Halbton-Faktor, Tempo, Verzerrung) je Stimmung
-SOUND = {'wütend': (0.9, 1.08, 2.6), 'flüsternd': (0.94, 1.0, 1.0), 'betrunken': (0.85, 0.98, 1.4)}
+SOUND = {'wütend': (0.9, 1.08, 2.6), 'flüsternd': (0.94, 1.0, 1.0), 'betrunken': (0.85, 0.98, 1.4), 'kommissar': (1.12, 0.9, 1.05)}
 DEFAULT_SOUND = (0.86, 1.06, 1.5)
 
 
@@ -53,6 +56,13 @@ def collect():
     for k, v in TEXTS['director'].items():
         if k != 'tutorial' and not k.startswith('_'):
             walk(v, 'director-' + k)
+    for k, v in TEXTS['inspector'].items():
+        if k == 'questions':
+            # Die Antworten gibt der Spieler, nur die Frage wird gesprochen
+            for i, s in v.items():
+                walk(s['ask'], 'inspector-questions-%s-ask' % i)
+        else:
+            walk(v, 'inspector-' + k)
     for i, s in enumerate(TEXTS['ui']['tutorial']['steps']):
         if s.get('say'):
             walk(s['say'], 'ui-tutorial-steps-%d-say' % i)
@@ -122,9 +132,9 @@ def main():
         if not 0.5 < sec < 16 or sec / len(text) > 0.16 or sec / len(text) < 0.035:
             print('auffällig:', key, round(sec, 1), 's', len(text), 'Zeichen')
     with io.open(LIST, 'w', encoding='utf-8', newline='\n') as f:
-        f.write('# Sprechliste für den Kommissar\n\nErzeugt von `Tools/gen_director_voice.py`. So ersetzt du die KI-Stimme durch deine eigene:\n\n'
+        f.write('# Sprechliste für den Kommissar\n\nErzeugt von `Tools/gen_director_voice.py`. So gibst du Direktor (director-…) und Kommissar (inspector-…) deine Stimme:\n\n'
                 '1. Satz aufnehmen (WAV, MP3 oder OGG).\n2. Datei genau so nennen wie in der Spalte „Datei“ (Endung egal).\n'
-                '3. In den Ordner `Assets/_Project/Resources/Kommissar/Eigene` legen.\n\nMehr ist nicht nötig. Fehlt eine Aufnahme, spricht die KI-Stimme.\n\n'
+                '3. In den Ordner `Assets/_Project/Resources/Kommissar/Eigene` legen.\n\nMehr ist nicht nötig. Fehlt eine Aufnahme, brummt die Figur nur und der Untertitel erscheint.\n\n'
                 '| Datei | Stimmung | Satz |\n|---|---|---|\n')
         for key, text in lines:
             f.write('| `%s` | %s | %s |\n' % (key, mood(key, text), TEXTS['voice']['spoken'].get(key, text)))

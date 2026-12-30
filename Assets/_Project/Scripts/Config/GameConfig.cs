@@ -58,6 +58,8 @@ namespace PlanErfuellt
         public TutorialConfig tutorial = new TutorialConfig();
         public SideRoomsConfig sideRooms = new SideRoomsConfig();
         public DirectorActsConfig directorActs = new DirectorActsConfig();
+        public InspectorActsConfig inspectorActs = new InspectorActsConfig();
+        public HumanMutationsConfig humanMutations = new HumanMutationsConfig();
         public OrderHelpConfig orderHelp = new OrderHelpConfig();
         public LevelsConfig levels = new LevelsConfig();
 

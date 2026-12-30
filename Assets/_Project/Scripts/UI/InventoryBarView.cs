@@ -57,7 +57,8 @@ namespace PlanErfuellt
             if (gm.PlayerControlEnabled)
             {
                 var kb = Keyboard.current;
-                if (kb != null)
+                // Im Verhör gehören die Zahlentasten den Antworten
+                if (kb != null && s.inspection?.question == null && !InspectorActs.JustAnswered)
                 {
                     if (kb.digit1Key.wasPressedThisFrame) Select(s, 0);
                     else if (kb.digit2Key.wasPressedThisFrame) Select(s, 1);

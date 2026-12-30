@@ -44,6 +44,9 @@ namespace PlanErfuellt
         public float grumbleBaseHz;
         public float grumbleHzPerAnger;
         public float grumbleRandHz;
+        /// <summary>Gemurmel des Kommissars: Tonhöhe</summary>
+        public float inspectorGrumblePitch;
+        public float inspectorGrumbleVolume;
         public float grumbleGapSec;
         public int grumbleMax;
         public int grumbleCharsPerSyllable;

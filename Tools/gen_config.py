@@ -266,7 +266,7 @@ CLASSES = [
         F("float", "mooBaseHz", "Grundton der Datei moo"), F("float", "mooHzPerA", "tiefer je A"), F("int", "mooWobbleFromB", "wobbelig ab B"),
         F("float", "marchBeatSec", "Marsch: Notenabstand"), F("float", "marchBaseHz", "Grundton der Datei march_note"), F("float[]", "marchNotes", "Melodie in Hz"),
         F("float", "grumbleBaseHz", "Direktor: Grundton bei Wut 0"), F("float", "grumbleHzPerAnger"), F("float", "grumbleRandHz"),
-        F("float", "grumbleGapSec"), F("int", "grumbleMax"), F("int", "grumbleCharsPerSyllable"), F("float", "grumbleVolPerAnger", "Lautstärke +Anteil je Wutpunkt"),
+        F("float", "inspectorGrumblePitch", "Gemurmel des Kommissars: Tonhöhe"), F("float", "inspectorGrumbleVolume"), F("float", "grumbleGapSec"), F("int", "grumbleMax"), F("int", "grumbleCharsPerSyllable"), F("float", "grumbleVolPerAnger", "Lautstärke +Anteil je Wutpunkt"),
         F("float", "whirClipHz", "Grundton der Datei whir_loop"), F("float", "whirBaseHz"), F("float", "whirHzPerRpm"),
         F("float", "coinEggChance", "Münzhuhn: Münzklang je Ei"),
         F("ToastSound[]", "toastSounds", "Meldung → Klang")]),
@@ -491,7 +491,24 @@ CLASSES = [
         F("float", "quietEverySec", "Abstand zwischen Nickerchen und Anruf"), F("float", "napMaxAnger"), F("float", "napSec"), F("float", "callSec"),
         F("float", "laughSec"), F("float", "duckSec"),
         F("float", "spiceCatchChance", "Chance, dass er das Serum im Kaviar bemerkt"), F("float", "spiceAnger", "Wut, wenn er es bemerkt"),
-        F("float", "spiceSec", "So lange ist er selbst mutiert"), F("float", "spiceHeadScale"), F("float", "spiceVoiceSec", "Abstand seiner Tierlaute")]),
+        F("float", "spiceSec", "So lange ist er selbst mutiert"), F("float", "spiceVoiceSec", "Abstand seiner Tierlaute")]),
+    ("HumanMutationConfig", "Eine Mutation für Direktor oder Kommissar (D244).", [
+        F("string", "id", "tiny, bigHead, longArms, muscles, extraArms, extraEyes, udder, beak"), F("string", "substance", "stärkster Stoff im Serum: A, B oder C"),
+        F("string", "who", "director, inspector oder both"), F("string", "creepy", "Gruselmodus: on, off oder both")]),
+    ("HumanMutationsConfig", "Mutationen der Menschen: immer nur eine auf einmal (D244).", [
+        F("float", "growSec", "So lange wächst sie heraus"), F("float", "tinyScale"), F("float", "bigHeadScale"), F("float", "longArmScale"),
+        F("float", "tinyVoicePitch", "Stimme, wenn er geschrumpft ist"), F("HumanMutationConfig[]", "items")]),
+    ("InspectorQuestionConfig", "Eine Frage im Verhör (Texte inspector.questions.<id>).", [
+        F("string", "id"), F("string", "when", "leer = immer, contaminated, animal oder Id einer Mutation")]),
+    ("InspectorActsConfig", "Auftritte des Kommissars: Verhör, Mängelliste, Schnüffelnase, Beschlagnahmung, Streit (D244).", [
+        F("float", "askRange", "Verhör nur, wenn der Spieler so nah ist"), F("float", "askFromX", "Verhör frühestens ab hier (er läuft nach -x)"), F("float", "askToX", "danach nicht mehr"),
+        F("float", "askSec", "Zeit zum Antworten"), F("float", "reactSec", "Er bewertet die Antwort"),
+        F("float", "askGood", "Verdacht: absurd und parteitreu"), F("float", "askLame", "Verdacht: lahme Ausrede oder keine Antwort"), F("float", "askHonest", "Verdacht: ehrlich"),
+        F("float", "sniffSec"), F("float", "monocleSec"), F("float", "seizeSec"),
+        F("float", "quarrelChance", "Streit mit dem Direktor, Chance pro Kontrolle"), F("float", "quarrelSec", "So lange prüft er dabei nichts"), F("float", "quarrelX", "Streit ab hier"),
+        F("float", "readSec", "Mängelliste vorlesen"), F("float", "readX", "ab hier"), F("int", "readNotes", "So viele Punkte liest er vor"),
+        F("float", "listStart", "Länge der Liste am Anfang (1 = bis zum Boden)"), F("float", "listPerNote", "Zuwachs je Mangel"),
+        F("InspectorQuestionConfig[]", "questions")]),
     ("LevelConfig", "Ein Level des Level-Modus (ca. 1 Minute, Ziel statt Uhr).", [
         F("string", "id", "Kurzname, z. B. cow, meat, hen, inspector, ultimate"),
         F("GoodsValues", "goal", "Ziel in Tonnen je Ware (0 = nicht verlangt)"),

@@ -22,6 +22,33 @@ namespace PlanErfuellt.EditorTools
         {
             BuildTopBar(canvas);
             BuildWish(canvas);
+            BuildInterrogation(canvas);
+        }
+
+        /// <summary>Karte „Verhör“ links in der Mitte, nur sichtbar, solange der Kommissar fragt (D244).</summary>
+        public static void BuildInterrogation(Transform canvas)
+        {
+            var root = Rect(canvas, "InterrogationHud", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(24f, 40f), new Vector2(640f, 300f));
+            var card = Rect(root, "Card", Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var img = card.gameObject.AddComponent<Image>();
+            img.color = Panel;
+            img.raycastTarget = false;
+            var accent = Rect(card, "Accent", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(6f, 0f)).gameObject.AddComponent<Image>();
+            accent.color = Red;
+            accent.raycastTarget = false;
+            var topLeft = new Vector2(0f, 1f);
+            var title = Text(card, "Title", 22, Gold, new Vector2(28f, -16f), new Vector2(400f, 34f), TextAlignmentOptions.Left, UiFonts.Bold, topLeft);
+            var clock = Text(card, "Clock", 24, Gold, new Vector2(-20f, -16f), new Vector2(110f, 34f), TextAlignmentOptions.Right, UiFonts.Mono, new Vector2(1f, 1f));
+            var question = Text(card, "Question", 26, Cream, new Vector2(28f, -56f), new Vector2(588f, 70f), TextAlignmentOptions.TopLeft, UiFonts.Body, topLeft);
+            var answers = Text(card, "Answers", 23, Cream, new Vector2(28f, -134f), new Vector2(588f, 152f), TextAlignmentOptions.TopLeft, UiFonts.Body, topLeft);
+            answers.paragraphSpacing = 24f;
+            var so = new SerializedObject(root.gameObject.AddComponent<InterrogationHud>());
+            so.FindProperty("card").objectReferenceValue = card.gameObject;
+            so.FindProperty("title").objectReferenceValue = title;
+            so.FindProperty("question").objectReferenceValue = question;
+            so.FindProperty("answers").objectReferenceValue = answers;
+            so.FindProperty("clock").objectReferenceValue = clock;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>Karte „Wunsch des Direktors“ rechts oben, nur sichtbar, solange einer läuft (D242).</summary>

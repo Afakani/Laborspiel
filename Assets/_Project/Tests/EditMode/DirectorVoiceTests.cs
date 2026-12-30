@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace PlanErfuellt.Tests
 {
-    /// <summary>Stimme des Direktors (D234): Zu jedem Satz gibt es eine Aufnahme.</summary>
+    /// <summary>Stimme des Direktors (D234, D245): Jeder Satz lässt sich einer eigenen Aufnahme zuordnen.</summary>
     public class DirectorVoiceTests
     {
         TextDatabase texts;
@@ -24,20 +24,20 @@ namespace PlanErfuellt.Tests
         }
 
         [Test]
-        public void EveryDirectorLineHasARecording()
+        public void EveryLineHasAFileNameForOwnRecordings()
         {
-            foreach (var root in new[] { "director", "ui.intro.lines", "ui.directorPunch.lines", "ui.wardrobe.parts", "ui.tutorial.steps" })
+            foreach (var root in new[] { "director", "ui.intro.lines", "ui.directorPunch.lines", "ui.wardrobe.parts", "ui.tutorial.steps", "inspector" })
                 foreach (var (path, text) in texts.AllUnder(root))
                 {
                     if (path.StartsWith("director.tutorial") || path == "director.speechless") continue;
+                    // Die Antworten im Verhör gibt der Spieler
+                    if (path.StartsWith("inspector.questions.") && !path.EndsWith(".ask")) continue;
                     if (root == "ui.wardrobe.parts" && !path.Contains("comments")) continue;
                     if (root == "ui.tutorial.steps" && !path.EndsWith(".say") || text.Length == 0) continue;
-                    var clip = voice.Clip(TextDatabase.Fill(text, ("plan", "260 t Milch")));
-                    Assert.IsNotNull(clip, "keine Aufnahme: " + path);
-                    Assert.Greater(clip.length, 0.4f, path);
+                    Assert.IsNotNull(voice.Find(TextDatabase.Fill(text, ("plan", "260 t Milch"))), "kein Dateiname: " + path);
                 }
             foreach (var path in new[] { "siberia.director", "siberia.directorRage", "siberia.mine.director" })
-                Assert.IsNotNull(voice.Clip(texts.Get(path)), path);
+                Assert.IsNotNull(voice.Find(texts.Get(path)), path);
         }
 
         [Test]

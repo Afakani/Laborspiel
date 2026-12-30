@@ -1,6 +1,6 @@
 # Plan: Mehr Funktionen für den Kommissar
 
-Stand 30.12.2026. Nur ein Vorschlag, davon ist noch nichts gebaut. Neu ist bisher nur sein Aussehen (D241).
+Stand 30.12.2026. Die Vorschläge 2 bis 6 sind gebaut (D244), Vorschlag 1 (unter das Laken schauen) ist offen. Abweichend vom Vorschlag 5 geht kein Serum verloren.
 
 ## Was er heute schon kann
 

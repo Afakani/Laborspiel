@@ -264,6 +264,12 @@ namespace PlanErfuellt
             if (left <= 0.02f) Finish();
         }
 
+        /// <summary>Konsole: Abführen überspringen, gleich in die Mine.</summary>
+        public void SkipToMine()
+        {
+            if (Running) Finish();
+        }
+
         void Finish()
         {
             phase = Phase.Idle;

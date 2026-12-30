@@ -1547,6 +1547,8 @@
     "grumbleBaseHz": 140,
     "grumbleHzPerAnger": 0.5,
     "grumbleRandHz": 80,
+    "inspectorGrumblePitch": 1.6,
+    "inspectorGrumbleVolume": 0.4,
     "grumbleGapSec": 0.11,
     "grumbleMax": 12,
     "grumbleCharsPerSyllable": 6,
@@ -1815,6 +1817,120 @@
       }
     ]
   },
+  "inspectorActs": {
+    "_doc": "Auftritte des Kommissars (D244), Werte mit dem Nutzer abgesprochen. Er läuft von x 13 nach -13. In jeder Szene steht er still und prüft nichts. askGood/askLame/askHonest ändern den Verdacht, eine ehrliche Antwort allein löst nie den Skandal aus. Das beschlagnahmte Serum bleibt dem Spieler.",
+    "askRange": 11,
+    "askFromX": -1.5,
+    "askToX": -6,
+    "askSec": 14,
+    "reactSec": 4,
+    "askGood": -20,
+    "askLame": 0,
+    "askHonest": 15,
+    "sniffSec": 4.5,
+    "monocleSec": 5,
+    "seizeSec": 6,
+    "quarrelChance": 0.4,
+    "quarrelSec": 8,
+    "quarrelX": 8,
+    "readSec": 9,
+    "readX": -10.5,
+    "readNotes": 2,
+    "listStart": 0.35,
+    "listPerNote": 0.3,
+    "questions": [
+      {
+        "id": "twoHeads",
+        "when": "twoHeads"
+      },
+      {
+        "id": "director",
+        "when": "director"
+      },
+      {
+        "id": "wrongVoice",
+        "when": "wrongVoice"
+      },
+      {
+        "id": "smell",
+        "when": "contaminated"
+      },
+      {
+        "id": "stare",
+        "when": "animal"
+      },
+      {
+        "id": "sweat",
+        "when": ""
+      },
+      {
+        "id": "yesterday",
+        "when": ""
+      },
+      {
+        "id": "press",
+        "when": ""
+      }
+    ]
+  },
+  "humanMutations": {
+    "_doc": "Mutationen von Direktor (Serum im Kaviar) und Kommissar (beschlagnahmtes Serum), D244. Immer nur eine auf einmal, auch im Gruselmodus bleibt es harmlos. creepy: on = nur im Gruselmodus.",
+    "growSec": 1.2,
+    "tinyScale": 0.5,
+    "bigHeadScale": 1.65,
+    "longArmScale": 1.7,
+    "tinyVoicePitch": 1.45,
+    "items": [
+      {
+        "id": "tiny",
+        "substance": "A",
+        "who": "both",
+        "creepy": "off"
+      },
+      {
+        "id": "bigHead",
+        "substance": "A",
+        "who": "both",
+        "creepy": "both"
+      },
+      {
+        "id": "extraArms",
+        "substance": "A",
+        "who": "both",
+        "creepy": "on"
+      },
+      {
+        "id": "longArms",
+        "substance": "B",
+        "who": "both",
+        "creepy": "both"
+      },
+      {
+        "id": "udder",
+        "substance": "B",
+        "who": "director",
+        "creepy": "both"
+      },
+      {
+        "id": "extraEyes",
+        "substance": "B",
+        "who": "both",
+        "creepy": "on"
+      },
+      {
+        "id": "muscles",
+        "substance": "C",
+        "who": "both",
+        "creepy": "both"
+      },
+      {
+        "id": "beak",
+        "substance": "C",
+        "who": "director",
+        "creepy": "both"
+      }
+    ]
+  },
   "directorActs": {
     "_doc": "Verhalten des Direktors (D242), Werte mit dem Nutzer abgesprochen. fromPlan zählt ab 1. wish: Sonderwunsch, einer pro Schicht, id aus mutations. throwing: Würfe ab Wut fromAnger, Treffer macht nur benommen. tour: Kontrollgang, nur Sprüche. Nickerchen, Anruf und Serum im Kaviar ab laterFromPlan. Das Serum wird nicht verbraucht.",
     "laterFromPlan": 2,
@@ -1859,7 +1975,6 @@
     "spiceCatchChance": 0.2,
     "spiceAnger": 15,
     "spiceSec": 60,
-    "spiceHeadScale": 1.65,
     "spiceVoiceSec": 6
   },
   "sideRooms": {

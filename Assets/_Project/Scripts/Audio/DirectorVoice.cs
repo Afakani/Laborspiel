@@ -6,14 +6,13 @@ namespace PlanErfuellt
 {
     /// <summary>
     /// Findet zu einem Satz des Direktors die gesprochene Datei (D234). Dateiname = Textpfad mit Bindestrichen, z. B.
-    /// director.shouts[0][1] → director-shouts-0-1. Eigene Aufnahmen (Resources/Kommissar/Eigene) gehen vor der erzeugten
-    /// Stimme (Resources/Kommissar, Tools/gen_director_voice.py). Kein Treffer: null, dann grummelt er wie früher.
+    /// director.shouts[0][1] → director-shouts-0-1. Es zählen nur eigene Aufnahmen in Resources/Kommissar/Eigene, die erzeugte
+    /// Stimme ist raus, weil ihr die Emotionen fehlten (D245). Kein Treffer: null, dann grummelt er.
     /// </summary>
     public class DirectorVoice
     {
-        public const string Folder = "Kommissar/";
         public const string OwnFolder = "Kommissar/Eigene/";
-        static readonly string[] Roots = { "ui.intro.lines", "ui.directorPunch.lines", "ui.tutorial.steps", "ui.wardrobe.parts", "siberia", "director" };
+        static readonly string[] Roots = { "ui.intro.lines", "ui.directorPunch.lines", "ui.tutorial.steps", "ui.wardrobe.parts", "siberia", "director", "inspector" };
 
         readonly Dictionary<string, string> keys = new Dictionary<string, string>();
         readonly List<(Regex pattern, string key)> templates = new List<(Regex, string)>();
@@ -44,14 +43,13 @@ namespace PlanErfuellt
             return null;
         }
 
-        /// <summary>Aufnahme zum Satz (eigene zuerst) oder null.</summary>
+        /// <summary>Aufnahme zum Satz oder null.</summary>
         public AudioClip Clip(string line)
         {
             string key = Find(line);
             if (key == null) return null;
             if (clips.TryGetValue(key, out var clip)) return clip;
             clip = Resources.Load<AudioClip>(OwnFolder + key);
-            if (clip == null) clip = Resources.Load<AudioClip>(Folder + key);
             clips[key] = clip;
             return clip;
         }

@@ -16,8 +16,8 @@ namespace PlanErfuellt
 
         [SerializeField] Transform throwHand;
         [SerializeField] GameObject[] throwables = new GameObject[0];
-        /// <summary>Was ihm nach dem Serum im Kaviar wächst: Laktation Euter und Hörner, Stabilität Schnabel und Kamm (Wachstum: Riesenkopf).</summary>
-        [SerializeField] GameObject spiceUdder, spiceBeak;
+        /// <summary>Was ihm nach dem Serum im Kaviar wächst.</summary>
+        [SerializeField] HumanMutation mutation;
 
         UpperDirectorController ctrl;
         Director director;
@@ -31,14 +31,18 @@ namespace PlanErfuellt
         string seenAct;
         GameObject held;
         float windUp;
+        /// <summary>Über die Konsole angestoßener Auftritt, wartet, bis er Zeit hat.</summary>
+        DirectorEvent forced;
         // Kontrollgang
         enum Tour { None, Down, Stop, Back }
         Tour tour;
         int stop;
         float stopLeft;
         // Serum im Kaviar
-        float spiceLeft, spiceVoiceIn;
-        int spiceKind;
+        float spiceLeft, spiceVoiceIn, spiceLineIn;
+        string spiceId;
+        // Wettsalutieren mit dem Kommissar
+        float quarrelLeft;
 
         GameManager GM => GameManager.Instance;
         DirectorActsConfig C => GM.Config.directorActs;
@@ -50,12 +54,11 @@ namespace PlanErfuellt
         public bool OnTour => tour != Tour.None;
         public bool Spiced => spiceLeft > 0f;
 
-        public void Setup(Transform hand, GameObject[] items, GameObject udder, GameObject beak)
+        public void Setup(Transform hand, GameObject[] items, HumanMutation changes)
         {
             throwHand = hand;
             throwables = items;
-            spiceUdder = udder;
-            spiceBeak = beak;
+            mutation = changes;
         }
 
         void Awake()
@@ -81,6 +84,7 @@ namespace PlanErfuellt
             time += dt;
 
             TickSpice(dt);
+            TickQuarrel(dt);
             if (ctrl.IsDown)
             {
                 CancelThrow();
@@ -89,6 +93,7 @@ namespace PlanErfuellt
             }
             TickSleep();
             TickReactions(dt);
+            TickForced();
             TickWish(dt);
             TickThrow(dt);
             TickTour(dt);
@@ -103,10 +108,12 @@ namespace PlanErfuellt
             quietIn = C.quietEverySec;
             wished = toured = threatened = false;
             tour = Tour.None;
+            forced = DirectorEvent.None;
             S.wish = null;
             S.directorAsleep = false;
-            spiceLeft = 0f;
-            ShowSpice(false);
+            spiceLeft = quarrelLeft = 0f;
+            mutation.Show(null, true);
+            ctrl.LookAt(null);
             CancelThrow();
             ctrl.ResetPlace();
         }
@@ -151,20 +158,89 @@ namespace PlanErfuellt
             if (S.wish != null)
             {
                 var e = WishLogic.Tick(S, GM.Config, S.chamberCovered ? null : Living, dt);
-                if (e == WishEvent.Done)
-                {
-                    GM.Toast("ui.toasts.wishDone", ToastKind.Good, ("n", Mathf.RoundToInt(C.wishMoney)));
-                    Say("director.wishDone");
-                    if (Free) ctrl.CelebrateCaviar();
-                }
-                else if (e == WishEvent.Missed) Say("director.wishMissed");
+                if (e != WishEvent.None) WishOver(e == WishEvent.Done);
                 return;
             }
             if (wished || time < C.wishAtSec || !Free || S.inspection != null) return;
             wished = true;
-            if (!WishLogic.Start(S, GM.Config, Living, Random.value)) return;
+            if (WishLogic.Start(S, GM.Config, Living, Random.value)) SayWish();
+        }
+
+        void SayWish()
+        {
             AudioService.Instance?.Play("ding", 1.1f, 0.8f);
             Say("director.wish." + S.wish.id);
+        }
+
+        void WishOver(bool done)
+        {
+            if (!done)
+            {
+                Say("director.wishMissed");
+                return;
+            }
+            GM.Toast("ui.toasts.wishDone", ToastKind.Good, ("n", Mathf.RoundToInt(C.wishMoney)));
+            Say("director.wishDone");
+            if (Free) ctrl.CelebrateCaviar();
+        }
+
+        /// <summary>Konsole: bestimmten Wunsch äußern (id null = auslosen). false = gibt es nicht.</summary>
+        public bool Wish(string id)
+        {
+            var w = System.Array.Find(C.wishes, x => string.Equals(x.id, id, System.StringComparison.OrdinalIgnoreCase));
+            if (id != null && w == null) return false;
+            S.wish = null;
+            wished = true;
+            if (w != null) S.wish = new DirectorWish { id = w.id, kind = WishLogic.KindOf(w), left = C.wishSec };
+            else if (!WishLogic.Start(S, GM.Config, Living, Random.value)) return false;
+            SayWish();
+            return true;
+        }
+
+        /// <summary>Konsole: laufenden Wunsch erfüllen oder platzen lassen. false = keiner da.</summary>
+        public bool EndWish(bool done)
+        {
+            if (S.wish == null) return false;
+            if (done) WishLogic.Pay(S, GM.Config);
+            S.wish = null;
+            WishOver(done);
+            return true;
+        }
+
+        // ---------- Konsole ----------
+
+        /// <summary>Auftritt anstoßen: beendet, was er gerade tut, und beginnt, sobald er frei ist.</summary>
+        public void Trigger(DirectorEvent e)
+        {
+            forced = e;
+            if (S.directorAsleep) WakeUp(null);
+            else if (ctrl.Pose != DirectorPose.None && windUp <= 0f) ctrl.SetPose(DirectorPose.None, 0f);
+        }
+
+        void TickForced()
+        {
+            if (forced == DirectorEvent.None || !Free) return;
+            switch (forced)
+            {
+                case DirectorEvent.Threat: Say("director.threat"); break;
+                case DirectorEvent.Throw:
+                    if (!CanSee()) return;
+                    StartThrow();
+                    break;
+                case DirectorEvent.Tour:
+                    if (!ctrl.CallToFront()) return;
+                    StartTour();
+                    break;
+                case DirectorEvent.Nap:
+                    if (!ctrl.CallToFront()) return;
+                    StartNap();
+                    break;
+                case DirectorEvent.Moscow:
+                    if (!ctrl.CallToFront()) return;
+                    StartCall();
+                    break;
+            }
+            forced = DirectorEvent.None;
         }
 
         // ---------- Drohen und Werfen ----------
@@ -198,6 +274,11 @@ namespace PlanErfuellt
                 return;
             }
             throwIn = Random.Range(C.throwGapSec[0], C.throwGapSec[1]);
+            StartThrow();
+        }
+
+        void StartThrow()
+        {
             Say("director.throwing");
             windUp = C.throwWindupSec;
             ctrl.SetPose(DirectorPose.WindUp, C.throwWindupSec + 0.25f);
@@ -264,11 +345,7 @@ namespace PlanErfuellt
                     if (toured || time < C.tourAtSec || !Free || S.directorAsleep || S.inspection != null || S.quota.left < 60f) return;
                     // Losgehen kann er nur vom vorderen Laufsteg aus
                     if (!ctrl.CallToFront()) return;
-                    toured = true;
-                    tour = Tour.Down;
-                    stop = 0;
-                    Say("director.tourStart");
-                    ctrl.Guide(new List<Vector3>(ctrl.StairsDown) { new Vector3(ctrl.StairsDown[ctrl.StairsDown.Length - 1].x, 0f, C.tourZ), StopPos(0) }, C.tourSpeed);
+                    StartTour();
                     return;
                 case Tour.Down:
                     if (!ctrl.GuideDone) return;
@@ -302,6 +379,15 @@ namespace PlanErfuellt
             }
         }
 
+        void StartTour()
+        {
+            toured = true;
+            tour = Tour.Down;
+            stop = 0;
+            Say("director.tourStart");
+            ctrl.Guide(new List<Vector3>(ctrl.StairsDown) { new Vector3(ctrl.StairsDown[ctrl.StairsDown.Length - 1].x, 0f, C.tourZ), StopPos(0) }, C.tourSpeed);
+        }
+
         /// <summary>Was ihm auffällt: der schlimmste Mangel, sonst ein widerwilliges Lob. Wirkt nicht auf die Wut.</summary>
         string Finding()
         {
@@ -323,19 +409,23 @@ namespace PlanErfuellt
             if (!canNap && !callNext) callNext = true;
             if (!ctrl.CallToFront()) return;
             quietIn = C.quietEverySec;
-            if (callNext)
-            {
-                AudioService.Instance?.PlayAt("ding", Eyes, 1.7f, 1f);
-                AudioService.Instance?.PlayAt("ding", Eyes, 1.7f, 1f, 0.25f);
-                ctrl.SetPose(DirectorPose.Phone, C.callSec);
-                Say("director.moscow");
-            }
-            else
-            {
-                ctrl.SetPose(DirectorPose.Nap, C.napSec);
-                S.directorAsleep = true;
-            }
+            if (callNext) StartCall();
+            else StartNap();
             callNext = !callNext;
+        }
+
+        void StartCall()
+        {
+            AudioService.Instance?.PlayAt("ding", Eyes, 1.7f, 1f);
+            AudioService.Instance?.PlayAt("ding", Eyes, 1.7f, 1f, 0.25f);
+            ctrl.SetPose(DirectorPose.Phone, C.callSec);
+            Say("director.moscow");
+        }
+
+        void StartNap()
+        {
+            ctrl.SetPose(DirectorPose.Nap, C.napSec);
+            S.directorAsleep = true;
         }
 
         /// <summary>Ausgeschlafen, oder er redet aus anderem Grund und ist damit wach.</summary>
@@ -354,35 +444,59 @@ namespace PlanErfuellt
         // ---------- Serum im Kaviar ----------
 
         /// <summary>Er hat Serum gegessen: Der stärkste Stoff bestimmt, was ihm wächst.</summary>
-        public void Spice(Dose d)
+        public void Spice(Dose d) => Spice(InspectorActLogic.PickMutation(GM.Config.humanMutations, d, "director", GameSettings.Creepy, Random.value));
+
+        /// <summary>Bestimmte Mutation (Id aus humanMutations).</summary>
+        public void Spice(string id)
         {
-            spiceKind = d.A >= d.B && d.A >= d.C ? 0 : d.B >= d.C ? 1 : 2;
+            spiceId = id;
             spiceLeft = C.spiceSec;
             spiceVoiceIn = 3f;
-            ShowSpice(true);
+            spiceLineIn = HushSec;
+            mutation.Show(id);
         }
 
         void TickSpice(float dt)
         {
+            ctrl.HeadScale = mutation.HeadScale;
             if (spiceLeft <= 0f) return;
             spiceLeft -= dt;
             if (spiceLeft <= 0f)
             {
-                ShowSpice(false);
+                mutation.Show(null);
                 Say("director.spiceOver");
                 return;
+            }
+            if (spiceLineIn > 0f)
+            {
+                spiceLineIn -= dt;
+                if (spiceLineIn <= 0f && Free && GM.Texts.Has("director.spiced." + spiceId)) Say("director.spiced." + spiceId);
             }
             spiceVoiceIn -= dt;
             if (spiceVoiceIn > 0f) return;
             spiceVoiceIn = C.spiceVoiceSec;
-            if (spiceKind != 0) AudioService.Instance?.PlayAt(spiceKind == 1 ? "moo" : "cluck", Eyes, 0.8f, 1f);
+            if (spiceId == "udder" || spiceId == "beak") AudioService.Instance?.PlayAt(spiceId == "udder" ? "moo" : "cluck", Eyes, 0.8f, 1f);
         }
 
-        void ShowSpice(bool on)
+        // ---------- Streit mit dem Kommissar ----------
+
+        /// <summary>Beide salutieren um die Wette (D244). false = er hat gerade keine Zeit oder steht nicht vorn am Geländer.</summary>
+        public bool Quarrel(float sec, Transform rival)
         {
-            ctrl.HeadScale = on ? (spiceKind == 0 ? C.spiceHeadScale : 1.12f) : 1f;
-            if (spiceUdder != null) spiceUdder.SetActive(on && spiceKind == 1);
-            if (spiceBeak != null) spiceBeak.SetActive(on && spiceKind == 2);
+            if (S.levelMode || TutorialLogic.Active(S, GM.Config) || S.directorAsleep || !Free || !ctrl.CallToFront()) return false;
+            quarrelLeft = sec;
+            ctrl.LookAt(rival.position);
+            ctrl.SetPose(DirectorPose.Salute, sec);
+            return true;
+        }
+
+        void TickQuarrel(float dt)
+        {
+            if (quarrelLeft <= 0f) return;
+            quarrelLeft -= dt;
+            if (quarrelLeft > 0f && ctrl.Pose == DirectorPose.Salute) return;
+            quarrelLeft = 0f;
+            ctrl.LookAt(null);
         }
     }
 }

@@ -293,7 +293,27 @@
     ],
     "spiceOver": [
       "Warum schauen Sie so? War ich etwa nicht mehr schön?"
-    ]
+    ],
+    "quarrel": [
+      "Nein, nach Ihnen! Ich kann das den ganzen Tag!"
+    ],
+    "spiced": {
+      "tiny": [
+        "Wer hat das Büro vergrößert?"
+      ],
+      "longArms": [
+        "Jetzt erreiche ich endlich jeden von euch!"
+      ],
+      "muscles": [
+        "Seht her! Das ist alles Planübererfüllung!"
+      ],
+      "extraArms": [
+        "Mehr Hände! Mehr Orden!"
+      ],
+      "extraEyes": [
+        "Ich sehe alles! Sogar doppelt!"
+      ]
+    }
   },
   "tasting": {
     "hi": [
@@ -649,7 +669,8 @@
       "radioSpeaker": "RADIO: ",
       "announceSpeaker": "DURCHSAGE: ",
       "stasiSpeaker": "STASI: ",
-      "streak": "SERIE: {n} Tiere\nLOHN: +{p} %"
+      "streak": "SERIE: {n} Tiere\nLOHN: +{p} %",
+      "inspectorSpeaker": "KOMMISSAR: "
     },
     "quota": {
       "title": "PLAN {n}/{max}",
@@ -863,7 +884,10 @@
       "wishDone": "Wunsch erfüllt: +{n} SM, der Direktor ist besser gelaunt.",
       "thrownHit": "Getroffen! Du bist kurz benommen.",
       "spiceOk": "Er hat nichts gemerkt! Wut −{n}.",
-      "spiceCaught": "Er hat das Serum bemerkt! Wut +{n}."
+      "spiceCaught": "Er hat das Serum bemerkt! Wut +{n}.",
+      "askGood": "Gute Antwort: Verdacht −{n}",
+      "askHonest": "Zu ehrlich: Verdacht +{n}",
+      "seized": "Der Kommissar hat an deinem Serum genippt. Es fehlt nichts."
     },
     "errors": {
       "chamberBusy": "Die Kammer ist belegt.",
@@ -1546,6 +1570,10 @@
       "cow": "Kuh",
       "hen": "Huhn",
       "card": "<size=80%><color=#BDA88A>Der Direktor wünscht: {recipe}</color></size>\n{animal}: {what}"
+    },
+    "interrogation": {
+      "title": "VERHÖR",
+      "silent": "Keine Antwort zählt als lahme Ausrede."
     }
   },
   "radio": {
@@ -1652,6 +1680,147 @@
       "director-start-2-0": "Den Plan! Sofort! Sibirien hat noch Plätze frei!",
       "director-start-2-1": "Letzte Warnung! Den Plan erfüllen, oder Sie kehren Rentierställe!",
       "director-idle-1-0": "Heh! Das ist keine Pause!"
+    }
+  },
+  "inspector": {
+    "questions": {
+      "twoHeads": {
+        "ask": "Warum hat dieses Tier zwei Köpfe?",
+        "good": "Der zweite ist der Stellvertreter.",
+        "lame": "Das ist eine optische Täuschung.",
+        "honest": "Ich habe zu viel Serum gesprüht."
+      },
+      "director": {
+        "ask": "Warum sieht dieses Tier aus wie der Direktor?",
+        "good": "Er ist eben ein Vorbild.",
+        "lame": "Reiner Zufall.",
+        "honest": "Weil es genauso viel brüllt."
+      },
+      "wrongVoice": {
+        "ask": "Dieses Tier macht das falsche Geräusch. Erklären Sie das.",
+        "good": "Es lernt Fremdsprachen für die Völkerfreundschaft.",
+        "lame": "Es ist erkältet.",
+        "honest": "Ich weiß längst nicht mehr, was ich hier tue."
+      },
+      "smell": {
+        "ask": "Was ist das für ein Geruch?",
+        "good": "Das ist der Duft des Fortschritts.",
+        "lame": "Das war der Direktor.",
+        "honest": "Wir sind verseucht."
+      },
+      "stare": {
+        "ask": "Warum schaut mich dieses Tier so an?",
+        "good": "Es bewundert Ihren Mantel, Genosse.",
+        "lame": "Es hat schlecht geschlafen.",
+        "honest": "Es hat Hunger. Und Sie sehen lecker aus."
+      },
+      "sweat": {
+        "ask": "Warum schwitzen Sie?",
+        "good": "Ich übererfülle die Temperatur.",
+        "lame": "Hier drin ist es warm.",
+        "honest": "Weil Sie mir Angst machen."
+      },
+      "yesterday": {
+        "ask": "Wo waren Sie gestern um drei?",
+        "good": "Hier. Vorgestern auch. Und morgen schon wieder.",
+        "lame": "Das weiß ich nicht mehr.",
+        "honest": "Im Bett."
+      },
+      "press": {
+        "ask": "Lesen Sie manchmal die Westpresse?",
+        "good": "Nur um die Fehler zu zählen.",
+        "lame": "Ich kann gar nicht lesen.",
+        "honest": "Nur das Horoskop."
+      }
+    },
+    "good": [
+      "Vorbildlich gelogen. Ich meine, geantwortet.",
+      "Eine schöne Antwort. Ich werde sie mir klauen.",
+      "Sie bringen es noch weit. Vielleicht bis nach Sibirien."
+    ],
+    "lame": [
+      "Hm. Das habe ich heute schon dreimal gehört.",
+      "Langweilig. Ich vermerke: langweilig."
+    ],
+    "honest": [
+      "Ehrlichkeit. Wie verdächtig.",
+      "Die Wahrheit? In diesem Haus?"
+    ],
+    "silent": [
+      "Schweigen. Das notiere ich in Großbuchstaben."
+    ],
+    "noted": [
+      "Vermerkt.",
+      "Interessant.",
+      "Das kommt auf die Liste."
+    ],
+    "notes": {
+      "contaminated": [
+        "Punkt zwölf: Die Luft riecht nach Abweichlern."
+      ],
+      "belt": [
+        "Punkt acht: Das Förderband liegt faul herum."
+      ],
+      "mutated": [
+        "Punkt neunzehn: Das Tier hat mehr Teile, als der Plan erlaubt."
+      ],
+      "wrongVoice": [
+        "Punkt siebenundvierzig: Das Huhn hat mich angemuht. Oder umgekehrt."
+      ],
+      "covered": [
+        "Punkt einunddreißig: Unter dem Laken atmet die Wäsche."
+      ],
+      "rack": [
+        "Punkt sechs: Im Regal steht Limonade, die leuchtet."
+      ],
+      "asleep": [
+        "Punkt drei: Der Direktor schnarcht. Aber im Takt."
+      ],
+      "general": [
+        "Punkt vierzig: Auf Rohr sieben liegt ein Staubkorn. Ich habe es verhört.",
+        "Punkt einundvierzig: Eine Arbeitskraft hat gelächelt. Ohne Genehmigung.",
+        "Punkt zweiundvierzig: Die Lampe brummt eine verbotene Melodie.",
+        "Punkt dreiundvierzig: Mein Schatten folgt mir. Ich lasse ihn überwachen."
+      ]
+    },
+    "sniff": [
+      "Ich rieche Verrat. Und Kuh.",
+      "Meine Nase lügt nie. Im Gegensatz zu Ihnen."
+    ],
+    "monocle": [
+      "Mein Monokel! Das war ein Angriff auf die Staatsorgane!"
+    ],
+    "seize": [
+      "Beschlagnahmt. Zu Forschungszwecken. Prost."
+    ],
+    "again": [
+      "Kein Wort über mein Aussehen. Kein einziges."
+    ],
+    "quarrel": [
+      "Nach Ihnen, Genosse Direktor."
+    ],
+    "quarrelEnd": [
+      "Unentschieden. Ich vermerke das."
+    ],
+    "mutated": {
+      "tiny": [
+        "Warum ist hier plötzlich alles so groß?"
+      ],
+      "bigHead": [
+        "Mein Kopf ist voller Beweise."
+      ],
+      "longArms": [
+        "Der Arm des Gesetzes reicht weit."
+      ],
+      "muscles": [
+        "Ich war schon immer so. Schreiben Sie das auf."
+      ],
+      "extraArms": [
+        "Endlich kann ich alle gleichzeitig verdächtigen."
+      ],
+      "extraEyes": [
+        "Jetzt sehe ich auch, was Sie denken."
+      ]
     }
   }
 }

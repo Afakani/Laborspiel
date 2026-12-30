@@ -233,8 +233,22 @@ namespace PlanErfuellt
                     if (legR != null) legR.localEulerAngles = Vector3.zero;
                     SetLids(lidAngry);
                     break;
+                case DirectorPose.Salute:
+                    // Hand an die Mütze und wieder herunter, immer hektischer; sein Gegenüber macht es im Gegentakt
+                    float up = Mathf.SmoothStep(0f, 1f, SaluteBeat(t) * 2f + 0.5f);
+                    AimArm(armR, Vector3.Lerp(armR.localPosition + new Vector3(0.12f, -0.7f, 0.1f), head.localPosition + new Vector3(0.3f, 0.16f, 0.24f), up));
+                    if (armL != null) armL.localEulerAngles = new Vector3(4f, 0f, 3f);
+                    body.localEulerAngles = new Vector3(-4f, 0f, Mathf.Sin(t * 30f) * Mathf.Min(1.5f, t * 0.2f));
+                    if (legL != null) legL.localEulerAngles = Vector3.zero;
+                    if (legR != null) legR.localEulerAngles = Vector3.zero;
+                    Head(speakTimer > 0f ? 4f : 12f, 0f, 0f);
+                    SetLids(lidAngry);
+                    break;
             }
         }
+
+        /// <summary>Takt des Wettsalutierens (−1..1), wird mit der Zeit schneller.</summary>
+        public static float SaluteBeat(float t) => Mathf.Sin(t * (3f + t * 0.45f));
 
         /// <summary>Pupillen folgen dem Spieler (oder dem Punkt, den er gerade prüft).</summary>
         void TrackEyes()
@@ -653,9 +667,9 @@ namespace PlanErfuellt
                     spotIdx = (spotIdx + 1) % Spots.Length;
                     stayTimer = spotIdx == 3 ? 10f : 8f;
                 }
-                if (player != null)
+                if (lookAt.HasValue || player != null)
                 {
-                    var toP = player.position - transform.position;
+                    var toP = (lookAt ?? player.position) - transform.position;
                     toP.y = 0f;
                     if (toP.sqrMagnitude > 0.01f)
                         transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(toP.normalized), Mathf.Min(1f, dt * 4.5f));

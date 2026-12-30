@@ -76,7 +76,7 @@ namespace PlanErfuellt.EditorTools
             board.localEulerAngles = new Vector3(-62f, 0f, 0f);
             LookDevKit.Box(board, "Board", Vector3.zero, new Vector3(0.24f, 0.32f, 0.015f), leather, null, false);
             LookDevKit.Box(board, "Sheet", new Vector3(0f, -0.01f, 0.009f), new Vector3(0.21f, 0.3f, 0.002f), paper, null, false);
-            LookDevKit.Box(board, "Clip", new Vector3(0f, 0.15f, 0.012f), new Vector3(0.08f, 0.03f, 0.012f), LookDevMaterials.Chrome, null, false);
+            LookDevKit.Box(board, "Clip", new Vector3(0f, 0.15f, 0.012f), new Vector3(0.08f, 0.03f, 0.012f), gold, null, false);
             // Die Liste fällt über die Brettkante bis fast auf den Boden und rollt sich unten ein
             var list = BlockoutKit.Group(armL, "EndlessList", new Vector3(0.05f, -0.75f, 0.27f));
             var papers = new System.Collections.Generic.List<CombineInstance>();
@@ -128,7 +128,7 @@ namespace PlanErfuellt.EditorTools
             Part(head, "LidSmall", DirectorModel.LidMesh(), skin, new Vector3(-0.047f, 0.212f, 0.098f), new Vector3(6f, 0f, 0f), 0.44f);
             BlockoutKit.Sphere(head, "EyeBig", new Vector3(0.056f, 0.21f, 0.104f), 0.042f, white, false);
             BlockoutKit.Sphere(head, "PupilBig", new Vector3(0.056f, 0.209f, 0.134f), 0.018f, pupil, false);
-            Part(head, "MonocleRim", LookDevKit.Ring(0.047f, 0.055f, 0.01f, 32), gold, new Vector3(0.058f, 0.21f, 0.148f), new Vector3(90f, 0f, 0f));
+            var monocle = Part(head, "MonocleRim", LookDevKit.Ring(0.047f, 0.055f, 0.01f, 32), gold, new Vector3(0.058f, 0.21f, 0.148f), new Vector3(90f, 0f, 0f));
             for (int i = 0; i < 7; i++)
                 BlockoutKit.Sphere(head, "Chain", new Vector3(0.112f + Mathf.Sin(i / 6f * Mathf.PI) * 0.012f, 0.195f - i * 0.026f, 0.14f - i * 0.013f), 0.0045f, gold, false);
             Part(head, "BrowSmall", DirectorModel.BrowMesh(), hair, new Vector3(-0.05f, 0.248f, 0.118f), new Vector3(0f, 0f, -16f), 0.42f);
@@ -160,6 +160,14 @@ namespace PlanErfuellt.EditorTools
             LookDevKit.Box(fillPivot, "Fill", new Vector3(0.4f, 0f, 0f), new Vector3(0.8f, 0.06f, 0.01f), fillMat, null, false);
             fillPivot.localScale = new Vector3(0.001f, 1f, 1f);
 
+            // Der Rest der Mängelliste schleift hinter ihm über den Boden
+            var trail = BlockoutKit.Group(figure, "ListTrail", new Vector3(-0.22f, 0.012f, 0.1f));
+            LookDevKit.Box(trail, "Paper", new Vector3(0f, 0f, -0.5f), new Vector3(0.2f, 0.004f, 1f), paper, null, false);
+            for (int i = 0; i < 9; i++)
+                LookDevKit.Box(trail, "Ink", new Vector3(i % 3 == 0 ? -0.02f : 0f, 0.003f, -0.06f - i * 0.11f), new Vector3(i % 3 == 0 ? 0.11f : 0.15f, 0.002f, 0.02f), ink, null, false);
+            trail.gameObject.SetActive(false);
+            var mutation = HumanMutationModel.Build(root, figure, figure, head, armL, armR, 0.56f, leatherCoat, skin, new Vector3(0.07f, 0.4f, -0.02f));
+
             foreach (var r in root.GetComponentsInChildren<Renderer>(true))
                 r.shadowCastingMode = r.transform.IsChildOf(overhead) ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
             foreach (var c in root.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
@@ -167,6 +175,8 @@ namespace PlanErfuellt.EditorTools
 
             var ins = root.gameObject.AddComponent<Inspector>();
             ins.Setup(figure, legL, legR, armL, armR, head, bottle.gameObject, loupe.gameObject, spy.gameObject, overhead, tmp, plate.GetComponent<Renderer>(), fillPivot);
+            ins.SetupActs(mutation, monocle.transform, list, trail, spyLoupe.gameObject);
+            root.gameObject.AddComponent<InspectorActs>().Setup(mutation);
             return ins;
         }
     }

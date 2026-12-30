@@ -25,6 +25,8 @@ namespace PlanErfuellt
         public static event Action<string> DirectorSpeak;
         /// <summary>Durchsage aus dem Radio (Grammophon), als Untertitel.</summary>
         public static event Action<string> RadioSpeak;
+        /// <summary>Kommissar der Parteikontrolle spricht (D244).</summary>
+        public static event Action<string> InspectorSpeak;
         /// <summary>Hallen-Durchsage anstoßen (Schlüssel unter announce, D157).</summary>
         public static event Action<string> Announce;
         /// <summary>Text der eben gespielten Durchsage, als Untertitel.</summary>
@@ -62,6 +64,7 @@ namespace PlanErfuellt
         public static void RaiseToastKey(string path) => ToastKey?.Invoke(path);
         public static void RaiseDirectorSpeak(string text) => DirectorSpeak?.Invoke(text);
         public static void RaiseRadioSpeak(string text) => RadioSpeak?.Invoke(text);
+        public static void RaiseInspectorSpeak(string text) => InspectorSpeak?.Invoke(text);
         public static void RaiseAnnounce(string key) => Announce?.Invoke(key);
         public static void RaiseAnnounceLine(string text) => AnnounceLine?.Invoke(text);
         public static void RaisePauseChanged(bool paused) => PauseChanged?.Invoke(paused);
@@ -112,6 +115,7 @@ namespace PlanErfuellt
             ToastKey = null;
             DirectorSpeak = null;
             RadioSpeak = null;
+            InspectorSpeak = null;
             Announce = null;
             AnnounceLine = null;
             PauseChanged = null;

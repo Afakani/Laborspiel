@@ -25,6 +25,8 @@ namespace PlanErfuellt
             if (!Debug.isDebugBuild) { Destroy(this); return; }
             chamber = FindAnyObjectByType<Chamber>();
             infection = FindAnyObjectByType<InfectionSystem>();
+            // Konsole (F12) gehört dazu
+            if (GetComponent<DevConsole>() == null) gameObject.AddComponent<DevConsole>();
         }
 
         void Update()

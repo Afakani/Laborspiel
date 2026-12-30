@@ -58,6 +58,7 @@ namespace PlanErfuellt
             whir = NewSource("Whir", Clip("whir_loop"), true);
             announce = NewSource("Announce", null, false);
             speech = NewSource("DirectorVoice", null, false);
+            inspectorSpeech = NewSource("InspectorVoice", null, false);
             gramophoneSrc = NewSource("GramophoneMusic", TrackClip(0), true);
             ambience = NewSource("HallAmbience", Clip("ambience_loop"), true);
             menu = NewSource("MenuAmbience", Clip("menu_loop"), true);
@@ -226,8 +227,9 @@ namespace PlanErfuellt
 
         DirectorVoice Lines => directorVoice ??= new DirectorVoice(GM.Texts);
 
-        /// <summary>Spricht der Direktor gerade hörbar (D234)?</summary>
-        public bool DirectorTalking => speech != null && speech.isPlaying;
+        float grumbleUntil;
+        /// <summary>Spricht oder grummelt der Direktor gerade hörbar (D234)?</summary>
+        public bool DirectorTalking => speech != null && speech.isPlaying || Time.time < grumbleUntil;
 
         /// <summary>Länge der Aufnahme zu einem Satz des Direktors in s, 0 = keine vorhanden.</summary>
         public float SpeechLength(string line)
@@ -253,6 +255,36 @@ namespace PlanErfuellt
             speech.volume = SpeechLevel;
             speech.Play();
             return clip.length;
+        }
+
+        AudioSource inspectorSpeech;
+        /// <summary>Spricht der Kommissar gerade hörbar (D244)?</summary>
+        public bool InspectorTalking => inspectorSpeech != null && inspectorSpeech.isPlaying;
+
+        /// <summary>Der Kommissar spricht an seinem Platz in der Halle. pitch &gt; 1 = er ist geschrumpft.</summary>
+        public void SpeakInspector(string line, Vector3 pos, float pitch)
+        {
+            var clip = Lines.Clip(line);
+            if (inspectorSpeech == null) return;
+            inspectorSpeech.Stop();
+            if (clip == null)
+            {
+                // Ohne Aufnahme: leises, hohes Gemurmel
+                int n = AudioLogic.GrumbleCount(line, C);
+                for (int i = 0; i < n; i++)
+                    PlayAt("grumble", pos, pitch * C.inspectorGrumblePitch * Random.Range(0.94f, 1.06f), C.inspectorGrumbleVolume, i * C.grumbleGapSec, false, 0.7f, 4.5f, 28f);
+                return;
+            }
+            Configure3D(inspectorSpeech, pos, C.directorVoiceBlend, 6f, 40f);
+            inspectorSpeech.clip = clip;
+            inspectorSpeech.pitch = pitch;
+            inspectorSpeech.volume = SpeechLevel;
+            inspectorSpeech.Play();
+        }
+
+        public void StopInspector()
+        {
+            if (inspectorSpeech != null) inspectorSpeech.Stop();
         }
 
         public void StopDirector()
@@ -299,6 +331,7 @@ namespace PlanErfuellt
             if (SpeakDirector(text, true) > 0f) return;
             float anger = GM.State.anger;
             int n = AudioLogic.GrumbleCount(text, C);
+            grumbleUntil = Time.time + n * C.grumbleGapSec;
             bool hasDir = directorT != null;
             Vector3 pos = hasDir ? directorT.position + Vector3.up * 1.6f : Vector3.zero;
             for (int i = 0; i < n; i++)

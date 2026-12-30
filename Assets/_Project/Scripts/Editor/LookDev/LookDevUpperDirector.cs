@@ -204,6 +204,8 @@ namespace PlanErfuellt.EditorTools
             var steam = LookDevChamberFx.Emitter(head, "AngerSteam", new Vector3(0f, 0.02f, 0f), L.Steam,
                 new Color(1f, 0.92f, 0.9f, 0.7f), 0.7f, 1.2f, 0.45f, 0.95f, 0.1f, 0.24f, 0.15f, ParticleSystemShapeType.Box, new Vector3(0.6f, 0.05f, 0.05f), 0f);
 
+            // Vor Outfit, damit die neuen Ärmelteile beim Umfärben der Uniform mitmachen
+            var mutation = dummy ? null : HumanMutationModel.Build(root, root, body, head, armL, armR, 0.5f, uniform, face, new Vector3(0.1f, 0.36f, 0.02f));
             Outfit(root, uniform, coatDark, capGreen, pants, trim);
             if (dummy)
             {
@@ -222,12 +224,12 @@ namespace PlanErfuellt.EditorTools
 
             var ctrl = root.gameObject.AddComponent<UpperDirectorController>();
             ctrl.Setup(body, head, armL, armR, legL, legR, browL, browR, mouth, vein.gameObject, steam, skinRenderers, lids);
-            Props(root, body, head, armR, ctrl, boot, leather, gold, trim, white, pupil);
+            Props(root, body, head, armR, ctrl, mutation, boot, leather, gold, trim, white, pupil);
             root.gameObject.AddComponent<DirectorPoke>();
         }
 
         /// <summary>Requisiten für DirectorActs (D242): Wurfgeschosse, Telefon ohne Anschluss, Schnarchblase, Folgen des Serums im Kaviar.</summary>
-        static void Props(Transform root, Transform body, Transform head, Transform armR, UpperDirectorController ctrl,
+        static void Props(Transform root, Transform body, Transform head, Transform armR, UpperDirectorController ctrl, HumanMutation mutation,
             Material boot, Material leather, Material gold, Material trim, Material white, Material black)
         {
             var paper = BlockoutKit.Mat("LD_KomPaper", M.Hex("#E9DFC4"), 0f, 0.1f);
@@ -281,13 +283,13 @@ namespace PlanErfuellt.EditorTools
             // Hörner gehören zum Euter, sitzen aber am Kopf: eigener Knoten, den das Euter mitschaltet
             foreach (float side in new[] { -1f, 1f })
                 Part(udder, "Horn", DirectorModel.HornMesh(side), horn, new Vector3(0f, 1.175f, -0.4f));
-            udder.gameObject.SetActive(false);
-            beak.gameObject.SetActive(false);
+            mutation.AddPart("udder", udder);
+            mutation.AddPart("beak", beak);
 
             foreach (var c in root.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
             ctrl.SetupProps(phone.gameObject, bubble);
             root.gameObject.AddComponent<DirectorActs>().Setup(hand,
-                new[] { tBoot.gameObject, tFile.gameObject, tTin.gameObject }, udder.gameObject, beak.gameObject);
+                new[] { tBoot.gameObject, tFile.gameObject, tTin.gameObject }, mutation);
         }
 
         /// <summary>Ordnet alle Stoffteile über ihr Material den Kleidungsstücken zu (sideRooms.wardrobe).</summary>
