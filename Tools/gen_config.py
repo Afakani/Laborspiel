@@ -459,18 +459,23 @@ CLASSES = [
         F("float", "tailSwingDeg", "Schwanz: Pendeln in Grad"), F("float", "tailFreq", "Schwanz: Frequenz"),
         F("float", "kneeBendDeg", "Knie beim Laufen in Grad"),
         F("float", "shiverDeg", "Zittern des Rumpfs bei INSTABIL in Grad"), F("float", "shiverFreq", "Zittern: Frequenz")]),
-    ("MutationConfig", "Eine sichtbare Laune der Natur am Tier (D232).", [
+    ("MutationConfig", "Eine sichtbare Veränderung am Tier (D235).", [
         F("string", "id", "Kurzname; Teile am Modell in AnimalMutations, Name in Texte_de.json unter mutations"),
         F("string", "animal", "cow, hen oder both"),
-        F("string", "group", "Nur eine Mutation je Gruppe gleichzeitig (leer = frei)"),
+        F("string", "group", "Nur eine Mutation je Gruppe gleichzeitig, spätere Einträge gehen vor (leer = frei)"),
         F("int", "minA", "Nötige Dosis Wachstum im Tier"), F("int", "minB", "Nötige Dosis Laktation im Tier"), F("int", "minC", "Nötige Dosis Stabilität im Tier"),
-        F("float", "weight", "Gewicht beim Auslosen")]),
-    ("MutationsConfig", "Zufällige Veränderungen im Aussehen nach dem Sprühen, ohne Wirkung auf Werte (D232).", [
-        F("float", "rollsPerDose", "Neue Veränderungen je gesprühter Dosis (aufgerundet)"), F("int", "maxPerSpray"), F("int", "maxTotal", "Höchstzahl je Tier"),
+        F("float", "grow", "Größe auf der höchsten Stufe (1 = wächst nicht weiter)"), F("bool", "surprise", "Wird ausgelost statt fest zur Dosis zu gehören"),
+        F("float", "weight", "Gewicht beim Auslosen der Überraschung")]),
+    ("MutationsConfig", "Sichtbare Veränderungen nach dem Sprühen, ohne Wirkung auf Werte (D235).", [
+        F("int", "topStage", "Höchste Stufe je Stoff (Gesamtdosis im Tier)"), F("int", "sideStages", "So viele Stufen zeigen die schwächeren Stoffe"), F("int", "creepySideStages", "Dasselbe im Gruselmodus"), F("int", "maxSurprises", "Ausgeloste Überraschungen je Tier"), F("int", "toastNames", "So viele Namen nennt eine Meldung"),
         F("float", "growSpeed", "Herauswachsen pro s"), F("string", "baldColor", "Haut ohne Fell oder Federn (Hex)"),
         F("string[]", "spotColors", "Zufallsfarben für bunte Flecken (Hex)"), F("float", "rainbowFreq", "Farbwechsel des Regenbogenfells in Runden pro s"), F("float", "rainbowSat", "Sättigung 0..1"),
-        F("float", "bigHeadScale", "Riesenkopf"), F("float", "tinyHeadScale", "Schrumpfkopf"), F("float", "flapDeg", "Zappeln von Flügeln und Beinen in Grad"), F("float", "flapFreq"),
-        F("MutationConfig[]", "items")]),
+        F("float", "bigHeadScale", "Riesenkopf auf Stufe 1"), F("float", "tinyHeadScale", "Schrumpfkopf"), F("float", "flapDeg", "Zappeln von Flügeln und Beinen in Grad"), F("float", "flapFreq"),
+        F("float", "longStretch", "Dackelkörper: Länge auf der ersten Stufe"), F("float", "longFitCow", "Dackelkörper: größte Rumpflänge der Kuh (1 = normal), passt so in die Kammer"), F("float", "longFitHen", "Dasselbe beim Huhn"), F("float", "shortLegs", "Dackelkörper: Beinlänge"), F("float", "bellyRadius", "Abstand Rücken-Mitte bis Bauch in m, damit er nicht im Boden steckt"),
+        F("float", "wrongMooPitch", "Falsche Stimme: Tonhöhe des muhenden Huhns"), F("float", "wrongCluckPitch", "Falsche Stimme: Tonhöhe der gackernden Kuh"),
+        F("float", "echoDelaySec", "Zusatzköpfe antworten nach n s"), F("float", "echoPitch", "Tonhöhe der Antwort"),
+        F("float", "actFirstSec", "Nummer: Beginn nach dem Sprühen in s"), F("float", "actOnSec", "Dauer der Nummer in s (16 Schläge)"), F("float", "actOffSec", "Pause bis zur nächsten Nummer in s"), F("float", "actBlendSec", "Übergang in die Nummer und zurück in s"), F("float", "actBeat", "Schläge pro s, passend zur Polka"), F("float", "actKickDeg", "Strampeln der Beine in Grad"), F("float", "actVolume", "Lautstärke der Geräusche"), F("float", "danceTiltCow", "Kasatschok: Kuh richtet sich auf, Grad"), F("float", "danceTiltHen", "Dasselbe beim Huhn"), F("float", "danceYawDeg", "Hin- und Herdrehen in Grad"), F("float", "danceHop", "Hüpfen im Takt in m"), F("float", "breakSpinDeg", "Breakdance: Grad pro s"), F("float", "bounceHeight", "Hüpfball: Sprunghöhe in m"), F("float", "bounceSquash", "Stauchung beim Aufprall"), F("float", "headTop", "Kopfmitte bis Scheitel in m (Breakdance)"), F("float", "bigHeadShift", "Riesenkopf: Kuh rückt je Kopfgröße nach hinten, in m"), F("float", "propLift", "Propeller: Flughöhe in m"), F("float", "propYawDeg", "Propeller: Drehung in Grad pro s"), F("float", "propCueSec", "Propellergeräusch alle n s"), F("float", "rotorDeg", "Drehung der Propellerblätter in Grad pro s"), F("float", "fartEverySec", "Pupsantrieb: alle n s"), F("float", "fartJump", "Pupsantrieb: Sprunghöhe in m"), F("float", "googlySpinDeg", "Kulleraugen: Ausschlag der Pupillen in Grad"),
+        F("MutationConfig[]", "items"), F("MutationConfig[]", "creepyItems", "Liste im Gruselmodus")]),
     ("LevelConfig", "Ein Level des Level-Modus (ca. 1 Minute, Ziel statt Uhr).", [
         F("string", "id", "Kurzname, z. B. cow, meat, hen, inspector, ultimate"),
         F("GoodsValues", "goal", "Ziel in Tonnen je Ware (0 = nicht verlangt)"),

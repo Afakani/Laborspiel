@@ -11,7 +11,7 @@ namespace PlanErfuellt
     {
         const string KeyMaster = "pe.master", KeyMusic = "pe.music", KeySfx = "pe.sfx", KeyMuted = "pe.muted",
             KeyMouse = "pe.mouse", KeyHigh = "pe.highQuality", KeyQuality = "pe.quality",KeyShake = "pe.shake", KeyFull = "pe.fullscreen",
-            KeyJump = "pe.jump", KeyBindings = "pe.bindings";
+            KeyJump = "pe.jump", KeyCreepy = "pe.creepy", KeyBindings = "pe.bindings";
 
         static GameConfig cfg;
 
@@ -79,6 +79,17 @@ namespace PlanErfuellt
             set
             {
                 PlayerPrefs.SetInt(KeyJump, value ? 1 : 0);
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>Gruselmodus: Mutationen mit Mäulern, Zähnen und Augen statt der lustigen (D239).</summary>
+        public static bool Creepy
+        {
+            get => PlayerPrefs.GetInt(KeyCreepy, 0) == 1;
+            set
+            {
+                PlayerPrefs.SetInt(KeyCreepy, value ? 1 : 0);
                 Changed?.Invoke();
             }
         }

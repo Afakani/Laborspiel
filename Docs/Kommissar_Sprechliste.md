@@ -72,6 +72,19 @@ Mehr ist nicht nötig. Fehlt eine Aufnahme, spricht die KI-Stimme.
 | `director-deskShout-1` | wütend | Kaviar? JETZT? Ich bin in einer Sitzung mit mir selbst! |
 | `director-deskShout-2` | wütend | Klopfen Sie nie wieder ungefragt, Genosse! |
 | `director-floor` | wütend | GENOSSE! NICHT AUF DEN HALLENBODEN! |
+| `director-mutations-grin-0` | überrascht | Warum grinst das Vieh so? Hat es meinen Wodka gefunden? |
+| `director-mutations-grin-1` | überrascht | Diese Zähne! Besser als meine. Das melde ich. |
+| `director-mutations-arms-0` | belustigt | Endlich ein Tier mit Arbeitsmoral! |
+| `director-mutations-arms-1` | belustigt | Dieses Tier drückt mehr als die ganze Belegschaft. |
+| `director-mutations-director-0` | überrascht | Dieses Tier kommt mir bekannt vor. |
+| `director-mutations-director-1` | überrascht | Schöner Kerl. Sofort befördern! |
+| `director-mutations-long-0` | belustigt | Länger! Die Partei zahlt nach Metern! |
+| `director-mutations-wrongVoice-0` | überrascht | Fremdsprachen? Das Tier ist ein Spion! |
+| `director-mutations-kasatschok-0` | betrunken | Tanzen während der Arbeitszeit? Weitermachen! |
+| `director-mutations-breakdance-0` | wütend | Was ist das für ein dekadenter Tanz aus dem Westen? |
+| `director-mutations-bounce-0` | belustigt | Das Tier übertrifft den Plan. Jetzt auch in der Höhe! |
+| `director-mutations-propeller-0` | überrascht | Unser Raumfahrtprogramm! Und billiger als erwartet. |
+| `director-mutations-fart-0` | überrascht | Das war nicht ich! Das war das Tier! |
 | `ui-tutorial-steps-0-say` | normal | Zuerst das Serum, Genosse. Folgen Sie dem grünen Leuchten. |
 | `ui-tutorial-steps-1-say` | normal | Zeit für dein erstes Testobjekt! Kühe geben Milch. Das ist angewandte Wissenschaft. |
 | `ui-tutorial-steps-2-say` | normal | Tank ins Pult! Ohne Tank sprüht der Injektor nur heiße Luft. |

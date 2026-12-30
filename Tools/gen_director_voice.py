@@ -23,7 +23,7 @@ MOODS = {
     'director-start-2': 'wütend', 'director-fail-1': 'wütend', 'director-fail-2': 'wütend', 'director-boom-0': 'überrascht',
     'director-met-0': 'belustigt', 'director-met-2': 'angewidert', 'director-unstable': 'überrascht', 'director-inspect': 'überrascht',
     'director-ult': 'überrascht', 'director-stop': 'müde', 'director-passed': 'flüsternd', 'director-fun': 'überrascht',
-    'director-caviar': 'betrunken', 'director-deskThanks': 'betrunken', 'director-deskShout': 'wütend', 'director-record': 'belustigt',
+    'director-caviar': 'betrunken', 'director-mutations': 'überrascht', 'director-mutations-arms': 'belustigt', 'director-mutations-breakdance': 'wütend', 'director-mutations-bounce': 'belustigt', 'director-mutations-kasatschok': 'betrunken', 'director-mutations-long': 'belustigt', 'director-deskThanks': 'betrunken', 'director-deskShout': 'wütend', 'director-record': 'belustigt',
     'director-gramophone': 'betrunken', 'director-collapse': 'angewidert', 'siberia-mine-director': 'belustigt', 'siberia-director': 'überrascht',
     'ui-wardrobe': 'belustigt', 'ui-intro-lines-3': 'angewidert',
 }

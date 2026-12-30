@@ -99,6 +99,8 @@ namespace PlanErfuellt
 
         void Start()
         {
+            GameSettings.Changed += SyncCreepy;
+            SyncCreepy();
             cowModel.gameObject.SetActive(false);
             henModel.gameObject.SetActive(false);
             label.Show(false);
@@ -110,7 +112,11 @@ namespace PlanErfuellt
         void OnDestroy()
         {
             if (slimeMat != null) Destroy(slimeMat);
+            GameSettings.Changed -= SyncCreepy;
         }
+
+        /// <summary>Gruselmodus aus den Einstellungen übernehmen, auch für das Tier in der Kammer.</summary>
+        void SyncCreepy() => MutationLogic.SetCreepy(stats, GameSettings.Creepy, Cfg, Rand);
 
         /// <summary>Grüne Schleimflecken vorn auf der Kammer-Scheibe bei Verseuchung + weißer Reinigungs-Dampf (D210).</summary>
         void BuildContaminationFx()
@@ -374,11 +380,14 @@ namespace PlanErfuellt
             var v = Cfg.animalVisuals;
             float t = GM.Clock.Time;
             bool walk = State == AnimalState.Enter || State == AnimalState.Exit;
+            model.Salute = AudioService.Instance != null && AudioService.Instance.DirectorTalking;
+            model.AllowAct = State == AnimalState.Ok && pop >= 1f && spinVel <= 1f && stats.floatHeight < 0.05f;
             model.Apply(stats, State, walk, pop, dt, t, Cfg);
+            if (model.TakeActCue() is string cue) AudioService.Instance?.PlayAt(cue, transform.position + Vector3.up * 1.4f, 1f, Cfg.mutations.actVolume, 0f, false, 0.8f, 3.5f, 24f);
 
             float bob = stats.floatHeight > v.floatBobFrom ? v.floatBobAmp * Mathf.Sin(t * v.floatBobFreq) : 0f;
             float y = a.standY + stats.floatHeight + bob + (State == AnimalState.Enter ? drop : 0f) - (State == AnimalState.Destroy ? sink : 0f);
-            model.transform.localPosition = new Vector3(x - CenterX, y, exitZ);
+            model.transform.localPosition = new Vector3(x - CenterX, y, exitZ) + model.ActOffset;
 
             // Alberner Zentrifugen-Kreisel: Tier dreht sich nach zentrifugiertem Serum wie verrückt um sich selbst (D195)
             if (spinVel > 1f)
@@ -390,7 +399,7 @@ namespace PlanErfuellt
                 float rad = spinAngle * Mathf.Deg2Rad * 2f;
                 model.transform.localRotation = Quaternion.Euler(Mathf.Sin(rad) * tilt * 0.65f, spinAngle, Mathf.Cos(rad) * tilt);
             }
-            else if (model.transform.localRotation != Quaternion.identity)
+            else if (!model.Acting && model.transform.localRotation != Quaternion.identity)
             {
                 model.transform.localRotation = Quaternion.Slerp(model.transform.localRotation, Quaternion.identity, Mathf.Min(1f, dt * 8f));
             }
@@ -596,14 +605,24 @@ namespace PlanErfuellt
                 GM.Toast(auto ? (first ? "ui.toasts.sprayAutoNew" : "ui.toasts.sprayAuto") : first ? "ui.toasts.sprayGasNew" : "ui.toasts.sprayGas", kindToast,
                     ("name", Formula.ComboName(serum.dose, Cfg, GM.Texts)), ("stab", Formula.RoundHalfUp(stab)));
 
-                // Laune der Natur: zufällige Veränderungen im Aussehen
-                var fresh = MutationLogic.Roll(stats, serum.dose.Total, Cfg, () => Random.value);
-                if (fresh.Count > 0)
-                    GM.Toast("ui.toasts.mutation", ToastKind.Info, ("list", string.Join(", ", fresh.ConvertAll(id => GM.Texts.Get("mutations." + id)))));
+                // Sichtbare Folgen: neue Stufen dazu, vorhandene Teile wachsen weiter
+                var fresh = MutationLogic.Apply(stats, serum.dose, Cfg, () => Random.value, out var grown);
+                if (fresh.Count > 0) GM.Toast("ui.toasts.mutation", ToastKind.Info, ("list", MutationNames(fresh)));
+                var sayable = fresh.FindAll(id => GM.Texts.Has("director.mutations." + id));
+                if (sayable.Count > 0 && FindAnyObjectByType<Director>() is Director boss) boss.SayAny("director.mutations." + sayable[Random.Range(0, sayable.Count)]);
+                if (grown.Count > 0) GM.Toast("ui.toasts.mutationGrow", ToastKind.Info, ("list", MutationNames(grown)));
             }
             S.totalDoses += serum.dose.Total;
             EventBus.RaiseSerumRackChanged();
             return Feedback.Ok;
+        }
+
+        /// <summary>Die auffälligsten Veränderungen als Aufzählung (Überraschung und hohe Stufen stehen vorn).</summary>
+        string MutationNames(List<string> ids)
+        {
+            int n = Mathf.Min(ids.Count, Cfg.mutations.toastNames);
+            string list = string.Join(", ", ids.GetRange(0, n).ConvertAll(id => GM.Texts.Get("mutations." + id)));
+            return n < ids.Count ? GM.Texts.Get("ui.toasts.mutationMore").Replace("{list}", list) : list;
         }
 
         public Feedback SendToProcessing()

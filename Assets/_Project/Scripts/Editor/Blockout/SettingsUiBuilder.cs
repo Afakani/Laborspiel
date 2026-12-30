@@ -7,7 +7,7 @@ using P = PlanErfuellt.EditorTools.PanelUiBuilder;
 namespace PlanErfuellt.EditorTools
 {
     /// <summary>
-    /// Einstellungsfenster (Phase 12): fünf Regler, Grafik Hoch/Mittel/Niedrig, Vollbild/Fenster, Springen an/aus, Tastenbelegung,
+    /// Einstellungsfenster (Phase 12): fünf Regler, Grafik Hoch/Mittel/Niedrig, Vollbild/Fenster, Springen an/aus, Gruselmodus an/aus, Tastenbelegung,
     /// Ton an/aus, Zurück. Liegt über der Pause; das Tastenfenster liegt darüber.
     /// </summary>
     public static class SettingsUiBuilder
@@ -34,18 +34,18 @@ namespace PlanErfuellt.EditorTools
             var brt = (RectTransform)backing.transform;
             brt.SetParent(rrt, false);
             brt.anchorMin = brt.anchorMax = brt.pivot = new Vector2(0.5f, 0.5f);
-            brt.sizeDelta = new Vector2(740f, 800f);
+            brt.sizeDelta = new Vector2(740f, 862f);
             backing.GetComponent<Image>().color = new Color(0.05f, 0.045f, 0.04f, 1f);
 
             var frame = new GameObject("Frame", typeof(RectTransform), typeof(Image));
             var frt = (RectTransform)frame.transform;
             frt.SetParent(rrt, false);
             frt.anchorMin = frt.anchorMax = frt.pivot = new Vector2(0.5f, 0.5f);
-            frt.sizeDelta = new Vector2(760f, 820f);
+            frt.sizeDelta = new Vector2(760f, 882f);
             frame.GetComponent<Image>().color = new Color(0.06f, 0.05f, 0.04f, 0.97f);
 
             var title = P.Text(frt, "Title", 44, Gold, new Vector2(40f, -26f), new Vector2(680f, 60f), TextAlignmentOptions.Center);
-            var labels = new TMP_Text[8];
+            var labels = new TMP_Text[9];
             var sliders = new Slider[5];
             float Row(int i) => -110f - i * 62f;
             for (int i = 0; i < labels.Length; i++)
@@ -62,9 +62,11 @@ namespace PlanErfuellt.EditorTools
             var windowed = P.MakeButton(frt, "Windowed", new Vector2(540f, Row(6)), new Vector2(150f, 48f), P.ButtonBg, Gold, 22, false);
             var jumpOn = P.MakeButton(frt, "JumpOn", new Vector2(370f, Row(7)), new Vector2(150f, 48f), P.ButtonBg, Gold, 22, false);
             var jumpOff = P.MakeButton(frt, "JumpOff", new Vector2(540f, Row(7)), new Vector2(150f, 48f), P.ButtonBg, Gold, 22, false);
-            var keys = P.MakeButton(frt, "Keys", new Vector2(60f, Row(8)), new Vector2(630f, 52f), P.ButtonBg, Gold, 22, false);
-            var sound = P.MakeButton(frt, "Sound", new Vector2(60f, -730f), new Vector2(300f, 56f), P.ButtonBg, Gold, 22, false);
-            var back = P.MakeButton(frt, "Back", new Vector2(400f, -730f), new Vector2(290f, 56f), new Color(0.16f, 0.32f, 0.12f), new Color(0.43f, 1f, 0.29f), 24, false);
+            var creepyOn = P.MakeButton(frt, "CreepyOn", new Vector2(370f, Row(8)), new Vector2(150f, 48f), P.ButtonBg, Gold, 22, false);
+            var creepyOff = P.MakeButton(frt, "CreepyOff", new Vector2(540f, Row(8)), new Vector2(150f, 48f), P.ButtonBg, Gold, 22, false);
+            var keys = P.MakeButton(frt, "Keys", new Vector2(60f, Row(9)), new Vector2(630f, 52f), P.ButtonBg, Gold, 22, false);
+            var sound = P.MakeButton(frt, "Sound", new Vector2(60f, -792f), new Vector2(300f, 56f), P.ButtonBg, Gold, 22, false);
+            var back = P.MakeButton(frt, "Back", new Vector2(400f, -792f), new Vector2(290f, 56f), new Color(0.16f, 0.32f, 0.12f), new Color(0.43f, 1f, 0.29f), 24, false);
             BuildKeys(hrt);
             HudStyle.Apply(hrt);
 
@@ -87,6 +89,8 @@ namespace PlanErfuellt.EditorTools
             so.FindProperty("windowed").objectReferenceValue = windowed;
             so.FindProperty("jumpOn").objectReferenceValue = jumpOn;
             so.FindProperty("jumpOff").objectReferenceValue = jumpOff;
+            so.FindProperty("creepyOn").objectReferenceValue = creepyOn;
+            so.FindProperty("creepyOff").objectReferenceValue = creepyOff;
             so.FindProperty("keys").objectReferenceValue = keys;
             so.FindProperty("sound").objectReferenceValue = sound;
             so.FindProperty("back").objectReferenceValue = back;

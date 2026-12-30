@@ -157,7 +157,42 @@
       "Kaviar? JETZT? Ich bin in einer Sitzung mit mir selbst!",
       "Klopfen Sie nie wieder ungefragt, Genosse!"
     ],
-    "floor": "GENOSSE! NICHT AUF DEN HALLENBODEN!"
+    "floor": "GENOSSE! NICHT AUF DEN HALLENBODEN!",
+    "mutations": {
+      "grin": [
+        "Warum grinst das Vieh so? Hat es meinen Wodka gefunden?",
+        "Diese Zähne! Besser als meine. Das melde ich."
+      ],
+      "arms": [
+        "Endlich ein Tier mit Arbeitsmoral!",
+        "Dieses Tier drückt mehr als die ganze Belegschaft."
+      ],
+      "director": [
+        "Dieses Tier kommt mir bekannt vor.",
+        "Schöner Kerl. Sofort befördern!"
+      ],
+      "long": [
+        "Länger! Die Partei zahlt nach Metern!"
+      ],
+      "wrongVoice": [
+        "Fremdsprachen? Das Tier ist ein Spion!"
+      ],
+      "kasatschok": [
+        "Tanzen während der Arbeitszeit? Weitermachen!"
+      ],
+      "breakdance": [
+        "Was ist das für ein dekadenter Tanz aus dem Westen?"
+      ],
+      "bounce": [
+        "Das Tier übertrifft den Plan. Jetzt auch in der Höhe!"
+      ],
+      "propeller": [
+        "Unser Raumfahrtprogramm! Und billiger als erwartet."
+      ],
+      "fart": [
+        "Das war nicht ich! Das war das Tier!"
+      ]
+    }
   },
   "tasting": {
     "hi": [
@@ -718,7 +753,9 @@
       "streakLost": "Serie vorbei. Der Lohn ist wieder normal.",
       "orderCancelled": "Bestellung für Tag {n} storniert, Geld zurück.",
       "orderDiscarded": "Änderung nicht bestellt.",
-      "mutation": "Nebenwirkung: {list}. Laut Partei völlig normal."
+      "mutation": "Nebenwirkung: {list}. Laut Partei völlig normal.",
+      "mutationGrow": "Und es wächst weiter: {list}. Die Partei ist begeistert.",
+      "mutationMore": "{list} und mehr"
     },
     "errors": {
       "chamberBusy": "Die Kammer ist belegt.",
@@ -1021,7 +1058,8 @@
         "logbook": "Logbuch",
         "build": "Baumodus",
         "mute": "Ton aus/an"
-      }
+      },
+      "creepy": "Gruselmodus"
     },
     "hallBoard": {
       "title": "PLAN {n}/{max}  ·  TAG {d}",
@@ -1440,7 +1478,7 @@
     }
   },
   "mutations": {
-    "_info": "Namen der zufälligen Veränderungen am Tier (D232), erscheinen in ui.toasts.mutation.",
+    "_info": "Namen der sichtbaren Veränderungen am Tier (D235), erscheinen in ui.toasts.mutation und mutationGrow.",
     "noSpots": "Flecken verschwunden",
     "spots": "Kuhflecken am Huhn",
     "colorSpots": "bunte Flecken",
@@ -1476,7 +1514,20 @@
     "udderAll": "Euter überall",
     "cowHead": "Kuhkopf am Huhn",
     "bigBeak": "Riesenschnabel",
-    "cowLegs": "Kuhbeine am Huhn"
+    "cowLegs": "Kuhbeine am Huhn",
+    "long": "Dackelkörper",
+    "grin": "Menschengebiss",
+    "arms": "Muskelarme",
+    "director": "sieht aus wie der Kommissar",
+    "wrongVoice": "spricht die falsche Sprache",
+    "googly": "Kulleraugen",
+    "tongue": "Schlabberzunge",
+    "kasatschok": "tanzt Kasatschok",
+    "breakdance": "kann Breakdance",
+    "bounce": "hüpft wie ein Ball",
+    "propeller": "Propellermütze",
+    "fart": "Pupsantrieb",
+    "spiderLegsDark": "Spinnenbeine"
   },
   "voice": {
     "_info": "Stimme des Direktors (D234, Tools/gen_director_voice.py). spoken = gesprochene Fassung, wenn sie vom Untertitel abweicht (Schlüssel = Dateiname), z. B. weil das Soll jeden Tag anders ist.",

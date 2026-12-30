@@ -35,8 +35,10 @@ namespace PlanErfuellt
         public bool brave;
         /// <summary>Schon gezeigte Warnzeichen.</summary>
         public RiskWarnings warned;
-        /// <summary>Zufällige Veränderungen im Aussehen (MutationLogic, D232), nur Optik.</summary>
+        /// <summary>Sichtbare Veränderungen nach Dosis (MutationLogic, D235), nur Optik.</summary>
         public readonly List<string> mutations = new List<string>();
+        /// <summary>Gruselmodus aus den Einstellungen (setzt die Kammer), bleibt beim Zurücksetzen.</summary>
+        public bool creepy;
         /// <summary>Zufallsfarbe für bunte Flecken (Index in mutations.spotColors).</summary>
         public int spotColor;
 

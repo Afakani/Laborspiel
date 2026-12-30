@@ -272,7 +272,18 @@ namespace PlanErfuellt
             if (chamber == null || !chamber.HasLivingAnimal && chamber.State != AnimalState.Enter) return;
             var s = chamber.Stats;
             Vector3 pos = chamber.transform.position + Vector3.up * 1.4f;
-            if (s.kind == AnimalKind.Hen)
+            // Mutationen: falsche Stimme (Huhn muht, Kuh gackert), Zusatzköpfe antworten
+            var m = GM.Config.mutations;
+            bool hen = s.kind == AnimalKind.Hen, wrong = s.mutations.Contains("wrongVoice");
+            if (wrong)
+            {
+                hen = !hen;
+                pitchFactor *= hen ? m.wrongCluckPitch : m.wrongMooPitch;
+            }
+            int heads = s.mutations.Contains("hydra") ? 2 : s.mutations.Contains("twoHeads") || s.mutations.Contains("buttHead") ? 1 : 0;
+            for (int i = 1; i <= heads; i++)
+                PlayAt(hen ? "cluck" : "moo", pos, pitchFactor * Mathf.Pow(m.echoPitch, i), 0.8f, delay + m.echoDelaySec * i, false, 0.8f, 3.5f, 24f);
+            if (hen)
             {
                 PlayAt("cluck", pos, pitchFactor, 1f, delay, false, 0.8f, 3.5f, 24f);
                 if (scared) PlayAt("cluck", pos, pitchFactor * 1.1f, 1f, delay + 0.18f, false, 0.8f, 3.5f, 24f);

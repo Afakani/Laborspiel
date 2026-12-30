@@ -43,7 +43,7 @@ namespace PlanErfuellt
 
         MaterialPropertyBlock mpb;
         Quaternion spineRot, neckRot, headRot;
-        Vector3 headPos, udderPos, neckPos, tailPos;
+        Vector3 spinePos, headPos, udderPos, neckPos, tailPos;
         Quaternion[] legBase, shinBase, wingBase, earBase, tailBase;
         Vector3[] wingPos, extraPos, extraScale, wearScale;
         float[] extraK;
@@ -62,12 +62,23 @@ namespace PlanErfuellt
         /// <summary>Faktor für Leuchten und Glühlicht (Zwischensequenz, sonst 1).</summary>
         public float GlowBoost { get; set; } = 1f;
         public Color GlowColor { get; private set; }
+        /// <summary>Der Direktor spricht: Muskelarme (Mutation) salutieren.</summary>
+        public bool Salute { get; set; }
+        readonly AnimalAct act = new AnimalAct();
+        /// <summary>Darf das Tier gerade seine Nummer aufführen (D238)?</summary>
+        public bool AllowAct { get; set; }
+        public bool Acting => act.K > 0f;
+        /// <summary>Verschiebung durch die Nummer; mit Riesenkopf steht die Kuh weiter hinten, damit er ins Glas passt.</summary>
+        public Vector3 ActOffset => act.Offset + Vector3.left * headShift;
+        float headShift;
+        public string TakeActCue() => act.TakeCue();
         public float Pulse { get; private set; } = 1f;
 
         void Awake()
         {
             mpb = new MaterialPropertyBlock();
             spineRot = spine.localRotation;
+            spinePos = spine.localPosition;
             if (neck != null)
             {
                 neckRot = neck.localRotation;
@@ -130,6 +141,7 @@ namespace PlanErfuellt
             tintK = 0f;
             wobble = Vector3.zero;
             DOTween.Kill(this);
+            act.Reset();
             if (mutations != null) mutations.ResetLook();
             if (extraK == null) return;
             for (int i = 0; i < extraK.Length; i++)
@@ -220,7 +232,7 @@ namespace PlanErfuellt
             float tk = Mathf.Min(1f, dt * v.tintSmoothing);
             tint = Color.Lerp(tint, tintTarget, tk);
             tintK = Mathf.Lerp(tintK, tintTargetK, tk);
-            if (mutations != null) mutations.Tick(s, Swell, dt, t, cfg.mutations);
+            if (mutations != null) mutations.Tick(s, Swell, Salute, act, dt, t, cfg.mutations);
             float bald = mutations != null ? mutations.BaldK : 0f;
             var skin = Hex(cfg.mutations.baldColor);
             rainbow = Color.HSVToRGB(Mathf.Repeat(t * cfg.mutations.rainbowFreq, 1f), cfg.mutations.rainbowSat, 0.9f);
@@ -246,12 +258,48 @@ namespace PlanErfuellt
             // Gesamtgröße folgt den Beinen; der Rumpf wächst darüber hinaus (und wird ab A4 länger), der Kopf bleibt zurück
             transform.localScale = Vector3.Scale(Vector3.one * (baseScale * legGrow * (0.2f + 0.8f * Ease(pop))), Vector3.one + wobble);
             float body = grow / legGrow;
-            spine.localScale = new Vector3(body * stretch, body, body);
-            for (int i = 0; i < legs.Length; i++) legs[i].localPosition = new Vector3(legPos[i].x * body * stretch, legPos[i].y, legPos[i].z);
+            // Dackelkörper (Mutation): Rumpf länger, Beine kürzer; der Bauch schleift höchstens auf dem Boden
+            float len = stretch, legK = 1f, drop = 0f;
+            if (mutations != null && legs.Length > 0)
+            {
+                len *= mutations.LongK;
+                float room = Mathf.Max(0f, spinePos.y - cfg.mutations.bellyRadius * body * (1f + infl));
+                drop = Mathf.Min(room, legPos[0].y * (1f - mutations.LegK));
+                legK = 1f - drop / legPos[0].y;
+            }
+            // Lang statt riesig: der Dackelkörper soll in die Glaskammer passen
+            if (len > stretch)
+            {
+                float fit = Mathf.Min(1f, (kind == AnimalKind.Cow ? cfg.mutations.longFitCow : cfg.mutations.longFitHen) / (body * len * legGrow));
+                transform.localScale *= Mathf.Lerp(1f, fit, Mathf.InverseLerp(1f, cfg.mutations.longStretch, len / stretch));
+            }
+            spine.localPosition = spinePos + Vector3.down * drop;
+            spine.localScale = new Vector3(body * len, body, body);
+            for (int i = 0; i < legs.Length; i++)
+            {
+                legs[i].localPosition = new Vector3(legPos[i].x * body * len, legPos[i].y * legK, legPos[i].z);
+                legs[i].localScale = new Vector3(1f, legK, 1f);
+            }
             if (head != null)
             {
                 float h = headGrow / grow * (mutations != null ? mutations.HeadScale : 1f);
-                head.localScale = new Vector3(h / stretch, h, h);
+                head.localScale = new Vector3(h / len, h, h);
+            }
+
+            // Nummer aufführen (Mutation): Hüfte der Standbeine ist der Drehpunkt
+            if (legs.Length > 0)
+            {
+                var hip = legs[0].localPosition;
+                foreach (var l in legs) if (l.localPosition.x < hip.x) hip = l.localPosition;
+                hip.z = 0f;
+                var size = transform.localScale;
+                float top = spine.localPosition.y + cfg.mutations.bellyRadius * body * (1f + infl);
+                float headK = mutations != null ? mutations.HeadScale : 1f;
+                // Auf dem Rücken trägt der höchste Punkt: beim Huhn der Kopf (Kopfkreisel)
+                if (head != null) top = Mathf.Max(top, transform.InverseTransformPoint(head.position).y + cfg.mutations.headTop * headK);
+                headShift = kind == AnimalKind.Cow ? cfg.mutations.bigHeadShift * Mathf.Max(0f, headK - 1f) * (1f - 0.7f * act.K * (act.Tilt > 0f ? 1f : 0f)) : 0f;
+                act.Tick(MutationLogic.ActOf(s, cfg.mutations), AllowAct, kind == AnimalKind.Hen, Vector3.Scale(hip, size), top * size.y, dt, cfg.mutations);
+                transform.localScale = Vector3.Scale(size, act.Scale);
             }
 
             // Schweben: Wiegen; instabil: Wackeln; kritisch: leichtes Wackeln
@@ -259,7 +307,7 @@ namespace PlanErfuellt
             float rollDeg = Mathf.Sin(t * v.floatRollFreq) * v.floatRollDeg * fk
                             + (unstable ? Mathf.Sin(t * v.wobbleUnstableFreq) * v.wobbleUnstableDeg
                             : lowStab ? Mathf.Sin(t * v.wobbleLowStabFreq) * v.wobbleLowStabDeg : 0f);
-            transform.localRotation = Quaternion.Euler(0f, 0f, rollDeg);
+            transform.localRotation = act.Rot * Quaternion.Euler(0f, 0f, rollDeg);
 
             // Rumpf zittert bei Instabilität
             float shiver = unstable ? 1f : lowStab ? 0.5f : 0f;
@@ -271,6 +319,13 @@ namespace PlanErfuellt
             {
                 float phase = t * v.legWalkFreq + i * 2f;
                 float deg = Mathf.Sin(t * v.legFloatFreq + i) * v.legSwingFloatDeg * fk + Mathf.Sin(phase) * v.legSwingWalkDeg * walkK;
+                if (act.K > 0f)
+                {
+                    // Aufgerichtet: Standbeine bleiben senkrecht und werfen sich im Takt nach vorn, Vorderbeine rudern
+                    bool stand = kind == AnimalKind.Hen || legs[i].localPosition.x < 0f;
+                    float beat = Mathf.Sin(act.Beat * Mathf.PI + i * Mathf.PI);
+                    deg += act.Tilt > 0f && stand ? Mathf.Max(0f, beat) * act.Kick * 2f - act.Tilt : beat * act.Kick;
+                }
                 legs[i].localRotation = legBase[i] * Quaternion.Euler(0f, 0f, deg);
                 if (i < shins.Length)
                 {
@@ -312,7 +367,7 @@ namespace PlanErfuellt
 
             for (int i = 0; i < wings.Length; i++)
             {
-                float freq = s.floatHeight > v.floatBobFrom ? v.wingFlapFast : v.wingFlapSlow;
+                float freq = s.floatHeight > v.floatBobFrom || act.K > 0f ? v.wingFlapFast : v.wingFlapSlow;
                 float deg = Mathf.Sin(t * freq) * v.wingFlapDeg * (i == 0 ? 1f : -1f);
                 wings[i].localRotation = wingBase[i] * Quaternion.Euler(deg, 0f, 0f);
             }
