@@ -382,3 +382,5 @@ Stand der Umsetzung nach `09_Prompts.md`. Pro Phase ein Git-Commit „Phase N: �
 - Absurde Mutationen: Gebiss, Muskelarme, Dackelkörper, Kommissar-Look, falsche Stimme, Kommentare des Direktors (D237), 30.12., 220 Tests grün.
 - Nummern der mutierten Tiere: Kasatschok, Breakdance, Hüpfball, Propeller, Pupsantrieb, dazu Kulleraugen und Zunge (D238), 30.12., 221 Tests grün, 68–72 Bilder pro s im Editor.
 - Gruselmodus an/aus in den Einstellungen (D239), 30.12., 222 Tests grün, Schalter und beide Fassungen im Play Mode geprüft.
+- Direktor und Schneiderpuppe neu modelliert, Lider mit Blinzeln (D240), 30.12., 222 Tests grün, 75 Bilder pro s im Editor. Plan für neue Funktionen in Docs/Plan_Kontrolleur.md, noch nicht gebaut.
+- Kommissar neu modelliert, läuft jetzt vor den Stationen (D241); Direktor mit Sonderwünschen, Würfen, Kontrollgang, Nickerchen, Moskau-Anruf und Serum im Kaviar, 41 neue gesprochene Sätze (D242), 30.12., 228 Tests grün, 75 Bilder pro s im Editor. Geprüft per Skript im Kreativmodus (Plan 4), nicht von Hand. Plan für den Kommissar in Docs/Plan_Kommissar.md, noch nicht gebaut.

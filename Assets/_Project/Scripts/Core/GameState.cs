@@ -124,6 +124,10 @@ namespace PlanErfuellt
         public int authorityAnnounced;
 
         // ---------- Druck von oben ----------
+        /// <summary>Laufender Sonderwunsch des Direktors oder null (nur zur Laufzeit, D242).</summary>
+        [JsonIgnore] public DirectorWish wish;
+        /// <summary>Der Direktor macht ein Nickerchen: Leerlauf fällt nicht auf (nur zur Laufzeit).</summary>
+        [JsonIgnore] public bool directorAsleep;
         public float anger;
         public float authority;
 

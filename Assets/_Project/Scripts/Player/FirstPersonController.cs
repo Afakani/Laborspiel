@@ -28,6 +28,14 @@ namespace PlanErfuellt
 
         /// <summary>Faktor auf die Laufgeschwindigkeit (Infektion: schnell/bleischwer).</summary>
         public float SpeedMultiplier { get; set; } = 1f;
+        float stunLeft, stunFactor = 1f;
+
+        /// <summary>Kurz benommen: langsamer laufen (Wurf des Direktors, D242).</summary>
+        public void Stun(float seconds, float factor)
+        {
+            stunLeft = seconds;
+            stunFactor = factor;
+        }
         /// <summary>Zusätzliche Effekte durch Selbst-Verkostung eigener Seren (D201).</summary>
         public float TastingSpeedMultiplier { get; set; } = 1f;
         public float TastingHeightOffset { get; set; }
@@ -160,7 +168,8 @@ namespace PlanErfuellt
 
             float inv = InvertControls ? -1f : 1f;
             // Sprinten mit Shift (eigener Faktor aus player.sprintMultiplier), zusätzlich zu Infektions- & Verkostungseffekten
-            float mf = SpeedMultiplier * TastingSpeedMultiplier * (InputReader.SprintHeld ? P.sprintMultiplier : 1f);
+            stunLeft = Mathf.Max(0f, stunLeft - dt);
+            float mf = (stunLeft > 0f ? stunFactor : 1f) * SpeedMultiplier * TastingSpeedMultiplier * (InputReader.SprintHeld ? P.sprintMultiplier : 1f);
 
             // Drehen: nur per Maus (Q/E-Drehen auf Wunsch entfernt, D207)
             if (Cursor.lockState == CursorLockMode.Locked)

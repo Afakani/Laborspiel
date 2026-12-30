@@ -52,8 +52,8 @@ namespace PlanErfuellt.EditorTools
                 // Nebenzimmer: Möbel baut LookDevRooms, hier nur die Interaktion
                 case "canteen":
                 case "coat":
-                case "bed":
-                case "desk": break;
+                case "bed": break;
+                case "desk": SpiceTin(v); break;
                 default: BlockoutKit.Box(v, "Placeholder", new Vector3(0f, s.Size.y * 0.5f, 0f), s.Size, M.SteelDark); break;
             }
 
@@ -143,10 +143,30 @@ namespace PlanErfuellt.EditorTools
                     c = tailor;
                     break;
                 case "bed": c = root.AddComponent<Bunk>(); break;
-                case "desk": c = root.AddComponent<DirectorDesk>(); break;
+                case "desk":
+                    c = root.AddComponent<DirectorDesk>();
+                    root.transform.Find("Visual/SpiceTin").gameObject.AddComponent<DirectorSpice>().SetStationId(id);
+                    break;
                 default: return;
             }
             c.SetStationId(id);
+        }
+
+        /// <summary>Kaviardose auf dem Teller des Direktors, darin steckt schon eine Pipette (Serum im Kaviar, D242).</summary>
+        public static void SpiceTin(Transform v)
+        {
+            var g = BlockoutKit.Group(v, "SpiceTin", new Vector3(-0.46f, 0.83f, 0.23f));
+            var gold = BlockoutKit.Mat("LD_DirGold", M.Hex("#D8A437"), 0.55f, 0.62f);
+            var roe = BlockoutKit.Mat("LD_DirCaviar", M.Hex("#15161C"), 0f, 0.9f);
+            LookDevKit.Cyl(g, "Tin", new Vector3(0f, 0.03f, 0f), 0.095f, 0.06f, gold, null, false, 28);
+            LookDevKit.Cyl(g, "Caviar", new Vector3(0f, 0.058f, 0f), 0.085f, 0.012f, roe, null, false, 28);
+            for (int i = 0; i < 14; i++)
+                BlockoutKit.Sphere(g, "Roe", new Vector3(Mathf.Cos(i * 2.4f) * 0.02f * Mathf.Sqrt(i), 0.066f, Mathf.Sin(i * 2.4f) * 0.02f * Mathf.Sqrt(i)), 0.012f, roe, false);
+            var pip = BlockoutKit.Group(g, "Pipette", new Vector3(0.03f, 0.07f, 0f));
+            pip.localEulerAngles = new Vector3(0f, 0f, -24f);
+            LookDevKit.Cyl(pip, "Glass", new Vector3(0f, 0.09f, 0f), 0.013f, 0.18f, BlockoutKit.Emissive("LD_DirSerumGlow", M.Hex("#59E04A"), 0.9f, false), null, false, 12);
+            BlockoutKit.Sphere(pip, "Bulb", new Vector3(0f, 0.21f, 0f), 0.028f, BlockoutKit.Mat("LD_InspRed", M.Hex("#D01A1A"), 0f, 0.3f), false);
+            foreach (var c in g.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
         }
 
         /// <summary>Schneiderpuppe in Direktoren-Uniform auf einem Podest, mit Vorschaukamera (D230). Vorderseite zeigt nach −Z.</summary>
@@ -162,7 +182,7 @@ namespace PlanErfuellt.EditorTools
             camGo.transform.SetParent(v, false);
             // Neben die Puppe zielen, damit sie links steht und rechts Platz für die Farbauswahl bleibt
             camGo.transform.localPosition = new Vector3(0f, 1.35f, -3.1f);
-            camGo.transform.localRotation = Quaternion.Euler(8f, 18f, 0f);
+            camGo.transform.localRotation = Quaternion.Euler(4f, 18f, 0f);
             var cam = camGo.AddComponent<Camera>();
             cam.depth = 10f;
             cam.fieldOfView = 54f;

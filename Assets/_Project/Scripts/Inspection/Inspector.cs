@@ -15,6 +15,9 @@ namespace PlanErfuellt
         [SerializeField] Transform figure;
         [SerializeField] Transform legL, legR, armL, armR, head;
         [SerializeField] GameObject bottle;
+        [SerializeField] GameObject loupe;
+        /// <summary>Angewinkelter Arm mit der Lupe vor dem Auge, ersetzt den rechten Arm beim Prüfen der Kammer.</summary>
+        [SerializeField] GameObject spyArm;
         [SerializeField] Transform overhead;
         [SerializeField] TMP_Text sign;
         [SerializeField] Renderer signPlate;
@@ -23,16 +26,18 @@ namespace PlanErfuellt
         [SerializeField] Color bossSignColor = new Color(0.48f, 0.04f, 0.06f);
         [SerializeField] float headTurnDeg = 55f;
         [SerializeField] float drinkArmDeg = 125f;
+        [SerializeField] float loupeArmDeg = 45f, spyTurnDeg = 45f;
+        [SerializeField] float scanDeg = 24f, scanFreq = 0.35f, bobHeight = 0.035f;
 
         MaterialPropertyBlock mpb;
-        float phase, drinkK;
+        float phase, drinkK, loupeK;
         bool shownBoss, visible;
         Camera cam;
 
         public override string Key => "vodka";
 
         public void Setup(Transform figureRoot, Transform legLeft, Transform legRight, Transform armLeft, Transform armRight,
-            Transform headPivot, GameObject bottleObj, Transform overheadRoot, TMP_Text signText, Renderer plate, Transform fill)
+            Transform headPivot, GameObject bottleObj, GameObject loupeObj, GameObject spyArmObj, Transform overheadRoot, TMP_Text signText, Renderer plate, Transform fill)
         {
             figure = figureRoot;
             legL = legLeft;
@@ -41,6 +46,8 @@ namespace PlanErfuellt
             armR = armRight;
             head = headPivot;
             bottle = bottleObj;
+            loupe = loupeObj;
+            spyArm = spyArmObj;
             overhead = overheadRoot;
             sign = signText;
             signPlate = plate;
@@ -131,18 +138,26 @@ namespace PlanErfuellt
 
             // Trinken: rechter Arm mit Flasche zum Mund, ganzer Körper schwankt
             drinkK = Mathf.MoveTowards(drinkK, ins.Drinking ? 1f : 0f, dt * 3f);
-            armR.localRotation = Quaternion.Euler(swing * 0.7f - drinkArmDeg * drinkK, 0f, 0f);
+            // Vor der Kammer hebt er die Lupe ans Auge: Arm anheben, dann auf den angewinkelten Arm wechseln
+            bool spying = !ins.Drinking && Mathf.Abs(ins.x - cfg.layout.chamber.x) < cfg.inspection.range;
+            loupeK = Mathf.MoveTowards(loupeK, spying ? 1f : 0f, dt * 2f);
+            armR.localRotation = Quaternion.Euler(swing * 0.7f * (1f - loupeK) - Mathf.Max(drinkArmDeg * drinkK, loupeArmDeg * loupeK), 0f, 0f);
             bottle.SetActive(drinkK > 0.05f);
+            if (loupe != null) loupe.SetActive(drinkK <= 0.05f);
+            bool atEye = spying && loupeK > 0.6f && spyArm != null;
+            if (spyArm != null) spyArm.SetActive(atEye);
+            armR.gameObject.SetActive(!atEye);
             float sway = ins.Drinking ? Mathf.Sin(t * c.swayFreq) * c.swayDeg : 0f;
             figure.localRotation = Quaternion.Euler(0f, 0f, sway);
+            figure.localPosition = new Vector3(0f, walking ? Mathf.Abs(Mathf.Sin(phase)) * bobHeight : 0f, 0f);
 
             // Kopf zur Kammer drehen, wenn sie in Reichweite ist
-            float yaw = 0f;
+            float yaw = ins.Drinking ? 0f : Mathf.Sin(t * scanFreq * Mathf.PI * 2f) * scanDeg;
             if (Mathf.Abs(ins.x - cfg.layout.chamber.x) < cfg.inspection.range)
             {
                 var chamberPos = LayoutConfig.ToUnity(cfg.layout.chamber.x, 0f, cfg.layout.chamber.z);
                 var local = transform.InverseTransformDirection(chamberPos - transform.position);
-                yaw = Mathf.Clamp(Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg, -headTurnDeg, headTurnDeg);
+                yaw = Mathf.Clamp(Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg, -headTurnDeg, atEye ? spyTurnDeg : headTurnDeg);
             }
             head.localRotation = Quaternion.Slerp(head.localRotation, Quaternion.Euler(0f, yaw, 0f), Mathf.Min(1f, dt * 4f));
 

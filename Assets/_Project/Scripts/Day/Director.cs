@@ -36,6 +36,9 @@ namespace PlanErfuellt
             shoutTimer = start ? a.startShoutDelaySec : NextInterval();
         }
 
+        /// <summary>Zufällige Rufe kurz aussetzen, damit ein wichtiger Satz ausgesprochen wird.</summary>
+        public void Hush(float seconds) => shoutTimer = Mathf.Max(shoutTimer, seconds);
+
         float NextInterval()
         {
             var a = GM.Config.anger;
@@ -61,6 +64,7 @@ namespace PlanErfuellt
             if (!Active || GM == null) return;
             float dt = GM.Clock.DeltaTime;
             if (dt <= 0f) return;
+            if (GM.State.directorAsleep) return;
             shoutTimer -= dt;
             if (shoutTimer > 0f) return;
             SayTier("director.shouts");

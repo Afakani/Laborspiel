@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using L = PlanErfuellt.EditorTools.LookDevMaterials;
 using M = PlanErfuellt.EditorTools.LabMaterials;
@@ -5,10 +6,9 @@ using M = PlanErfuellt.EditorTools.LabMaterials;
 namespace PlanErfuellt.EditorTools
 {
     /// <summary>
-    /// Baut den lustig-ernsten 3D-Direktor / Sowjet-Diktator oben auf dem Laufsteg und im Büro (D176/D183/D185):
-    /// Große sowjetische Schirmmütze mit rotem Band und Goldstern, strammer Uniform-Mantel mit goldener Knopfleiste,
-    /// Orden und Epauletten, runder Bauch, grimmige Augenbrauen, schmale Brille mit ernsten Augen, buschiger
-    /// Diktator-Schnauzbart, beweglicher Mund, pulsierende Wut-Ader und Dampf aus den Ohren.
+    /// Baut den lustig-ernsten 3D-Direktor oben auf dem Laufsteg und die Schneiderpuppe (D176/D183/D185, neu modelliert in D240):
+    /// Tellermütze, Uniform mit Bauch über dem Gürtel, viel zu viele Orden (einer ist ein Spiegelei), Hängebacken, buschiger
+    /// Schnauzbart, winzige Brille auf der Knollennase, Lider zum Blinzeln, Wut-Ader und Dampf aus den Ohren. Formen in DirectorModel.
     /// </summary>
     public static class LookDevUpperDirector
     {
@@ -26,7 +26,7 @@ namespace PlanErfuellt.EditorTools
         }
 
         /// <summary>Teile der Puppe, die nur zum lebenden Direktor gehören (der Schnauzbart bleibt).</summary>
-        static readonly string[] LivingParts = { "Nose", "DoubleChin", "Bridge", "GlassRim", "Lens", "Pupil", "Eyelid", "BrowL", "BrowR", "Mouth", "AngerVein", "AngerSteam", "EarL", "EarR" };
+        static readonly string[] LivingParts = { "Nose", "Bridge", "GlassRim", "GlassArm", "Eye", "Eyelid", "BrowL", "BrowR", "Mouth", "AngerVein", "AngerSteam", "EarL", "EarR" };
 
         /// <summary>Schneiderpuppe in voller Uniform für die Umkleide (D230): Holzkopf ohne Gesicht, aber mit Schnauzbart.</summary>
         public static void Dummy(Transform root) => Figure(root, true);
@@ -37,122 +37,165 @@ namespace PlanErfuellt.EditorTools
             var coatDark = BlockoutKit.Mat("LD_DirCoatDark", M.Hex("#242B1E"), 0f, 0.22f);
             var capGreen = BlockoutKit.Mat("LD_DirCapGreen", M.Hex("#2F3A26"), 0f, 0.28f);
             var pants = BlockoutKit.Mat("LD_DirPants", M.Hex("#1E221A"), 0f, 0.18f);
-            var face = dummy ? L.Wood : BlockoutKit.Mat("LD_DirFace", M.Hex("#ECC298"), 0f, 0.28f);
-            var hair = BlockoutKit.Mat("LD_DirHairDark", M.Hex("#47443F"), 0f, 0.2f);
+            var trim = BlockoutKit.Mat("LD_DirTrim", M.Hex("#A8261E"), 0f, 0.3f);
+            var gold = BlockoutKit.Mat("LD_DirGold", M.Hex("#D8A437"), 0.55f, 0.62f);
+            var boot = BlockoutKit.Mat("LD_DirBoot", M.Hex("#15110F"), 0f, 0.72f);
+            var leather = BlockoutKit.Mat("LD_DirLeather", M.Hex("#3A2316"), 0f, 0.5f);
+            var ribbon = BlockoutKit.Mat("LD_DirRibbon", M.Hex("#2C4A78"), 0f, 0.25f);
+            var yolk = BlockoutKit.Mat("LD_DirYolk", M.Hex("#F0A21C"), 0f, 0.75f);
+            var face = dummy ? BlockoutKit.Mat("LD_DirDummyWood", M.Hex("#8F6338"), 0f, 0.35f) : BlockoutKit.Mat("LD_DirFace", M.Hex("#ECC298"), 0f, 0.28f);
+            var hair = BlockoutKit.Mat("LD_DirHairDark", M.Hex("#3A3632"), 0f, 0.3f);
             var pupil = BlockoutKit.Mat("LD_DirPupil", M.Hex("#111111"), 0f, 0.7f);
-            var lensMat = BlockoutKit.Mat("LD_DirLens", M.Hex("#EEF3F8"), 0f, 0.85f);
+            var white = BlockoutKit.Mat("LD_DirLens", M.Hex("#EEF3F8"), 0f, 0.85f);
             var mouthDark = BlockoutKit.Mat("LD_DirMouthDark", M.Hex("#4A0D0D"), 0f, 0.2f);
             var veinMat = BlockoutKit.Emissive("LD_DirVein", M.Hex("#E01818"), 1.3f, false);
 
             var body = BlockoutKit.Group(root, "Body", Vector3.zero);
+            GameObject Part(Transform parent, string name, Mesh mesh, Material mat, Vector3? pos = null, Vector3? euler = null, bool shadows = false) =>
+                LookDevKit.Obj(parent, name, mesh, pos ?? Vector3.zero, mat, euler, false, shadows);
 
-            // Beine & schwarze Marschstiefel
-            var legL = BlockoutKit.Group(body, "LegL", new Vector3(-0.19f, 0.74f, 0f));
-            LookDevKit.Cyl(legL, "Thigh", new Vector3(0f, -0.22f, 0f), 0.125f, 0.44f, pants, null, false, 12);
-            LookDevKit.Cyl(legL, "Boot", new Vector3(0f, -0.56f, 0f), 0.12f, 0.34f, L.Rubber, null, false, 12);
-            LookDevKit.Box(legL, "Foot", new Vector3(0f, -0.69f, 0.08f), new Vector3(0.21f, 0.1f, 0.32f), L.Rubber, null, false);
+            // Beine: Reithose mit Generalsstreifen & blank geputzte Marschstiefel
+            Transform Leg(string name, float side)
+            {
+                var leg = BlockoutKit.Group(body, name, new Vector3(0.19f * side, 0.74f, 0f));
+                Part(leg, "Breeches", DirectorModel.BreechesMesh(side), pants, shadows: true);
+                Part(leg, "Stripe", DirectorModel.StripeMesh(side), trim);
+                Part(leg, "Boot", DirectorModel.BootMesh(), boot, shadows: true);
+                return leg;
+            }
+            var legL = Leg("LegL", -1f);
+            var legR = Leg("LegR", 1f);
 
-            var legR = BlockoutKit.Group(body, "LegR", new Vector3(0.19f, 0.74f, 0f));
-            LookDevKit.Cyl(legR, "Thigh", new Vector3(0f, -0.22f, 0f), 0.125f, 0.44f, pants, null, false, 12);
-            LookDevKit.Cyl(legR, "Boot", new Vector3(0f, -0.56f, 0f), 0.12f, 0.34f, L.Rubber, null, false, 12);
-            LookDevKit.Box(legR, "Foot", new Vector3(0f, -0.69f, 0.08f), new Vector3(0.21f, 0.1f, 0.32f), L.Rubber, null, false);
+            // Uniformrock mit Bauch über dem Gürtel, ausgestellter Schoß, Koppel und Schulterriemen
+            Part(body, "Coat", DirectorModel.CoatMesh(), uniform, shadows: true);
+            Part(body, "Skirt", DirectorModel.SkirtMesh(), coatDark, shadows: true);
+            Part(body, "Belt", DirectorModel.BeltMesh(), leather);
+            Part(body, "Strap", DirectorModel.StrapMesh(), leather);
+            Part(body, "Piping", DirectorModel.PipingMesh(), trim);
+            Part(body, "Collar", DirectorModel.CollarMesh(), coatDark);
+            foreach (float side in new[] { -1f, 1f })
+                LookDevKit.Box(body, "CollarTab", new Vector3(0.14f * side, 1.685f, 0.258f), new Vector3(0.1f, 0.055f, 0.014f), trim, new Vector3(-6f, 32f * side, 0f), false);
 
-            // Stattlicher, stolzer Uniform-Mantel mit rundem Bauch & langem Mantelrock
-            var belly = BlockoutKit.Sphere(body, "Belly", new Vector3(0f, 1.12f, 0.08f), 0.46f, uniform, false);
-            belly.transform.localScale = new Vector3(0.94f, 0.90f, 0.86f);
-            LookDevKit.Cyl(body, "Chest", new Vector3(0f, 1.38f, 0.02f), 0.43f, 0.48f, uniform, null, false, 16);
-            LookDevKit.Cyl(body, "CoatSkirt", new Vector3(0f, 0.76f, 0.02f), 0.44f, 0.32f, coatDark, null, false, 16);
-
-            // Breiter Gürtel + Messingschnalle
-            LookDevKit.Cyl(body, "Belt", new Vector3(0f, 0.90f, 0.05f), 0.46f, 0.10f, L.Rubber, null, false, 18);
-            LookDevKit.Box(body, "Buckle", new Vector3(0f, 0.90f, 0.50f), new Vector3(0.16f, 0.11f, 0.04f), L.Brass, null, false);
-
-            // Strammer Stehkragen mit roten Kragenspiegeln, Hemd, Krawatte, Doppel-Knopfleiste & Orden
-            LookDevKit.Cyl(body, "Collar", new Vector3(0f, 1.63f, 0.03f), 0.25f, 0.09f, coatDark, null, false, 16);
-            foreach (float cx in new[] { -0.14f, 0.14f })
-                LookDevKit.Box(body, "CollarTab", new Vector3(cx, 1.63f, 0.25f), new Vector3(0.10f, 0.05f, 0.03f), L.RedPaint, new Vector3(0f, cx * -90f, 0f), false);
-            LookDevKit.Box(body, "Shirt", new Vector3(0f, 1.52f, 0.39f), new Vector3(0.18f, 0.17f, 0.12f), lensMat, null, false);
-            LookDevKit.Box(body, "Tie", new Vector3(0f, 1.42f, 0.46f), new Vector3(0.075f, 0.25f, 0.03f), L.RedPaint, null, false);
-            for (int row = 0; row < 3; row++)
-            foreach (float bx in new[] { -0.11f, 0.11f })
-                LookDevKit.Cyl(body, $"Btn_{row}", new Vector3(bx, 1.32f - row * 0.13f, 0.47f + (row == 1 ? 0.03f : 0f)),
-                    0.022f, 0.018f, L.Brass, new Vector3(90f, 0f, 0f), false, 8);
-            for (int row = 0; row < 2; row++)
+            // Kleinteile je Material zu einem Mesh: Knöpfe, viel zu viele Orden, Epauletten mit Fransen
+            var goldParts = new List<CombineInstance>();
+            var redParts = new List<CombineInstance>();
+            var blueParts = new List<CombineInstance>();
+            void Add(List<CombineInstance> list, Mesh mesh, Matrix4x4 m) => list.Add(new CombineInstance { mesh = mesh, transform = m });
+            var star = DirectorModel.StarMesh();
+            var disc = LookDevKit.Cylinder(0.024f, 0.012f, 14);
+            var button = LookDevKit.Cylinder(0.021f, 0.018f, 12);
+            var ribbonBox = LookDevKit.Box(new Vector3(0.044f, 0.036f, 0.008f));
+            var flat = Matrix4x4.Rotate(Quaternion.Euler(90f, 0f, 0f));
+            foreach (float y in new[] { 1.5f, 1.37f, 1.23f, 1.08f })
+            foreach (float x in new[] { -0.07f, 0.07f })
+                Add(goldParts, button, DirectorModel.OnFront(x, y, 0.008f) * flat);
+            Add(goldParts, LookDevKit.Box(new Vector3(0.15f, 0.1f, 0.02f)), DirectorModel.OnFront(0f, 0.91f, 0.03f));
+            Add(redParts, star, DirectorModel.OnFront(0f, 0.91f, 0.042f, 0f, 0.036f));
+            for (int row = 0; row < 5; row++)
             for (int i = 0; i < 4; i++)
             {
-                var mat = (i + row) % 2 == 0 ? L.Brass : L.RedPaint;
-                LookDevKit.Cyl(body, $"Medal_{row}_{i}", new Vector3(-0.15f - i * 0.065f, 1.47f - row * 0.075f, 0.42f - i * 0.02f),
-                    0.026f, 0.02f, mat, new Vector3(90f, 0f, 0f), false, 8);
+                float x = -0.125f - i * 0.058f, y = 1.5f - row * 0.088f;
+                Add((i + row) % 3 == 0 ? blueParts : redParts, ribbonBox, DirectorModel.OnFront(x, y + 0.03f, 0.022f));
+                bool isStar = (i + row * 2) % 3 != 1;
+                Add(goldParts, isStar ? star : disc, DirectorModel.OnFront(x, y - 0.006f, 0.026f, 0f, isStar ? 0.029f : 1f) * (isStar ? Matrix4x4.identity : flat));
             }
+            // Rechts der große Stern und das Spiegelei am Band
+            Add(goldParts, star, DirectorModel.OnFront(0.2f, 1.45f, 0.012f, 0f, 0.082f));
+            Add(redParts, star, DirectorModel.OnFront(0.2f, 1.45f, 0.024f, 0f, 0.058f));
+            Add(blueParts, LookDevKit.Box(new Vector3(0.06f, 0.05f, 0.01f)), DirectorModel.OnFront(0.21f, 1.335f, 0.02f));
+            var egg = DirectorModel.OnFront(0.21f, 1.265f, 0.026f);
+            var eggGo = Part(body, "EggMedal", DirectorModel.EggWhiteMesh(), white, egg.GetPosition(), egg.rotation.eulerAngles);
+            BlockoutKit.Sphere(eggGo.transform, "Yolk", new Vector3(0.004f, 0.002f, 0.008f), 0.022f, yolk, false);
 
-            // Große gold-rote Offiziers-Epauletten
-            foreach (float sx in new[] { -0.45f, 0.45f })
+            foreach (float side in new[] { -1f, 1f })
             {
-                LookDevKit.Box(body, "Epaulette", new Vector3(sx, 1.62f, 0.02f), new Vector3(0.22f, 0.055f, 0.15f), L.RedPaint, null, false);
-                LookDevKit.Box(body, "EpauletteTrim", new Vector3(sx, 1.65f, 0.02f), new Vector3(0.18f, 0.018f, 0.11f), L.Brass, null, false);
+                var m = Matrix4x4.TRS(new Vector3(0.46f * side, 1.7f, 0.01f), Quaternion.Euler(0f, 0f, -9f * side), Vector3.one);
+                Add(goldParts, LookDevKit.Box(new Vector3(0.25f, 0.022f, 0.19f)), m);
+                Add(redParts, LookDevKit.Box(new Vector3(0.215f, 0.03f, 0.15f)), m * Matrix4x4.Translate(new Vector3(0f, 0.006f, 0f)));
+                Add(goldParts, star, m * Matrix4x4.TRS(new Vector3(0f, 0.024f, 0f), Quaternion.Euler(-90f, 0f, 0f), Vector3.one * 0.045f));
+                var fringe = LookDevKit.Cylinder(0.0085f, 0.075f, 6);
+                for (int i = 0; i < 9; i++)
+                    Add(goldParts, fringe, m * Matrix4x4.Translate(new Vector3(0.122f * side, -0.036f, -0.085f + i * 0.02125f)));
+                for (int i = 0; i < 5; i++)
+                foreach (float z in new[] { -0.09f, 0.09f })
+                    Add(goldParts, fringe, m * Matrix4x4.Translate(new Vector3((0.1f - i * 0.022f) * side, -0.036f, z)));
+            }
+            Part(body, "GoldParts", DirectorModel.Combine("Dir_GoldParts", goldParts), gold);
+            Part(body, "RedParts", DirectorModel.Combine("Dir_RedParts", redParts), trim);
+            Part(body, "BlueParts", DirectorModel.Combine("Dir_BlueParts", blueParts), ribbon);
+
+            // Arme mit Ärmelfalten, Aufschlägen und richtigen Händen
+            GameObject handL = null, handR = null;
+            Transform Arm(string name, float side, out GameObject hand)
+            {
+                var arm = BlockoutKit.Group(body, name, new Vector3(0.5f * side, 1.54f, 0.02f));
+                Part(arm, "Sleeve", DirectorModel.SleeveMesh(), uniform, shadows: true);
+                LookDevKit.Cyl(arm, "Cuff", new Vector3(0f, -0.515f, 0.032f), 0.106f, 0.085f, trim, null, false, 20);
+                LookDevKit.Cyl(arm, "CuffRing", new Vector3(0f, -0.475f, 0.032f), 0.111f, 0.014f, gold, null, false, 20);
+                // etwas größer, vom Handgelenk aus
+                hand = Part(arm, "Hand", DirectorModel.HandMesh(side), face, new Vector3(0f, 0.168f, -0.01f));
+                hand.transform.localScale = Vector3.one * 1.3f;
+                return arm;
+            }
+            var armL = Arm("ArmL", -1f, out handL);
+            var armR = Arm("ArmR", 1f, out handR);
+
+            // Kopf: Hängebacken, Knollennase, kleine Augen unter schweren Lidern
+            var head = BlockoutKit.Group(body, "Head", new Vector3(0f, 1.975f, 0.04f));
+            var faceGo = Part(head, "Face", DirectorModel.FaceMesh(), face, shadows: true);
+            var noseGo = Part(head, "Nose", DirectorModel.NoseMesh(), face);
+            var earL = Part(head, "EarL", DirectorModel.EarMesh(-1f), face);
+            var earR = Part(head, "EarR", DirectorModel.EarMesh(1f), face);
+            var lids = new Transform[2];
+            for (int i = 0; i < 2; i++)
+            {
+                float side = i == 0 ? -1f : 1f;
+                var eye = BlockoutKit.Group(head, "Eye", new Vector3(0.092f * side, 0.05f, 0.198f));
+                BlockoutKit.Sphere(eye, "Ball", Vector3.zero, 0.052f, white, false);
+                BlockoutKit.Sphere(eye, "Pupil", new Vector3(-0.006f * side, -0.008f, 0.034f), 0.024f, pupil, false);
+                lids[i] = Part(head, "Eyelid", DirectorModel.LidMesh(), face, eye.localPosition).transform;
             }
 
-            // Kräftige Arme mit abgerundeten Schultern & roten Manschetten
-            var armL = BlockoutKit.Group(body, "ArmL", new Vector3(-0.53f, 1.54f, 0.02f));
-            BlockoutKit.Sphere(armL, "Shoulder", Vector3.zero, 0.125f, uniform, false);
-            LookDevKit.Cyl(armL, "Sleeve", new Vector3(0f, -0.28f, 0f), 0.115f, 0.56f, uniform, null, false, 12);
-            LookDevKit.Cyl(armL, "Cuff", new Vector3(0f, -0.54f, 0f), 0.12f, 0.07f, L.RedPaint, null, false, 12);
-            var handL = BlockoutKit.Sphere(armL, "Hand", new Vector3(0f, -0.62f, 0f), 0.092f, face, false);
+            // Viel zu kleine Nickelbrille vorn auf der Nase, er schaut streng darüber hinweg
+            LookDevKit.Box(head, "Bridge", new Vector3(0f, 0.004f, 0.347f), new Vector3(0.09f, 0.008f, 0.008f), gold, null, false);
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Part(head, "GlassRim", LookDevKit.Ring(0.036f, 0.043f, 0.008f, 28), gold, new Vector3(0.077f * side, -0.022f, 0.33f), new Vector3(90f, 0f, 0f));
+                var from = new Vector3(0.12f * side, -0.018f, 0.33f);
+                var to = new Vector3(0.258f * side, 0.03f, 0f);
+                LookDevKit.Box(head, "GlassArm", (from + to) / 2f, new Vector3(0.007f, 0.007f, (to - from).magnitude), gold, Quaternion.LookRotation(to - from).eulerAngles, false);
+            }
 
-            var armR = BlockoutKit.Group(body, "ArmR", new Vector3(0.53f, 1.54f, 0.02f));
-            BlockoutKit.Sphere(armR, "Shoulder", Vector3.zero, 0.125f, uniform, false);
-            LookDevKit.Cyl(armR, "Sleeve", new Vector3(0f, -0.28f, 0f), 0.115f, 0.56f, uniform, null, false, 12);
-            LookDevKit.Cyl(armR, "Cuff", new Vector3(0f, -0.54f, 0f), 0.12f, 0.07f, L.RedPaint, null, false, 12);
-            var handR = BlockoutKit.Sphere(armR, "Hand", new Vector3(0f, -0.62f, 0f), 0.092f, face, false);
-
-            // Kopf: markantes, lustig-ernstes Diktator-Gesicht mit großer sowjetischer Schirmmütze
-            var head = BlockoutKit.Group(body, "Head", new Vector3(0f, 1.84f, 0.04f));
-            var faceGo = BlockoutKit.Sphere(head, "Face", Vector3.zero, 0.27f, face, false);
-            faceGo.transform.localScale = new Vector3(0.55f, 0.56f, 0.52f);
-            var chinGo = BlockoutKit.Sphere(head, "DoubleChin", new Vector3(0f, -0.19f, 0.06f), 0.18f, face, false);
-            chinGo.transform.localScale = new Vector3(0.42f, 0.22f, 0.34f);
-            var noseGo = BlockoutKit.Sphere(head, "Nose", new Vector3(0f, -0.02f, 0.26f), 0.058f, face, false);
-            var earL = BlockoutKit.Sphere(head, "EarL", new Vector3(-0.265f, -0.01f, 0f), 0.058f, face, false);
-            var earR = BlockoutKit.Sphere(head, "EarR", new Vector3(0.265f, -0.01f, 0f), 0.058f, face, false);
-
-            // Große sowjetische Schirmmütze (Teller, rotes Band, schwarzer Schirm, Goldstern & Kordel)
+            // Tellermütze: rotes Band, weit ausladender Teller, Lackschirm, Goldkordel & Stern
             var cap = BlockoutKit.Group(head, "OfficerCap", new Vector3(0f, 0.19f, 0.01f));
             cap.localEulerAngles = new Vector3(-8f, 0f, 0f);
-            LookDevKit.Cyl(cap, "CapBand", new Vector3(0f, 0.02f, 0f), 0.265f, 0.085f, L.RedPaint, null, false, 18);
-            LookDevKit.Cyl(cap, "CapCrown", new Vector3(0f, 0.11f, -0.01f), 0.34f, 0.11f, capGreen, null, false, 18);
-            LookDevKit.Cyl(cap, "CapPiping", new Vector3(0f, 0.165f, -0.01f), 0.345f, 0.016f, L.RedPaint, null, false, 18);
-            LookDevKit.Box(cap, "CapVisor", new Vector3(0f, -0.025f, 0.25f), new Vector3(0.32f, 0.024f, 0.18f), L.Rubber, new Vector3(14f, 0f, 0f), false);
-            LookDevKit.Box(cap, "CapCord", new Vector3(0f, -0.005f, 0.26f), new Vector3(0.28f, 0.018f, 0.02f), L.Brass, null, false);
-            LookDevKit.Box(cap, "CapStar", new Vector3(0f, 0.075f, 0.28f), new Vector3(0.08f, 0.08f, 0.025f), L.Brass, new Vector3(0f, 0f, 45f), false);
+            LookDevKit.Cyl(cap, "CapBand", new Vector3(0f, 0.015f, 0f), 0.262f, 0.09f, trim, null, false, 40);
+            LookDevKit.Cyl(cap, "CapLining", new Vector3(0f, -0.031f, 0f), 0.25f, 0.006f, leather, null, false, 32);
+            Part(cap, "CapCrown", DirectorModel.CapCrownMesh(), capGreen, null, new Vector3(-5f, 0f, 0f), true);
+            Part(cap, "CapPiping", DirectorModel.CapPipingMesh(), trim, null, new Vector3(-5f, 0f, 0f));
+            Part(cap, "CapVisor", DirectorModel.VisorMesh(), boot, new Vector3(0f, -0.02f, 0f));
+            Part(cap, "CapCord", LookDevKit.Ring(0.255f, 0.272f, 0.016f, 40), gold, new Vector3(0f, -0.018f, 0f));
+            Part(cap, "CapStar", star, gold, new Vector3(0f, 0.062f, 0.272f), new Vector3(-14f, 0f, 0f)).transform.localScale = Vector3.one * 0.062f;
+            Part(cap, "CapStarRed", star, trim, new Vector3(0f, 0.062f, 0.282f), new Vector3(-14f, 0f, 0f)).transform.localScale = Vector3.one * 0.04f;
 
-            // Mächtiger, buschiger Diktator-Schnauzbart (dunkelgrau, ernst nach unten geschwungen)
-            LookDevKit.Box(head, "MustacheCenter", new Vector3(0f, -0.075f, 0.255f), new Vector3(0.12f, 0.055f, 0.05f), hair, null, false);
-            LookDevKit.Box(head, "MustacheL", new Vector3(-0.085f, -0.09f, 0.245f), new Vector3(0.13f, 0.052f, 0.048f), hair, new Vector3(0f, -12f, 18f), false);
-            LookDevKit.Box(head, "MustacheR", new Vector3(0.085f, -0.09f, 0.245f), new Vector3(0.13f, 0.052f, 0.048f), hair, new Vector3(0f, 12f, -18f), false);
+            Part(head, "Moustache", DirectorModel.MoustacheMesh(), hair);
 
-            // Schmale, ernste Autoritäts-Brille + zusammengekniffene Augen mit oberen Lidern
-            LookDevKit.Box(head, "Bridge", new Vector3(0f, 0.045f, 0.255f), new Vector3(0.06f, 0.018f, 0.02f), L.SteelDark, null, false);
-            foreach (float ex in new[] { -0.095f, 0.095f })
-            {
-                LookDevKit.Box(head, "GlassRim", new Vector3(ex, 0.042f, 0.252f), new Vector3(0.125f, 0.078f, 0.022f), L.SteelDark, null, false);
-                LookDevKit.Box(head, "Lens", new Vector3(ex, 0.042f, 0.258f), new Vector3(0.105f, 0.058f, 0.014f), lensMat, null, false);
-                LookDevKit.Cyl(head, "Pupil", new Vector3(ex, 0.034f, 0.266f), 0.019f, 0.01f, pupil, new Vector3(90f, 0f, 0f), false, 10);
-                // Halbes Oberlid für strengen, wachsamen Blick
-                LookDevKit.Box(head, "Eyelid", new Vector3(ex, 0.063f, 0.264f), new Vector3(0.108f, 0.022f, 0.015f), face, null, false);
-            }
+            // Buschige Brauen (kippen bei Wut steil nach innen)
+            var browL = BlockoutKit.Group(head, "BrowL", new Vector3(-0.095f, 0.128f, 0.232f));
+            Part(browL, "Bar", DirectorModel.BrowMesh(), hair);
+            var browR = BlockoutKit.Group(head, "BrowR", new Vector3(0.095f, 0.128f, 0.232f));
+            Part(browR, "Bar", DirectorModel.BrowMesh(), hair);
 
-            // Dicke, tief sitzende grimmige Augenbrauen (kippen bei Wut extrem steil nach innen)
-            var browL = BlockoutKit.Group(head, "BrowL", new Vector3(-0.095f, 0.105f, 0.262f));
-            LookDevKit.Box(browL, "Bar", Vector3.zero, new Vector3(0.135f, 0.04f, 0.04f), hair, null, false);
-            var browR = BlockoutKit.Group(head, "BrowR", new Vector3(0.095f, 0.105f, 0.262f));
-            LookDevKit.Box(browR, "Bar", Vector3.zero, new Vector3(0.135f, 0.04f, 0.04f), hair, null, false);
-
-            // Strenger Mund (schmal im Normalzustand, reißt beim Knurren/Brüllen weit auf)
-            var mouth = BlockoutKit.Group(head, "Mouth", new Vector3(0f, -0.145f, 0.245f));
-            LookDevKit.Box(mouth, "Open", Vector3.zero, new Vector3(0.12f, 0.028f, 0.03f), mouthDark, null, false);
+            // Mund unter dem Bart (reißt beim Brüllen weit auf), Zähne mit einem Goldzahn
+            var mouth = BlockoutKit.Group(head, "Mouth", new Vector3(0f, -0.168f, 0.222f));
+            var open = BlockoutKit.Sphere(mouth, "Open", Vector3.zero, 0.05f, mouthDark, false);
+            open.transform.localScale = new Vector3(0.13f, 0.034f, 0.05f);
+            LookDevKit.Box(mouth, "Teeth", new Vector3(0f, 0.008f, 0.02f), new Vector3(0.074f, 0.007f, 0.01f), white, null, false);
+            LookDevKit.Box(mouth, "GoldTooth", new Vector3(0.022f, -0.001f, 0.027f), new Vector3(0.042f, 0.028f, 0.016f), gold, null, false);
 
             // Pulsierende rote Wut-Ader an der Schläfe (sichtbar ab Wut > 35 %)
-            var vein = BlockoutKit.Group(head, "AngerVein", new Vector3(0.145f, 0.125f, 0.23f));
+            var vein = BlockoutKit.Group(head, "AngerVein", new Vector3(0.185f, 0.11f, 0.165f));
+            vein.localEulerAngles = new Vector3(0f, 45f, 0f);
             LookDevKit.Box(vein, "V1", Vector3.zero, new Vector3(0.055f, 0.016f, 0.015f), veinMat, new Vector3(0f, 0f, 45f), false);
             LookDevKit.Box(vein, "V2", Vector3.zero, new Vector3(0.055f, 0.016f, 0.015f), veinMat, new Vector3(0f, 0f, -45f), false);
             vein.gameObject.SetActive(false);
@@ -161,7 +204,7 @@ namespace PlanErfuellt.EditorTools
             var steam = LookDevChamberFx.Emitter(head, "AngerSteam", new Vector3(0f, 0.02f, 0f), L.Steam,
                 new Color(1f, 0.92f, 0.9f, 0.7f), 0.7f, 1.2f, 0.45f, 0.95f, 0.1f, 0.24f, 0.15f, ParticleSystemShapeType.Box, new Vector3(0.6f, 0.05f, 0.05f), 0f);
 
-            Outfit(root, uniform, coatDark, capGreen, pants);
+            Outfit(root, uniform, coatDark, capGreen, pants, trim);
             if (dummy)
             {
                 foreach (var t in head.GetComponentsInChildren<Transform>(true))
@@ -171,24 +214,90 @@ namespace PlanErfuellt.EditorTools
 
             var skinRenderers = new[]
             {
-                faceGo.GetComponent<Renderer>(), chinGo.GetComponent<Renderer>(), noseGo.GetComponent<Renderer>(),
+                faceGo.GetComponent<Renderer>(), noseGo.GetComponent<Renderer>(),
                 earL.GetComponent<Renderer>(), earR.GetComponent<Renderer>(),
-                handL.GetComponent<Renderer>(), handR.GetComponent<Renderer>()
+                handL.GetComponent<Renderer>(), handR.GetComponent<Renderer>(),
+                lids[0].GetComponent<Renderer>(), lids[1].GetComponent<Renderer>()
             };
 
-            root.gameObject.AddComponent<UpperDirectorController>().Setup(
-                body, head, armL, armR, legL, legR, browL, browR, mouth, vein.gameObject, steam, skinRenderers);
+            var ctrl = root.gameObject.AddComponent<UpperDirectorController>();
+            ctrl.Setup(body, head, armL, armR, legL, legR, browL, browR, mouth, vein.gameObject, steam, skinRenderers, lids);
+            Props(root, body, head, armR, ctrl, boot, leather, gold, trim, white, pupil);
             root.gameObject.AddComponent<DirectorPoke>();
         }
 
+        /// <summary>Requisiten für DirectorActs (D242): Wurfgeschosse, Telefon ohne Anschluss, Schnarchblase, Folgen des Serums im Kaviar.</summary>
+        static void Props(Transform root, Transform body, Transform head, Transform armR, UpperDirectorController ctrl,
+            Material boot, Material leather, Material gold, Material trim, Material white, Material black)
+        {
+            var paper = BlockoutKit.Mat("LD_KomPaper", M.Hex("#E9DFC4"), 0f, 0.1f);
+            var phoneRed = BlockoutKit.Mat("LD_DirPhone", M.Hex("#B3140F"), 0f, 0.8f);
+            var sweat = BlockoutKit.Transparent("LD_DirSweat", new Color(0.7f, 0.88f, 1f, 0.6f), 0.95f);
+            var udderPink = BlockoutKit.Mat("LD_DirUdder", M.Hex("#E89A9E"), 0f, 0.4f);
+            var horn = BlockoutKit.Mat("LD_DirHorn", M.Hex("#E3D6B8"), 0f, 0.45f);
+            var beakYellow = BlockoutKit.Mat("LD_DirBeak", M.Hex("#E8961E"), 0f, 0.5f);
+            GameObject Part(Transform p, string name, Mesh mesh, Material mat, Vector3 pos, Vector3? euler = null) => LookDevKit.Obj(p, name, mesh, pos, mat, euler, false, false);
+
+            // Wurfgeschosse als ausgeschaltete Vorlagen
+            var store = BlockoutKit.Group(root, "Throwables", Vector3.zero);
+            var tBoot = BlockoutKit.Group(store, "ThrowBoot", Vector3.zero);
+            Part(tBoot, "Boot", DirectorModel.BootMesh(), boot, new Vector3(0f, 0.55f, -0.05f));
+            var tFile = BlockoutKit.Group(store, "ThrowFile", Vector3.zero);
+            LookDevKit.Box(tFile, "Cover", Vector3.zero, new Vector3(0.26f, 0.34f, 0.075f), trim, null, false);
+            LookDevKit.Box(tFile, "Pages", new Vector3(0.006f, 0f, 0f), new Vector3(0.262f, 0.32f, 0.055f), paper, null, false);
+            LookDevKit.Box(tFile, "Label", new Vector3(-0.131f, 0.05f, 0f), new Vector3(0.004f, 0.14f, 0.045f), white, null, false);
+            var tTin = BlockoutKit.Group(store, "ThrowTin", Vector3.zero);
+            LookDevKit.Cyl(tTin, "Tin", Vector3.zero, 0.13f, 0.08f, gold, null, false, 28);
+            LookDevKit.Cyl(tTin, "Lid", new Vector3(0f, 0.043f, 0f), 0.122f, 0.012f, black, null, false, 28);
+            Part(tTin, "Star", DirectorModel.StarMesh(), trim, new Vector3(0f, 0.052f, 0f), new Vector3(-90f, 0f, 0f)).transform.localScale = Vector3.one * 0.06f;
+            foreach (Transform t in store) t.gameObject.SetActive(false);
+            var hand = BlockoutKit.Group(armR, "ThrowHand", new Vector3(0f, -0.74f, 0.05f));
+
+            // Hörer am Ohr mit baumelndem Kabel: Der Stecker steckt nirgends
+            var phone = BlockoutKit.Group(head, "Phone", new Vector3(0.29f, -0.04f, 0.07f));
+            LookDevKit.Box(phone, "Handle", new Vector3(0.035f, 0f, 0f), new Vector3(0.04f, 0.26f, 0.05f), phoneRed, new Vector3(24f, 0f, 0f), false);
+            BlockoutKit.Sphere(phone, "Ear", new Vector3(0.01f, 0.12f, -0.05f), 0.055f, phoneRed, false);
+            BlockoutKit.Sphere(phone, "Mic", new Vector3(0.01f, -0.12f, 0.055f), 0.055f, phoneRed, false);
+            for (int i = 0; i < 16; i++)
+                BlockoutKit.Sphere(phone, "Cord", new Vector3(0.05f + Mathf.Sin(i * 1.9f) * 0.022f, -0.17f - i * 0.03f, 0.07f + Mathf.Cos(i * 1.9f) * 0.022f), 0.013f, black, false);
+            LookDevKit.Box(phone, "Plug", new Vector3(0.05f, -0.68f, 0.07f), new Vector3(0.05f, 0.06f, 0.035f), white, null, false);
+            foreach (float x in new[] { -0.012f, 0.012f })
+                LookDevKit.Box(phone, "Pin", new Vector3(0.05f + x, -0.725f, 0.07f), new Vector3(0.007f, 0.035f, 0.007f), gold, null, false);
+            foreach (var p in new[] { new Vector3(-0.42f, 0.2f, 0.16f), new Vector3(-0.2f, 0.17f, 0.2f), new Vector3(-0.48f, 0.05f, 0.12f) })
+                BlockoutKit.Sphere(phone, "Sweat", p, 0.02f, sweat, false).transform.localScale = new Vector3(0.03f, 0.05f, 0.03f);
+            phone.gameObject.SetActive(false);
+
+            var bubble = BlockoutKit.Group(head, "NapBubble", new Vector3(0.03f, -0.075f, 0.33f));
+            BlockoutKit.Sphere(bubble, "Bubble", new Vector3(0.03f, -0.03f, 0.08f), 0.11f, sweat, false);
+            bubble.gameObject.SetActive(false);
+
+            // Laktation: Euter unter dem Bauch
+            var udder = BlockoutKit.Group(body, "SpiceUdder", new Vector3(0f, 0.8f, 0.44f));
+            Part(udder, "Udder", DirectorModel.UdderMesh(), udderPink, Vector3.zero);
+            // Stabilität: Schnabel über der Nase
+            var beak = BlockoutKit.Group(head, "SpiceBeak", new Vector3(0f, -0.05f, 0.27f));
+            Part(beak, "Beak", DirectorModel.BeakMesh(), beakYellow, Vector3.zero);
+            BlockoutKit.Sphere(beak, "Wattle", new Vector3(0f, -0.19f, 0.07f), 0.05f, trim, false).transform.localScale = new Vector3(0.07f, 0.14f, 0.05f);
+            // Hörner gehören zum Euter, sitzen aber am Kopf: eigener Knoten, den das Euter mitschaltet
+            foreach (float side in new[] { -1f, 1f })
+                Part(udder, "Horn", DirectorModel.HornMesh(side), horn, new Vector3(0f, 1.175f, -0.4f));
+            udder.gameObject.SetActive(false);
+            beak.gameObject.SetActive(false);
+
+            foreach (var c in root.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
+            ctrl.SetupProps(phone.gameObject, bubble);
+            root.gameObject.AddComponent<DirectorActs>().Setup(hand,
+                new[] { tBoot.gameObject, tFile.gameObject, tTin.gameObject }, udder.gameObject, beak.gameObject);
+        }
+
         /// <summary>Ordnet alle Stoffteile über ihr Material den Kleidungsstücken zu (sideRooms.wardrobe).</summary>
-        static void Outfit(Transform root, Material uniform, Material coatDark, Material cap, Material pants)
+        static void Outfit(Transform root, Material uniform, Material coatDark, Material cap, Material pants, Material trim)
         {
             var pieces = new System.Collections.Generic.List<DirectorOutfit.Piece>();
             foreach (var r in root.GetComponentsInChildren<Renderer>(true))
             {
                 var m = r.sharedMaterial;
-                string part = m == uniform || m == coatDark ? "coat" : m == cap ? "cap" : m == pants ? "pants" : m == L.RedPaint ? "trim" : null;
+                string part = m == uniform || m == coatDark ? "coat" : m == cap ? "cap" : m == pants ? "pants" : m == trim ? "trim" : null;
                 if (part != null) pieces.Add(new DirectorOutfit.Piece { part = part, shade = m == coatDark ? 0.68f : 1f, renderer = r, original = m });
             }
             root.gameObject.AddComponent<DirectorOutfit>().Setup(uniform, pieces.ToArray());

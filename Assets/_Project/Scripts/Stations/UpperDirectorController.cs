@@ -19,6 +19,12 @@ namespace PlanErfuellt
         [SerializeField] ParticleSystem angerSteam;
         [SerializeField] Renderer[] skinRenderers = new Renderer[0];
 
+        [Header("Augenlider (Grad: 0 = halb zu, negativ = offen)")]
+        [SerializeField] Transform[] lids = new Transform[0];
+        [SerializeField] float lidCalm = 4f, lidAngry = -32f, lidClosed = 75f;
+        [SerializeField] float blinkMin = 2f, blinkMax = 5.5f, blinkSec = 0.14f;
+        float blinkIn = 3f;
+
         // Wegpunkte oben auf dem Laufsteg (Unity-Weltkoordinaten, y = 3.63, Front-Laufsteg bei z = 4.0)
         static readonly Vector3[] Spots =
         {
@@ -45,6 +51,200 @@ namespace PlanErfuellt
         bool rageCinematic;
         Transform officerCap;
         Vector3 capBasePos;
+
+        // ---------- Schnittstelle für DirectorActs (D242) ----------
+
+        [Header("Requisiten der Haltungen")]
+        [SerializeField] GameObject phone;
+        [SerializeField] Transform napBubble;
+
+        /// <summary>Weg vom vorderen Laufsteg die Treppe hinunter.</summary>
+        static readonly Vector3[] Stairs = { new Vector3(12.9f, 3.63f, 4.0f), new Vector3(12.9f, 3.63f, 3.1f), new Vector3(12.9f, 0f, -2.4f) };
+        const float FrontXMin = -12f, FrontXMax = 11f, FollowDist = 5f, PupilMove = 0.02f;
+
+        DirectorPose pose;
+        float poseLeft, poseTime, watchX;
+        System.Collections.Generic.List<Vector3> guide;
+        float guideSpeed;
+        Vector3? lookAt;
+        Transform[] pupils = new Transform[0];
+        Vector3[] pupilRest;
+
+        public DirectorPose Pose => pose;
+        public bool Furious => furyTimer > 0f;
+        public bool Speaking => speakTimer > 0f;
+        /// <summary>Größe des Kopfs (Serum im Kaviar).</summary>
+        public float HeadScale { get; set; } = 1f;
+        public Vector3[] StairsDown => Stairs;
+        /// <summary>Auf der Treppe kann man ihn nicht umhauen, er läge in der Luft.</summary>
+        public bool OnStairs => transform.position.y > 0.05f && transform.position.y < 3.5f;
+        public bool GuideDone => guide != null && guide.Count == 0;
+
+        public void SetupProps(GameObject phoneGo, Transform bubble)
+        {
+            phone = phoneGo;
+            napBubble = bubble;
+        }
+
+        public void SetPose(DirectorPose p, float seconds)
+        {
+            pose = p;
+            poseLeft = seconds;
+            poseTime = 0f;
+            if (phone != null) phone.SetActive(p == DirectorPose.Phone);
+            if (napBubble != null) napBubble.gameObject.SetActive(p == DirectorPose.Nap);
+            if (body != null) body.localScale = Vector3.one;
+        }
+
+        /// <summary>Steht er vorn am Geländer? Sonst macht er sich auf den Weg dorthin.</summary>
+        public bool CallToFront()
+        {
+            if (spotIdx > 1) spotIdx = 0;
+            return transform.position.z > 3.8f && transform.position.y > 3.5f;
+        }
+
+        /// <summary>Geführter Weg (Kontrollgang) statt der normalen Runde auf dem Laufsteg.</summary>
+        public void Guide(System.Collections.Generic.List<Vector3> points, float speed)
+        {
+            guide = points;
+            guideSpeed = speed;
+        }
+
+        public void EndGuide()
+        {
+            guide = null;
+            lookAt = null;
+            spotIdx = 1;
+            watchX = FrontXMax;
+            stayTimer = 6f;
+        }
+
+        /// <summary>Beim Kontrollgang diesen Punkt ansehen statt des Spielers (null = Spieler).</summary>
+        public void LookAt(Vector3? point) => lookAt = point;
+
+        /// <summary>Schichtbeginn: wieder vorn am Geländer, nichts im Gang.</summary>
+        public void ResetPlace()
+        {
+            StopDown();
+            SetPose(DirectorPose.None, 0f);
+            guide = null;
+            lookAt = null;
+            spotIdx = 0;
+            stayTimer = 9f;
+            watchX = Spots[0].x;
+            HeadScale = 1f;
+            transform.position = Spots[0];
+        }
+
+        /// <summary>Geht den geführten Weg auch über die Treppe. Liefert, ob er gerade läuft.</summary>
+        bool TickGuide(float dt)
+        {
+            if (guide.Count == 0) return false;
+            var d = guide[0] - transform.position;
+            transform.position = Vector3.MoveTowards(transform.position, guide[0], guideSpeed * dt);
+            d.y = 0f;
+            if (d.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d.normalized), Mathf.Min(1f, dt * 7f));
+            if ((guide[0] - transform.position).sqrMagnitude < 0.0004f) guide.RemoveAt(0);
+            walkPhase += dt * guideSpeed * 3.2f;
+            return true;
+        }
+
+        /// <summary>Arm so drehen, dass die Hand zu einem Punkt (Koordinaten des Rumpfs) zeigt.</summary>
+        static void AimArm(Transform arm, Vector3 target)
+        {
+            if (arm != null) arm.localRotation = Quaternion.FromToRotation(HandDir, target - arm.localPosition);
+        }
+
+        static readonly Vector3 HandDir = new Vector3(0f, -0.74f, 0.05f);
+
+        /// <summary>Haltung über die normale Bewegung legen.</summary>
+        void ApplyPose(float dt)
+        {
+            if (pose == DirectorPose.None) return;
+            poseLeft -= dt;
+            poseTime += dt;
+            if (poseLeft <= 0f)
+            {
+                SetPose(DirectorPose.None, 0f);
+                return;
+            }
+            float t = poseTime;
+            void Arms(Vector3 l, Vector3 r)
+            {
+                if (armL != null) armL.localEulerAngles = l;
+                if (armR != null) armR.localEulerAngles = r;
+            }
+            void Mouth(float open) { if (mouth != null) mouth.localScale = new Vector3(1f, open, 1f); }
+            void Head(float x, float y, float z) { if (head != null) head.localEulerAngles = new Vector3(x, y, z); }
+            switch (pose)
+            {
+                case DirectorPose.Laugh:
+                    float ha = Mathf.Abs(Mathf.Sin(t * 11f));
+                    body.localPosition = new Vector3(0f, ha * 0.06f, 0f);
+                    body.localEulerAngles = new Vector3(-6f - ha * 5f, 0f, 0f);
+                    // Hände vorn auf dem wackelnden Bauch
+                    AimArm(armL, new Vector3(-0.2f, 1f + ha * 0.08f, 0.75f));
+                    AimArm(armR, new Vector3(0.2f, 1f + ha * 0.08f, 0.75f));
+                    Head(-14f - ha * 8f, 0f, Mathf.Sin(t * 3f) * 5f);
+                    Mouth(2.4f + ha * 2f);
+                    SetLids(lidClosed * 0.7f);
+                    break;
+                case DirectorPose.Duck:
+                    float down = Mathf.Clamp01(Mathf.Min(t * 7f, poseLeft * 3f));
+                    body.localScale = Vector3.Lerp(Vector3.one, new Vector3(1.12f, 0.58f, 1.12f), down);
+                    body.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * 45f) * 1.5f);
+                    Arms(new Vector3(-165f * down, 0f, 22f), new Vector3(-165f * down, 0f, -22f));
+                    Head(20f, 0f, 0f);
+                    SetLids(lidAngry);
+                    break;
+                case DirectorPose.HoldNose:
+                    Arms(new Vector3(Mathf.Sin(t * 12f) * 35f - 60f, 0f, 25f), Vector3.zero);
+                    AimArm(armR, head.localPosition + new Vector3(0.03f, -0.09f, 0.4f));
+                    body.localEulerAngles = new Vector3(-10f, 0f, 0f);
+                    Head(-4f, Mathf.Sin(t * 9f) * 14f, 0f);
+                    Mouth(0.5f);
+                    SetLids(lidClosed * 0.6f);
+                    break;
+                case DirectorPose.WindUp:
+                    // Letztes Viertel: Der Arm schnellt nach vorn
+                    float swing = poseLeft < 0.3f ? Mathf.Lerp(-40f, -205f, poseLeft / 0.3f) : Mathf.Lerp(-90f, -205f, Mathf.Clamp01(t * 2.5f)) + Mathf.Sin(t * 30f) * 5f;
+                    Arms(new Vector3(-75f, 0f, 10f), new Vector3(swing, 0f, -8f));
+                    body.localEulerAngles = new Vector3(poseLeft < 0.3f ? 12f : -10f, 0f, 0f);
+                    SetLids(lidAngry);
+                    break;
+                case DirectorPose.Nap:
+                    float breath = Mathf.Sin(t * 1.7f);
+                    body.localEulerAngles = new Vector3(5f + breath * 1.5f, 0f, Mathf.Sin(t * 0.6f) * 4f);
+                    Arms(new Vector3(4f, 0f, 6f), new Vector3(4f, 0f, -6f));
+                    Head(30f + breath * 4f, 0f, 9f);
+                    Mouth(1.2f + Mathf.Max(0f, breath) * 1.4f);
+                    SetLids(lidClosed);
+                    if (napBubble != null) napBubble.localScale = Vector3.one * Mathf.Lerp(0.25f, 1.15f, breath * 0.5f + 0.5f);
+                    if (gruntTimer > 4f) gruntTimer = 0.5f;
+                    break;
+                case DirectorPose.Phone:
+                    body.localEulerAngles = new Vector3(-3f, 0f, Mathf.Sin(t * 38f) * 0.8f);
+                    // Er salutiert mit links, obwohl es niemand sehen kann
+                    AimArm(armL, head.localPosition + new Vector3(-0.3f, 0.16f, 0.24f));
+                    if (armR != null) armR.localEulerAngles = new Vector3(4f, 0f, 3f);
+                    // Hörer zwischen Schulter und Ohr geklemmt, dazu eifriges Nicken
+                    Head(-2f + Mathf.Abs(Mathf.Sin(t * 5f)) * 9f, 0f, -11f);
+                    if (legL != null) legL.localEulerAngles = Vector3.zero;
+                    if (legR != null) legR.localEulerAngles = Vector3.zero;
+                    SetLids(lidAngry);
+                    break;
+            }
+        }
+
+        /// <summary>Pupillen folgen dem Spieler (oder dem Punkt, den er gerade prüft).</summary>
+        void TrackEyes()
+        {
+            if (head == null || pupils.Length == 0) return;
+            var target = lookAt ?? (player != null ? player.position + Vector3.up * 1.6f : head.position + head.forward);
+            var d = head.InverseTransformPoint(target).normalized;
+            for (int i = 0; i < pupils.Length; i++)
+                pupils[i].localPosition = pupilRest[i] + new Vector3(Mathf.Clamp(d.x * 0.045f, -PupilMove, PupilMove), Mathf.Clamp(d.y * 0.045f, -PupilMove, PupilMove), 0f);
+        }
 
         /// <summary>Zufriedene Jubel-Reaktion, wenn Kaviar oben auf dem Schreibtisch abgegeben wird (D195).</summary>
         public void CelebrateCaviar()
@@ -82,7 +282,8 @@ namespace PlanErfuellt
         {
             if (IsDown || rageCinematic) return;
             var away = transform.position - attacker;
-            bool front = transform.position.z > 2.8f;
+            bool front = transform.position.z > 2.8f || transform.position.y < 1f;
+            SetPose(DirectorPose.None, 0f);
             fallDir = front ? new Vector3(away.x >= 0f ? 1f : -1f, 0f, 0f) : new Vector3(0f, 0f, away.z >= 0f ? 1f : -1f);
             downFrom = downTo = transform.position;
             if (front) downTo.x = Mathf.Clamp(downTo.x + fallDir.x * BodyLength, -13.6f, 11.5f) - fallDir.x * BodyLength;
@@ -169,6 +370,8 @@ namespace PlanErfuellt
             if (head != null) head.localEulerAngles = new Vector3(headX, 0f, headZ);
             if (mouth != null) mouth.localScale = new Vector3(1.1f, 3f, 1f);
 
+            SetLids(landed && downT < lieEnd ? lidClosed * 0.6f : lidAngry);
+
             // Die Mütze fliegt im Bogen davon und bleibt liegen, bis er sie wieder aufsetzt
             if (officerCap != null && officerCap.parent != head)
             {
@@ -229,6 +432,7 @@ namespace PlanErfuellt
         public void StartRageCinematic()
         {
             StopDown();
+            SetPose(DirectorPose.None, 0f);
             rageCinematic = true;
             speakTimer = 10f;
             if (player == null)
@@ -245,7 +449,7 @@ namespace PlanErfuellt
         }
 
         public void Setup(Transform bodyTf, Transform headTf, Transform lArm, Transform rArm, Transform lLeg, Transform rLeg,
-            Transform lBrow, Transform rBrow, Transform mouthTf, GameObject veinGo, ParticleSystem steamPs, Renderer[] skins)
+            Transform lBrow, Transform rBrow, Transform mouthTf, GameObject veinGo, ParticleSystem steamPs, Renderer[] skins, Transform[] eyelids)
         {
             body = bodyTf;
             head = headTf;
@@ -259,6 +463,21 @@ namespace PlanErfuellt
             angerVein = veinGo;
             angerSteam = steamPs;
             skinRenderers = skins;
+            lids = eyelids;
+        }
+
+        /// <summary>Lider: ruhig halb geschlossen, mit der Wut aufgerissen, dazwischen Blinzeln.</summary>
+        void SetLids(float anger01, float dt)
+        {
+            blinkIn -= dt;
+            if (blinkIn < -blinkSec) blinkIn = Random.Range(blinkMin, blinkMax);
+            SetLids(blinkIn < 0f ? lidClosed : Mathf.Lerp(lidCalm, lidAngry, anger01));
+        }
+
+        void SetLids(float deg)
+        {
+            foreach (var l in lids)
+                if (l != null) l.localEulerAngles = new Vector3(deg, 0f, 0f);
         }
 
         void Awake()
@@ -275,6 +494,15 @@ namespace PlanErfuellt
                 capBasePos = officerCap.localPosition;
                 capBaseRot = officerCap.localRotation;
             }
+            if (head != null)
+            {
+                var found = new System.Collections.Generic.List<Transform>();
+                foreach (var t in head.GetComponentsInChildren<Transform>(true))
+                    if (t.name == "Pupil") found.Add(t);
+                pupils = found.ToArray();
+                pupilRest = System.Array.ConvertAll(pupils, p => p.localPosition);
+            }
+            watchX = Spots[0].x;
             transform.position = Spots[0];
         }
 
@@ -285,6 +513,7 @@ namespace PlanErfuellt
         {
             float spoken = AudioService.Instance != null ? AudioService.Instance.SpeechLength(line) : 0f;
             speakTimer = spoken > 0f ? spoken : 4.2f;
+            if (pose == DirectorPose.Nap) SetPose(DirectorPose.None, 0f);
             if (spotIdx == 3) spotIdx = 2;
             var gm = GameManager.Instance;
             float anger01 = gm != null && gm.State != null ? Mathf.Clamp01(gm.State.anger / Mathf.Max(1f, gm.Config.anger.max)) : 0f;
@@ -329,6 +558,7 @@ namespace PlanErfuellt
                     if (skinMat.HasProperty("_BaseColor")) skinMat.SetColor("_BaseColor", SkinFurious);
                     if (skinMat.HasProperty("_EmissionColor")) skinMat.SetColor("_EmissionColor", SkinFurious * (0.55f + 0.25f * Mathf.Sin(rt * 18f)));
                 }
+                SetLids(1f, dt);
                 if (browL != null) browL.localEulerAngles = new Vector3(0f, 0f, -38f);
                 if (browR != null) browR.localEulerAngles = new Vector3(0f, 0f, 38f);
                 if (angerVein != null)
@@ -371,21 +601,44 @@ namespace PlanErfuellt
             gruntTimer -= dt;
             if (gruntTimer <= 0f)
             {
-                if (anger01 >= 0.08f) PlayGrunt(anger01);
+                if (pose == DirectorPose.Nap)
+                {
+                    // Schnarchen: sehr tief und langsam
+                    AudioService.Instance?.PlayAt("director_grunt", transform.position, 0.45f, 0.8f);
+                }
+                else if (anger01 >= 0.08f) PlayGrunt(anger01);
                 float minGap = Mathf.Lerp(15f, 1.7f, Mathf.Pow(anger01, 0.75f));
                 float maxGap = Mathf.Lerp(22f, 3.2f, Mathf.Pow(anger01, 0.75f));
-                gruntTimer = Random.Range(minGap, maxGap);
+                gruntTimer = pose == DirectorPose.Nap ? 3.7f : Random.Range(minGap, maxGap);
             }
 
             var target = Spots[spotIdx];
+            // Vorn am Geländer stellt er sich dorthin, wo er die Station des Spielers sieht
+            if (spotIdx < 2)
+            {
+                if (player != null && Mathf.Abs(Mathf.Clamp(player.position.x, FrontXMin, FrontXMax) - watchX) > FollowDist)
+                    watchX = Mathf.Clamp(player.position.x, FrontXMin, FrontXMax);
+                target.x = watchX;
+            }
             var cur = transform.position;
             var next = NextWaypoint(cur, target);
             var delta = next - cur;
             delta.y = 0f;
             float dist = delta.magnitude;
-            bool walking = dist > 0.14f && furyTimer <= 0f;
+            bool walking = dist > 0.14f && furyTimer <= 0f && pose == DirectorPose.None;
 
-            if (walking)
+            if (guide != null)
+            {
+                walking = furyTimer <= 0f && pose == DirectorPose.None && TickGuide(dt);
+                if (!walking && (lookAt.HasValue || player != null))
+                {
+                    var toP = (lookAt ?? player.position) - transform.position;
+                    toP.y = 0f;
+                    if (toP.sqrMagnitude > 0.01f)
+                        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(toP.normalized), Mathf.Min(1f, dt * 4.5f));
+                }
+            }
+            else if (walking)
             {
                 float speed = Mathf.Lerp(1.6f, 2.9f, anger01);
                 transform.position = cur + delta.normalized * Mathf.Min(dist, speed * dt);
@@ -449,6 +702,7 @@ namespace PlanErfuellt
                 if (skinMat.HasProperty("_BaseColor")) skinMat.SetColor("_BaseColor", c);
                 if (skinMat.HasProperty("_EmissionColor")) skinMat.SetColor("_EmissionColor", c * (anger01 * 0.45f));
             }
+            SetLids(anger01, dt);
             float browDeg = Mathf.Lerp(12f, 34f, anger01);
             if (browL != null) browL.localEulerAngles = new Vector3(0f, 0f, -browDeg);
             if (browR != null) browR.localEulerAngles = new Vector3(0f, 0f, browDeg);
@@ -472,8 +726,12 @@ namespace PlanErfuellt
             if (head != null)
             {
                 float jitter = anger01 > 0.3f ? Mathf.Sin(Time.time * 40f) * (anger01 - 0.3f) * 5.5f : 0f;
-                head.localEulerAngles = new Vector3(14f, jitter, 0f);
+                // Unten in der Halle ist er auf Augenhöhe, oben schaut er herab
+                head.localEulerAngles = new Vector3(transform.position.y < 1f ? 2f : 14f, jitter, 0f);
+                head.localScale = Vector3.one * Mathf.MoveTowards(head.localScale.x, HeadScale, dt * 0.6f);
             }
+            ApplyPose(dt);
+            TrackEyes();
         }
 
         static Vector3 NextWaypoint(Vector3 cur, Vector3 target)

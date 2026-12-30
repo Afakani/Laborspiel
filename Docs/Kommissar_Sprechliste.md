@@ -33,8 +33,10 @@ Mehr ist nicht nötig. Fehlt eine Aufnahme, spricht die KI-Stimme.
 | `director-idle-0-0` | normal | Eine kleine Pause? Na gut. Eine KLEINE. |
 | `director-idle-1-0` | angewidert | Heh! Das ist keine Pause! |
 | `director-idle-1-1` | angewidert | Rumstehen ist Kapitalismus! |
+| `director-idle-1-2` | angewidert | Wer nicht arbeitet, dem fliegt gleich etwas an den Kopf! |
 | `director-idle-2-0` | wütend | STEHEN IST SABOTAGE!!! |
 | `director-idle-2-1` | wütend | BEWEGUNG! SOFORT! |
+| `director-idle-2-2` | wütend | ARBEITEN SIE, ODER ES TUT GLEICH WEH! |
 | `director-met-0-0` | belustigt | Plan erfüllt! Das Lob kassiere ich. |
 | `director-met-0-1` | belustigt | Hervorragend. Ihr Lohn: mehr Arbeit. |
 | `director-met-1-0` | normal | Na also. Geht doch. |
@@ -85,6 +87,45 @@ Mehr ist nicht nötig. Fehlt eine Aufnahme, spricht die KI-Stimme.
 | `director-mutations-bounce-0` | belustigt | Das Tier übertrifft den Plan. Jetzt auch in der Höhe! |
 | `director-mutations-propeller-0` | überrascht | Unser Raumfahrtprogramm! Und billiger als erwartet. |
 | `director-mutations-fart-0` | überrascht | Das war nicht ich! Das war das Tier! |
+| `director-threat-0` | wütend | Arbeiten Sie, Genosse! Sonst komme ich mit dem Stiefel, und zwar ohne Fuß darin! |
+| `director-threat-1` | wütend | Noch eine Pause, und Sie lernen fliegen! Ohne Flugzeug! |
+| `director-threat-2` | wütend | Ich breche Ihnen gleich den Plan über dem Kopf. Er hat vierhundert Seiten! |
+| `director-throwing-0` | wütend | FANGEN SIE DAS! |
+| `director-throwing-1` | wütend | DAS IST FÜR DIE QUOTE! |
+| `director-throwing-2` | wütend | EIN GRUSS VON DER PARTEI! |
+| `director-wish-bigHead-0` | belustigt | Ich will eine Kuh mit Riesenkopf! Sie soll klüger aussehen als mein Stellvertreter. |
+| `director-wish-noSpots-0` | belustigt | Eine Kuh ohne Flecken, bitte! Flecken sind westliche Dekadenz. |
+| `director-wish-colorSpots-0` | belustigt | Ich wünsche eine Kuh mit bunten Flecken. Passend zu meinen Vorhängen! |
+| `director-wish-neckUdder-0` | belustigt | Eine Kuh mit Euter am Hals! Dann muss ich mich beim Melken nicht bücken. |
+| `director-wish-twoHeads-0` | belustigt | Eine Kuh mit zwei Köpfen! Einer frisst, einer lobt mich. |
+| `director-wish-udder-0` | belustigt | Ein Huhn mit Euter! Rührei mit Milch, direkt aus einem Tier! |
+| `director-wish-noBeak-0` | belustigt | Ich will ein Huhn ohne Schnabel. Es widerspricht mir zu oft. |
+| `director-wish-spikes-0` | belustigt | Eine Kuh mit Stacheln! Für meine Schwiegermutter. Als Reittier. |
+| `director-wish-buttHead-0` | belustigt | Eine Kuh mit Kopf am Hintern! Damit sie den Fortschritt von beiden Seiten sieht. |
+| `director-wish-bald-0` | belustigt | Ein nacktes Huhn! Das spart dem Koch die Arbeit. |
+| `director-wish-unicorn-0` | belustigt | Ein Einhorn! Meine Tochter wird sechs. Und ich will auch eins. |
+| `director-wishDone-0` | betrunken | Genau so! Ich habe Tränen in den Augen. Das ist aber die Chemie. |
+| `director-wishDone-1` | betrunken | Wunderschön! Das hänge ich mir ins Büro. Ganz. |
+| `director-wishMissed-0` | angewidert | Nein? Gut. Dann bin ich eben enttäuscht. Wie jeden Tag. |
+| `director-wishMissed-1` | angewidert | Vergessen Sie es. Ich wollte es sowieso nie haben. |
+| `director-tourStart-0` | normal | Ich komme jetzt herunter! Tun Sie so, als würden Sie arbeiten. |
+| `director-tourStart-1` | normal | Kontrollgang! Wer lacht, schält Kartoffeln. |
+| `director-tourClean-0` | normal | Alles sauber. Verdächtig sauber. |
+| `director-tourClean-1` | normal | Hm. Nichts zu meckern. Das ärgert mich. |
+| `director-tourContaminated-0` | angewidert | Was ist das für ein grüner Nebel? Riecht wie die Kantine! |
+| `director-tourBelt-0` | angewidert | Das Band ist gerissen! Haben Sie es wenigstens beleidigt? |
+| `director-tourUnstable-0` | überrascht | Das Tier wackelt! Ich gehe dann mal. Zügig. |
+| `director-tourAt-centrifuge-0` | belustigt | Diese Zentrifuge dreht sich. Gut. Meine Frau wollte so etwas für die Wäsche. |
+| `director-tourAt-pult-0` | belustigt | So viele Knöpfe. Welcher macht Kaffee? |
+| `director-tourAt-mixing-0` | belustigt | Hier wird gemischt? Ich nehme einen doppelten. |
+| `director-moscow-0` | überrascht | Jawohl, Genosse Generalsekretär! Nein, Genosse! Doch, Genosse! Ich stehe schon stramm! |
+| `director-moscow-1` | überrascht | Moskau? Der Plan? Übererfüllt natürlich! Nein, bitte schicken Sie niemanden! |
+| `director-napWoken-0` | überrascht | Ich habe nicht geschlafen! Ich habe mit geschlossenen Augen geplant! |
+| `director-napWoken-1` | überrascht | Wer? Was? Fünfjahresplan! Ich bin wach! |
+| `director-spiceEat-0` | betrunken | Mmh! Dieser Kaviar kribbelt. Ein guter Jahrgang! |
+| `director-spiceEat-1` | betrunken | Köstlich! Ich fühle mich plötzlich so schön. |
+| `director-spiceCaught-0` | wütend | Dieser Kaviar LEUCHTET! Halten Sie mich für eine Kuh? |
+| `director-spiceOver-0` | müde | Warum schauen Sie so? War ich etwa nicht mehr schön? |
 | `ui-tutorial-steps-0-say` | normal | Zuerst das Serum, Genosse. Folgen Sie dem grünen Leuchten. |
 | `ui-tutorial-steps-1-say` | normal | Zeit für dein erstes Testobjekt! Kühe geben Milch. Das ist angewandte Wissenschaft. |
 | `ui-tutorial-steps-2-say` | normal | Tank ins Pult! Ohne Tank sprüht der Injektor nur heiße Luft. |

@@ -38,7 +38,7 @@ namespace PlanErfuellt
         public override bool TryGetScore(Vector2 p, out float score)
         {
             score = float.MaxValue;
-            if (GM == null || State == null || swinging || ctrl.IsDown) return false;
+            if (GM == null || State == null || swinging || ctrl.IsDown || ctrl.OnStairs) return false;
             var dc = DayCycle.Instance;
             if (dc != null && dc.Mode != DayMode.Play) return false;
             if (player == null) player = FindAnyObjectByType<FirstPersonController>();

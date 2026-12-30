@@ -476,6 +476,22 @@ CLASSES = [
         F("float", "echoDelaySec", "Zusatzköpfe antworten nach n s"), F("float", "echoPitch", "Tonhöhe der Antwort"),
         F("float", "actFirstSec", "Nummer: Beginn nach dem Sprühen in s"), F("float", "actOnSec", "Dauer der Nummer in s (16 Schläge)"), F("float", "actOffSec", "Pause bis zur nächsten Nummer in s"), F("float", "actBlendSec", "Übergang in die Nummer und zurück in s"), F("float", "actBeat", "Schläge pro s, passend zur Polka"), F("float", "actKickDeg", "Strampeln der Beine in Grad"), F("float", "actVolume", "Lautstärke der Geräusche"), F("float", "danceTiltCow", "Kasatschok: Kuh richtet sich auf, Grad"), F("float", "danceTiltHen", "Dasselbe beim Huhn"), F("float", "danceYawDeg", "Hin- und Herdrehen in Grad"), F("float", "danceHop", "Hüpfen im Takt in m"), F("float", "breakSpinDeg", "Breakdance: Grad pro s"), F("float", "bounceHeight", "Hüpfball: Sprunghöhe in m"), F("float", "bounceSquash", "Stauchung beim Aufprall"), F("float", "headTop", "Kopfmitte bis Scheitel in m (Breakdance)"), F("float", "bigHeadShift", "Riesenkopf: Kuh rückt je Kopfgröße nach hinten, in m"), F("float", "propLift", "Propeller: Flughöhe in m"), F("float", "propYawDeg", "Propeller: Drehung in Grad pro s"), F("float", "propCueSec", "Propellergeräusch alle n s"), F("float", "rotorDeg", "Drehung der Propellerblätter in Grad pro s"), F("float", "fartEverySec", "Pupsantrieb: alle n s"), F("float", "fartJump", "Pupsantrieb: Sprunghöhe in m"), F("float", "googlySpinDeg", "Kulleraugen: Ausschlag der Pupillen in Grad"),
         F("MutationConfig[]", "items"), F("MutationConfig[]", "creepyItems", "Liste im Gruselmodus")]),
+    ("DirectorWishConfig", "Ein Sonderwunsch des Direktors (D242).", [
+        F("string", "id", "gewünschte Veränderung (mutations)"), F("string", "animal", "cow oder hen"), F("int", "fromPlan", "ab diesem Plan (1 = erster)")]),
+    ("DirectorActsConfig", "Verhalten des Direktors: Wünsche, Würfe, Kontrollgang, Nickerchen, Anruf, Serum im Kaviar (D242).", [
+        F("int", "laterFromPlan", "Nickerchen, Anruf und Serum im Kaviar ab diesem Plan"),
+        F("float", "wishAtSec", "Sekunden nach Schichtbeginn bis zum Sonderwunsch"), F("float", "wishSec", "Zeit für den Wunsch"),
+        F("float", "wishMoney"), F("float", "wishAnger"), F("DirectorWishConfig[]", "wishes"),
+        F("float", "throwFromAnger", "Er wirft ab dieser Wut"), F("float[]", "throwGapSec", "Abstand der Würfe [min, max]"),
+        F("float", "throwWindupSec", "So lange holt er sichtbar aus"), F("float", "throwFlySec"), F("float", "throwArc", "Höhe des Bogens"),
+        F("float", "throwHitRadius"), F("float", "throwRange"),
+        F("float", "stunSec", "Benommen nach einem Treffer"), F("float", "stunFactor", "Lauftempo dabei"), F("float", "stunShake"),
+        F("float", "tourAtSec", "Kontrollgang so viele Sekunden nach Schichtbeginn"), F("float", "tourSpeed"), F("float", "tourStopSec"),
+        F("float", "tourZ", "Weg vor den Stationen (Unity-Z)"), F("string[]", "tourStops", "Stationen, an denen er stehen bleibt"),
+        F("float", "quietEverySec", "Abstand zwischen Nickerchen und Anruf"), F("float", "napMaxAnger"), F("float", "napSec"), F("float", "callSec"),
+        F("float", "laughSec"), F("float", "duckSec"),
+        F("float", "spiceCatchChance", "Chance, dass er das Serum im Kaviar bemerkt"), F("float", "spiceAnger", "Wut, wenn er es bemerkt"),
+        F("float", "spiceSec", "So lange ist er selbst mutiert"), F("float", "spiceHeadScale"), F("float", "spiceVoiceSec", "Abstand seiner Tierlaute")]),
     ("LevelConfig", "Ein Level des Level-Modus (ca. 1 Minute, Ziel statt Uhr).", [
         F("string", "id", "Kurzname, z. B. cow, meat, hen, inspector, ultimate"),
         F("GoodsValues", "goal", "Ziel in Tonnen je Ware (0 = nicht verlangt)"),

@@ -152,7 +152,7 @@ namespace PlanErfuellt
             }
             bool wasIdle = idleTimer > cfg.anger.idleAfterSec;
             idleTimer += dt;
-            if (idleTimer <= cfg.anger.idleAfterSec) return false;
+            if (idleTimer <= cfg.anger.idleAfterSec || s.directorAsleep) return false;
             s.AddAnger(cfg.anger.idlePerSec * dt, cfg);
             return !wasIdle;
         }

@@ -21,6 +21,27 @@ namespace PlanErfuellt.EditorTools
         public static void Build(Transform canvas, int segments)
         {
             BuildTopBar(canvas);
+            BuildWish(canvas);
+        }
+
+        /// <summary>Karte „Wunsch des Direktors“ rechts oben, nur sichtbar, solange einer läuft (D242).</summary>
+        public static void BuildWish(Transform canvas)
+        {
+            var root = Rect(canvas, "WishHud", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-24f, -104f), new Vector2(470f, 84f));
+            var card = Rect(root, "Card", Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            var img = card.gameObject.AddComponent<Image>();
+            img.color = Panel;
+            img.raycastTarget = false;
+            var accent = Rect(card, "Accent", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(6f, 0f)).gameObject.AddComponent<Image>();
+            accent.color = Red;
+            accent.raycastTarget = false;
+            var label = Text(card, "Label", 22, Cream, new Vector2(24f, 0f), new Vector2(340f, 72f), TextAlignmentOptions.Left, UiFonts.Body, new Vector2(0f, 0.5f));
+            var clock = Text(card, "Clock", 26, Gold, new Vector2(-20f, 0f), new Vector2(90f, 46f), TextAlignmentOptions.Right, UiFonts.Mono, new Vector2(1f, 0.5f));
+            var so = new SerializedObject(root.gameObject.AddComponent<WishHud>());
+            so.FindProperty("card").objectReferenceValue = card.gameObject;
+            so.FindProperty("label").objectReferenceValue = label;
+            so.FindProperty("clock").objectReferenceValue = clock;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static void BuildTopBar(Transform canvas)

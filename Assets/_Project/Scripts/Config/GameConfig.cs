@@ -57,6 +57,7 @@ namespace PlanErfuellt
         public SettingsConfig settings = new SettingsConfig();
         public TutorialConfig tutorial = new TutorialConfig();
         public SideRoomsConfig sideRooms = new SideRoomsConfig();
+        public DirectorActsConfig directorActs = new DirectorActsConfig();
         public OrderHelpConfig orderHelp = new OrderHelpConfig();
         public LevelsConfig levels = new LevelsConfig();
 

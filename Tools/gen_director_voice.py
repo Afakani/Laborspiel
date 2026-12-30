@@ -25,6 +25,9 @@ MOODS = {
     'director-ult': 'überrascht', 'director-stop': 'müde', 'director-passed': 'flüsternd', 'director-fun': 'überrascht',
     'director-caviar': 'betrunken', 'director-mutations': 'überrascht', 'director-mutations-arms': 'belustigt', 'director-mutations-breakdance': 'wütend', 'director-mutations-bounce': 'belustigt', 'director-mutations-kasatschok': 'betrunken', 'director-mutations-long': 'belustigt', 'director-deskThanks': 'betrunken', 'director-deskShout': 'wütend', 'director-record': 'belustigt',
     'director-gramophone': 'betrunken', 'director-collapse': 'angewidert', 'siberia-mine-director': 'belustigt', 'siberia-director': 'überrascht',
+    'director-threat': 'wütend', 'director-throwing': 'wütend', 'director-idle-2': 'wütend', 'director-wish': 'belustigt', 'director-wishDone': 'betrunken', 'director-wishMissed': 'angewidert',
+    'director-tourUnstable': 'überrascht', 'director-tourContaminated': 'angewidert', 'director-tourBelt': 'angewidert', 'director-tourAt': 'belustigt',
+    'director-moscow': 'überrascht', 'director-napWoken': 'überrascht', 'director-spiceEat': 'betrunken', 'director-spiceCaught': 'wütend', 'director-spiceOver': 'müde',
     'ui-wardrobe': 'belustigt', 'ui-intro-lines-3': 'angewidert',
 }
 # (Halbton-Faktor, Tempo, Verzerrung) je Stimmung
