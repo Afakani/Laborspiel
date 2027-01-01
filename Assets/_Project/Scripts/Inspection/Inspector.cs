@@ -44,6 +44,11 @@ namespace PlanErfuellt
         Vector3 monocleRest;
         Transform player, director;
         float phase, drinkK, loupeK, leanK;
+        // Wettsalutieren (D246)
+        Transform cap;
+        Vector3 capRest;
+        Quaternion capRestRot;
+        int saluteStamps, saluteScore = -1;
         bool shownBoss, visible;
         Camera cam;
 
@@ -79,6 +84,12 @@ namespace PlanErfuellt
         void Awake()
         {
             monocleRest = monocle.localPosition;
+            cap = head.Find("Cap");
+            if (cap != null)
+            {
+                capRest = cap.localPosition;
+                capRestRot = cap.localRotation;
+            }
             var fps = FindAnyObjectByType<FirstPersonController>();
             if (fps != null) player = fps.transform;
             var boss = FindAnyObjectByType<UpperDirectorController>();
@@ -174,25 +185,36 @@ namespace PlanErfuellt
             drinkK = Mathf.MoveTowards(drinkK, ins.Drinking || act == InspectorAct.Seize && actTime > 1.6f ? 1f : 0f, dt * 3f);
             // Vor der Kammer hebt er die Lupe ans Auge: Arm anheben, dann auf den angewinkelten Arm wechseln
             // Im Verhör betrachtet er damit den Spieler, beim Wettsalutieren liegt die Hand ohne Lupe an der Mütze
-            bool saluting = acting && act == InspectorAct.Quarrel;
+            bool saluting = acting && act == InspectorAct.Quarrel && actTime < cfg.inspectorActs.quarrelSec;
+            float beats = SaluteShow.Beats(actTime, true);
+            float hand = saluting ? SaluteShow.Hand(beats) : 0f, knee = saluting ? SaluteShow.Knee(beats) : 0f, hit = saluting ? SaluteShow.Impact(beats) : 0f;
             bool nearChamber = Mathf.Abs(ins.x - cfg.layout.chamber.x) < cfg.inspection.range;
             bool spying = !ins.Drinking && (acting ? act == InspectorAct.Ask || act == InspectorAct.React : nearChamber);
             loupeK = Mathf.MoveTowards(loupeK, spying ? 1f : 0f, dt * 2f);
             armR.localRotation = Quaternion.Euler(swing * 0.7f * (1f - loupeK) - Mathf.Max(drinkArmDeg * drinkK, loupeArmDeg * loupeK), 0f, 0f);
+            if (saluting)
+            {
+                // Der Arm holt seitlich weit aus, das Knie geht hoch wie beim Stechschritt
+                armR.localRotation = Quaternion.Euler(0f, 0f, hand * 150f);
+                legR.localRotation = Quaternion.Euler(-80f * knee, 0f, 0f);
+                armL.localRotation = Quaternion.Euler(35f * knee, 0f, 0f);
+            }
             bottle.SetActive(drinkK > 0.05f);
             if (loupe != null) loupe.SetActive(drinkK <= 0.05f);
-            bool atEye = (spying && loupeK > 0.6f || saluting && UpperDirectorController.SaluteBeat(actTime) < 0f) && spyArm != null;
+            bool atEye = (spying && loupeK > 0.6f || saluting && hand > 0.85f) && spyArm != null;
             spyLoupe.SetActive(!saluting);
             if (spyArm != null) spyArm.SetActive(atEye);
             armR.gameObject.SetActive(!atEye);
             float sway = ins.Drinking ? Mathf.Sin(t * c.swayFreq) * c.swayDeg : 0f;
             // Schnüffeln: weit vorgebeugt; Verhör: er rückt einem langsam auf die Pelle
-            float lean = !acting ? 0f : act == InspectorAct.Sniff ? 14f + Mathf.Sin(actTime * 13f) * 3f : act == InspectorAct.Ask ? Mathf.Min(9f, actTime * 2f) : 0f;
-            leanK = Mathf.MoveTowards(leanK, lean, dt * 40f);
+            float lean = !acting ? 0f : act == InspectorAct.Sniff ? 14f + Mathf.Sin(actTime * 13f) * 3f : act == InspectorAct.Ask ? Mathf.Min(9f, actTime * 2f) : saluting ? knee * 6f - hand * 9f : 0f;
+            leanK = Mathf.MoveTowards(leanK, lean, dt * (saluting ? 150f : 40f));
             figure.localRotation = Quaternion.Euler(leanK, 0f, sway);
             if (dt > 0f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(Facing(acting, cfg)), Mathf.Min(1f, dt * 5f));
             TickProps(ins, cfg.inspectorActs, dt);
-            figure.localPosition = new Vector3(0f, walking ? Mathf.Abs(Mathf.Sin(phase)) * bobHeight : 0f, 0f);
+            figure.localPosition = new Vector3(0f, walking ? Mathf.Abs(Mathf.Sin(phase)) * bobHeight : knee * 0.13f, 0f);
+            figure.localScale = new Vector3(1f + hit * 0.1f, 1f - hit * 0.13f, 1f + hit * 0.1f);
+            TickSalute(saluting, beats, gm);
 
             // Kopf zur Kammer drehen, wenn sie in Reichweite ist
             float nod = !acting ? 0f : act == InspectorAct.Quarrel ? -18f : act == InspectorAct.Read ? 22f : act == InspectorAct.Sniff ? Mathf.Sin(actTime * 13f) * 9f : act == InspectorAct.Monocle ? 24f : 0f;
@@ -236,6 +258,35 @@ namespace PlanErfuellt
             return d.sqrMagnitude > 0.01f ? d : Vector3.left;
         }
 
+        /// <summary>Hüpfende Mütze, Aufstampfen und der Punktestand auf dem Schild.</summary>
+        void TickSalute(bool saluting, float beats, GameManager gm)
+        {
+            if (cap != null)
+            {
+                cap.localPosition = capRest + Vector3.up * (saluting ? SaluteShow.CapHop(beats) : 0f);
+                cap.localRotation = saluting ? Quaternion.Euler(0f, SaluteShow.CapSpin(beats), 0f) * capRestRot : capRestRot;
+            }
+            if (!saluting)
+            {
+                // Das Ergebnis bleibt stehen, bis er weitergeht
+                if (saluteScore >= 0 && act != InspectorAct.Quarrel) sign.text = SignText(gm);
+                if (act != InspectorAct.Quarrel) saluteScore = -1;
+                saluteStamps = 0;
+                return;
+            }
+            if (SaluteShow.Stamps(beats) > saluteStamps)
+            {
+                saluteStamps = SaluteShow.Stamps(beats);
+                AudioService.Instance?.PlayAt("stasi_boot", transform.position, 1.15f, 0.9f);
+            }
+            int mine = SaluteShow.Count(beats), his = SaluteShow.Count(SaluteShow.Beats(actTime, false));
+            if (mine + his == saluteScore) return;
+            saluteScore = mine + his;
+            sign.text = gm.Texts.Format("ui.signs.salute", ("a", mine), ("b", his));
+        }
+
+        string SignText(GameManager gm) => gm.Texts.Get(shownBoss ? "ui.signs.inspectorBoss" : "ui.signs.inspector");
+
         /// <summary>Monokel am Kettchen und die wachsende Mängelliste.</summary>
         void TickProps(Inspection ins, InspectorActsConfig c, float dt)
         {
@@ -264,7 +315,8 @@ namespace PlanErfuellt
             shownBoss = boss;
             float scale = boss ? gm.Config.inspector.bossScale : 1f;
             transform.localScale = Vector3.one * scale;
-            sign.text = gm.Texts.Get(boss ? "ui.signs.inspectorBoss" : "ui.signs.inspector");
+            saluteScore = -1;
+            sign.text = SignText(gm);
             signPlate.GetPropertyBlock(mpb);
             mpb.SetColor(BaseColorId, boss ? bossSignColor : signColor);
             signPlate.SetPropertyBlock(mpb);

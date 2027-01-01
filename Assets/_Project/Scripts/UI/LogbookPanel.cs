@@ -19,6 +19,10 @@ namespace PlanErfuellt
         [SerializeField] RectTransform content;
         [SerializeField] LogbookCard cardTemplate;
         [SerializeField] TMP_Text sectionTemplate;
+        [SerializeField] GameObject listView;
+        [SerializeField] AlbumView album;
+        [SerializeField] Button albumButton;
+        [SerializeField] TMP_Text albumLabel;
         [SerializeField] Color proColor = new Color(0.16f, 0.45f, 0.15f);
         [SerializeField] Color conColor = new Color(0.62f, 0.12f, 0.1f);
 
@@ -31,6 +35,7 @@ namespace PlanErfuellt
             cardTemplate.gameObject.SetActive(false);
             sectionTemplate.gameObject.SetActive(false);
             closeButton.onClick.AddListener(Close);
+            albumButton.onClick.AddListener(() => ShowPage(!album.gameObject.activeSelf));
         }
 
         protected override void Update()
@@ -45,6 +50,35 @@ namespace PlanErfuellt
         }
 
         protected override void OnOpened()
+        {
+            // Sind nur Mutationen neu, gleich das Album aufschlagen (D248)
+            bool other = false, mutation = false;
+            foreach (var k in GM.State.logbookNew)
+            {
+                if (k.StartsWith("M:")) mutation = true;
+                else other = true;
+            }
+            ShowPage(mutation && !other);
+        }
+
+        /// <summary>Zwischen Rezepten und Mutationsalbum umschalten (D248).</summary>
+        void ShowPage(bool showAlbum)
+        {
+            album.gameObject.SetActive(showAlbum);
+            listView.SetActive(!showAlbum);
+            int n = AlbumLogic.Found(GM.State, GM.Config, GameSettings.Creepy), max = AlbumLogic.Items(GM.Config, GameSettings.Creepy).Length;
+            albumLabel.text = showAlbum ? GM.Texts.Get("ui.album.tabBack") : GM.Texts.Format("ui.album.tab", ("n", n), ("max", max));
+            if (showAlbum)
+            {
+                title.text = GM.Texts.Format("ui.album.title", ("n", n), ("max", max));
+                intro.text = GM.Texts.Format("ui.album.intro", ("sum", GM.Texts.Format("ui.common.money", ("n", GM.Config.album.foundBonus))));
+                closeLabel.text = GM.Texts.Get("ui.logbook.close");
+                album.Fill(GM.State, GM.Config, GM.Texts, GameSettings.Creepy);
+            }
+            else ListHeader();
+        }
+
+        void ListHeader()
         {
             var t = GM.Texts;
             var s = GM.State;
@@ -73,6 +107,13 @@ namespace PlanErfuellt
             closeLabel.text = t.Get("ui.logbook.close");
         }
 
+        /// <summary>Beim Schließen gilt alles als gelesen.</summary>
+        protected override void OnClosed()
+        {
+            if (GM != null && GM.State != null) GM.State.logbookNew.Clear();
+            shownKey = null;
+        }
+
         public override void Refresh(bool force)
         {
             var gm = GM;
@@ -88,19 +129,38 @@ namespace PlanErfuellt
             bool anyCombo = entries.Exists(e => e.section == LogbookSection.Combo);
             if (!anyCombo) Section(t.Get("ui.logbook.empty"), false);
             var current = LogbookSection.Combo;
+            // Neues zuerst, mit Stempel (D247)
+            var fresh = entries.FindAll(e => e.isNew);
+            if (fresh.Count > 0)
+            {
+                Section(t.Get("ui.logbook.fresh"));
+                var stamps = t.GetList("ui.logbook.stamps");
+                for (int i = 0; i < fresh.Count; i++)
+                {
+                    AddCard(fresh[i], gm.Config).Stamp(stamps[(fresh[i].title.Length + i) % stamps.Count], 0.25f + i * 0.35f);
+                }
+                if (entries.Exists(e => e.section == LogbookSection.Combo && !e.isNew)) Section(t.Get("ui.logbook.known"));
+            }
             foreach (var e in entries)
             {
+                if (e.isNew) continue;
                 if (e.section != current)
                 {
                     current = e.section;
                     Section(t.Get(current == LogbookSection.Secret ? "ui.logbook.secretFile" : current == LogbookSection.Curiosity ? "ui.logbook.curiosities" : "ui.logbook.records"));
                 }
-                var card = Instantiate(cardTemplate, content);
-                card.gameObject.SetActive(true);
-                card.Fill(e, Lists(e), gm.Config);
-                spawned.Add(card.gameObject);
+                AddCard(e, gm.Config);
             }
             LayoutRebuilder.ForceRebuildLayoutImmediate(content);
+        }
+
+        LogbookCard AddCard(LogbookEntry e, GameConfig cfg)
+        {
+            var card = Instantiate(cardTemplate, content);
+            card.gameObject.SetActive(true);
+            card.Fill(e, Lists(e), cfg);
+            spawned.Add(card.gameObject);
+            return card;
         }
 
         static string RecordsKey(GameState s)

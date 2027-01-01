@@ -887,7 +887,13 @@
       "spiceCaught": "Er hat das Serum bemerkt! Wut +{n}.",
       "askGood": "Gute Antwort: Verdacht −{n}",
       "askHonest": "Zu ehrlich: Verdacht +{n}",
-      "seized": "Der Kommissar hat an deinem Serum genippt. Es fehlt nichts."
+      "seized": "Der Kommissar hat an deinem Serum genippt. Es fehlt nichts.",
+      "quarrel": "Wettsalutieren! Direktor oben, Kommissar unten. So lange prüft er nichts.",
+      "albumNew": "Neu im Album ({n}/{max}): {list}. Prämie {sum}!",
+      "albumNewFree": "Neu im Album ({n}/{max}): {list}",
+      "upgradeBought": "{name} aufgebaut. Der Direktor nimmt das Lob entgegen.",
+      "fameNew": "{name} kommt auf die Ehrentafel. Platz {n}!",
+      "upgradeOwned": "{name} steht schon"
     },
     "errors": {
       "chamberBusy": "Die Kammer ist belegt.",
@@ -1089,7 +1095,18 @@
       "recordMeat": "Meistes Fleisch aus einem Tier: {n} t",
       "recordDayM": "Milch an einem Tag: {n} t",
       "recordDayE": "Eier an einem Tag: {n} t",
-      "recordDayF": "Fleisch an einem Tag: {n} t"
+      "recordDayF": "Fleisch an einem Tag: {n} t",
+      "slot": "LOGBUCH",
+      "slotNew": "{n} × NEU",
+      "fresh": "Frisch aus der Kammer",
+      "known": "Bekannte Mischungen",
+      "stamps": [
+        "GENEHMIGT\nungern",
+        "GEPRÜFT\nTier nicht gefragt",
+        "STRENG GEHEIM\nbitte weitersagen",
+        "IDEE DES DIREKTORS\nangeblich",
+        "WISSENSCHAFT\noder so ähnlich"
+      ]
     },
     "records": {
       "rate": "Ertrag {n} t/s",
@@ -1297,7 +1314,8 @@
       "mineTrend": "TENDENZ: FRIERT",
       "mineTicket": "RÜCKFAHRKARTEN: AUSVERKAUFT",
       "mineTemp": "−48 °C · HITZEFREI: NEIN",
-      "minePredecessor": "IHR VORGÄNGER"
+      "minePredecessor": "IHR VORGÄNGER",
+      "salute": "SALUT {a}:{b}"
     },
     "names": {
       "pult": "Pult",
@@ -1574,6 +1592,127 @@
     "interrogation": {
       "title": "VERHÖR",
       "silent": "Keine Antwort zählt als lahme Ausrede."
+    },
+    "album": {
+      "tab": "Mutationsalbum {n}/{max}",
+      "tabBack": "Zurück zu den Rezepten",
+      "title": "Mutationsalbum · {n} von {max} entdeckt",
+      "intro": "Jede neue Mutation bringt {sum} Fundprämie. Schwarze Felder fehlen noch. Der Hinweis verrät, womit du es versuchen solltest.",
+      "unknown": "???",
+      "surprise": "Zufallsfund, einfach weitersprühen",
+      "hint": "{animal}: {list}",
+      "dose": "{name} ab {n}",
+      "both": "Kuh oder Huhn",
+      "cow": "Kuh",
+      "hen": "Huhn",
+      "stamp": "NEU",
+      "lines": {
+        "googly": "Schaut in zwei Richtungen. Beide linientreu.",
+        "tongue": "Leckt die Stiefel der Partei. Ungefragt.",
+        "kasatschok": "Tanzt für den Plan. Und gegen die Schwerkraft.",
+        "breakdance": "Westlicher Tanz. Wir haben ihn zuerst erfunden.",
+        "bounce": "Der Ertrag springt. Das Tier auch.",
+        "propeller": "Unsere Luftwaffe. Gibt sogar Milch.",
+        "fart": "Antrieb ohne Benzin. Fenster bitte öffnen.",
+        "bigHead": "Viel Kopf, kein eigener Gedanke. Vorbildlich.",
+        "long": "Passt in zwei Statistiken gleichzeitig.",
+        "twoHeads": "Doppelte Zustimmung bei jeder Abstimmung.",
+        "hydra": "Ein Drei-Kopf-Ausschuss. Kommt zu keinem Ergebnis.",
+        "neckUdder": "Melken im Stehen. Der Rücken dankt.",
+        "udder": "Ein Huhn mit Milch. Der Bauer weint.",
+        "backUdder": "Milch läuft jetzt auch bergab.",
+        "cowLegs": "Tritt fester zu als der Direktor.",
+        "buttHead": "Zeigt der Kontrolle immer das richtige Gesicht.",
+        "udderAll": "Wo ein Wille ist, ist jetzt auch ein Euter.",
+        "cowHead": "Muht beim Eierlegen. Akte geschlossen.",
+        "noSpots": "Flecken wurden zur Verstaatlichung eingezogen.",
+        "noBeak": "Kann nicht mehr meckern. Ideale Arbeiterin.",
+        "grin": "Lächelt immer. Verdächtig.",
+        "spikes": "Schutz vor Streicheln und anderen Schwächen.",
+        "colorSpots": "Bunt ohne Genehmigung. Wird nachgereicht.",
+        "bald": "Die Partei nahm das Fell. Vorübergehend.",
+        "rainbow": "Offiziell ist es rot.",
+        "unicorn": "Gibt es nicht. Steht trotzdem im Plan.",
+        "horns": "Nimmt den Kampf gegen den Klassenfeind selbst auf.",
+        "arms": "Übererfüllt die Norm im Bankdrücken.",
+        "director": "Bekommt ab sofort doppelte Wodkaration.",
+        "wrongVoice": "Spricht fließend das andere Tier.",
+        "spiderLegs": "Acht Beine, acht Paar Gummistiefel. Lieferzeit elf Jahre.",
+        "bellyEyes": "Sieht endlich, was es frisst.",
+        "wings": "Republikflucht wird geprüft.",
+        "henHeads": "Eine Hühnerversammlung. Tagesordnung: Gack.",
+        "thirdEye": "Sieht den nächsten Fünfjahresplan. Weint.",
+        "beak": "Pickt Gras. Findet es auch komisch.",
+        "noHorns": "Entwaffnet. Aus Sicherheitsgründen.",
+        "backLegs": "Läuft auch nach dem Umfallen weiter.",
+        "bellyBeak": "Isst ohne Umweg.",
+        "bigBeak": "Meldet Verstöße jetzt über drei Straßen.",
+        "spots": "Tarnt sich als Kuh. Die Kontrolle fiel drauf rein.",
+        "tinyHead": "Kaum noch Platz für Zweifel.",
+        "bellyMouth": "Zwei Mäuler, eine Essensmarke.",
+        "spiderLegsDark": "Der Stallbursche hat gekündigt. Schriftlich. Aus Finnland.",
+        "manyEyes": "Staatssicherheit, jetzt auch in der Kuh.",
+        "tentacles": "Umarmt gern. Bitte nicht zurück.",
+        "brain": "Denkt laut. Wird beobachtet.",
+        "cyclops": "Drückt dauerhaft ein Auge zu."
+      }
+    },
+    "upgrades": {
+      "tab": "Maschinen",
+      "tabBack": "Zur Bestellung",
+      "title": "Maschinen aus Volkseigentum",
+      "info": "Einmal bezahlen, sofort aufgebaut. Steht in der Halle hinter dem Förderband.",
+      "buy": "{sum}",
+      "owned": "Steht",
+      "locked": "ab Plan {n}",
+      "cash": "Kasse {cash}",
+      "sign": "HIER STEHT BALD\n{name}\n<size=70%>{sum}, sagt die Partei</size>",
+      "signLocked": "HIER STEHT BALD\n{name}\n<size=70%>seit 11 Jahren</size>",
+      "desc": {
+        "pump": "+{n} t Milch pro Sekunde, solange eine Kuh in der Kammer steht",
+        "layer": "+{n} t Eier pro Sekunde, solange ein Huhn in der Kammer steht",
+        "spray": "sprüht alle {n} s dein letztes Serum nach, wenn noch eins da und es sicher ist",
+        "cool": "großer Kühlkasten, das Tier überhitzt nicht mehr so schnell",
+        "doc": "gibt dem Tier bei einer Krise von selbst Gegenmittel aus dem Lager"
+      }
+    },
+    "preview": {
+      "title": "PROGRAMMVORSCHAU",
+      "newEggs": "Morgen neu: Hühner und Eier",
+      "newMeat": "Morgen neu: Der Plan verlangt Fleisch",
+      "newMachine": "Neu am Terminal: {name}",
+      "newCryo": "Morgen neu: die Kryokammer",
+      "saving": "Noch {sum} bis: {name}",
+      "afford": "Dein Geld reicht für: {name}",
+      "allOwned": "Alle Maschinen stehen. Der Direktor sagt, das war er.",
+      "album": "Album: {n} von {max} Mutationen. Eine fehlt immer.",
+      "albumFull": "Album voll. Die Natur ergibt sich."
+    },
+    "fame": {
+      "title": "EHRENTAFEL",
+      "sub": "Helden der Zucht, leicht undicht",
+      "empty": "NOCH FREI\n<size=75%>Bewerbung per Mutation</size>",
+      "plate": "{name}\n<size=75%>{n} Mutationen · Tag {day}</size>",
+      "cowNames": [
+        "Genossin Elsa",
+        "Berta die Breite",
+        "Oberkuh Olga",
+        "Muhtter Heimat",
+        "Kuhdrun",
+        "Rosa Luxemkuh",
+        "Kuhnigunde",
+        "Tante Trude"
+      ],
+      "henNames": [
+        "Eierlotte",
+        "Genossin Gack",
+        "Hennriette",
+        "Oberst Gockel",
+        "Federica",
+        "Legolga",
+        "Kikerike",
+        "Pickasso"
+      ]
     }
   },
   "radio": {

@@ -260,6 +260,29 @@ namespace PlanErfuellt.EditorTools
 
             var view = hudRoot.AddComponent<InventoryBarView>();
             view.Setup(bar.gameObject, frames, swatches, labels, clipFrame);
+            AddLogbookSlot(bar);
+        }
+
+        /// <summary>Feld LOGBUCH [L] rechts neben dem Checkboard, die Leiste wächst mit und bleibt mittig (D247).</summary>
+        public static void AddLogbookSlot(RectTransform bar)
+        {
+            const float gap = 14f;
+            var clip = (RectTransform)bar.Find("CheckboardSlot");
+            float step = clip.sizeDelta.x + gap;
+            var slot = (RectTransform)Object.Instantiate(clip.gameObject, bar).transform;
+            slot.name = "LogbookSlot";
+            slot.anchoredPosition = clip.anchoredPosition + Vector2.right * step;
+            bar.sizeDelta += Vector2.right * step;
+            foreach (RectTransform child in bar)
+                if (child.anchorMin.x == 0.5f && child.anchorMax.x == 0.5f) child.anchoredPosition += Vector2.left * (step * 0.5f);
+            var name = slot.Find("Inner/Name").GetComponent<TMP_Text>();
+            name.text = "LOGBUCH";
+            slot.Find("Inner/Key").GetComponent<TMP_Text>().text = "[L]";
+            var badge = Img("New", slot, Vector2.one, Vector2.one, new Vector2(-14f, 4f), new Vector2(96f, 32f), new Color(0.78f, 0.12f, 0.09f));
+            badge.rectTransform.localEulerAngles = new Vector3(0f, 0f, -8f);
+            var badgeText = Text("Title", badge.rectTransform, "", 19, Cream, Vector2.zero, new Vector2(92f, 28f));
+            badge.gameObject.SetActive(false);
+            slot.gameObject.AddComponent<LogbookSlot>().Setup(slot.GetComponent<Image>(), name, badge.rectTransform, badgeText);
         }
 
         static TextMeshProUGUI Text(string name, Transform parent, string text, float size, Color color, Vector2 pos, Vector2 box)

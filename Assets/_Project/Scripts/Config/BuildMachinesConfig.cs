@@ -15,6 +15,10 @@ namespace PlanErfuellt
         public float autoSprayRetrySec;
         /// <summary>Auto-Sprüher: Meldung „kein Serum“ höchstens so oft</summary>
         public float autoSprayWarnGapSec;
+        /// <summary>Höhenabstand der Rohre untereinander</summary>
+        public float pipeStep;
+        /// <summary>Rohrstrecke an der Vorderwand (Prototyp-z)</summary>
+        public float pipeZ;
         /// <summary>Höhe der Rohre zur Kammer</summary>
         public float pipeY;
         /// <summary>Rohrende vor dem Kammerrand</summary>

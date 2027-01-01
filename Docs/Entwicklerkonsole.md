@@ -19,7 +19,7 @@ Mit **F12** öffnen und schließen (auch Esc). Nur im Editor und in Entwicklungs
 | `kommissar wodka` | Wodka anbieten (Flasche gibt es dazu) |
 | `kommissar bestanden` | Kontrolle sofort bestehen |
 | `kommissar skandal` | Verdacht voll, Spielende |
-| `kommissar streit` | Wettsalutieren mit dem Direktor |
+| `kommissar streit` | Wettsalutieren mit dem Direktor (er geht erst an seinen Platz, das dauert ein paar Sekunden) |
 | `kommissar schnueffeln` | schnüffelt vor der Kammer |
 | `kommissar monokel` | Monokel fällt herunter |
 | `kommissar trinken` | beschlagnahmt ein Serum und mutiert |

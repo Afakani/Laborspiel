@@ -38,6 +38,23 @@ namespace PlanErfuellt.Tests
         }
 
         [Test]
+        public void SaluteContestAlternatesAndTheDirectorWinsByOne()
+        {
+            float end = cfg.inspectorActs.quarrelSec - 0.01f;
+            Assert.AreEqual(1, SaluteShow.Count(SaluteShow.Beats(0f, false)));
+            Assert.AreEqual(0, SaluteShow.Count(SaluteShow.Beats(0f, true)));
+            int a = SaluteShow.Count(SaluteShow.Beats(end, false)), b = SaluteShow.Count(SaluteShow.Beats(end, true));
+            Assert.AreEqual(b + 1, a);
+            Assert.Greater(b, 5);
+            Assert.AreEqual(1f, SaluteShow.Hand(2.3f), 0.01f);
+            Assert.AreEqual(0f, SaluteShow.Hand(2.8f), 0.01f);
+            Assert.Greater(SaluteShow.Knee(2.76f), 0.95f);
+            Assert.AreEqual(2, SaluteShow.Stamps(2.89f));
+            Assert.AreEqual(3, SaluteShow.Stamps(2.91f));
+            Assert.Greater(SaluteShow.CapHop(7.75f), SaluteShow.CapHop(1.75f));
+        }
+
+        [Test]
         public void QuestionsFitTheSituation()
         {
             var s = State();

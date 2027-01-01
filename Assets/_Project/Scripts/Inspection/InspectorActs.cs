@@ -24,7 +24,9 @@ namespace PlanErfuellt
         Inspection visit;
         bool carried, saidAgain, quarrelPlanned, quarreled, sniffed, monocled, asked, seized, read;
         int noted, step;
-        float actTime, inHall;
+        float actTime, inHall, forceQuarrel;
+        // Scheinwerfer auf beide beim Wettsalutieren (D246)
+        Light[] spots;
         readonly List<string> reading = new List<string>();
 
         GameManager GM => GameManager.Instance;
@@ -69,12 +71,55 @@ namespace PlanErfuellt
             bool atChamber = Mathf.Abs(ins.x - cx) < GM.Config.inspection.range, atMixing = Mathf.Abs(ins.x - mx) < 1f;
             if (atChamber || atMixing) TakeNotes(ins, atMixing);
 
-            if (quarrelPlanned && !quarreled && ins.x < C.quarrelX && !atChamber && ins.x > cx) Quarrel(ins);
+            // Der Direktor geht rechtzeitig dorthin, wo ihn die Kammer nicht verdeckt
+            bool beforeChamber = !atChamber && ins.x > cx;
+            if (quarrelPlanned && !quarreled && beforeChamber && boss != null) boss.Summon(C.quarrelX);
+            if (forceQuarrel > 0f)
+            {
+                forceQuarrel -= dt;
+                ins.busy = Mathf.Max(ins.busy, 0.1f);
+                if (boss.InPlace || forceQuarrel <= 0f) Quarrel(ins);
+                return;
+            }
+            // Kurz vor der Kammer salutieren sie auch, wenn er noch unterwegs ist
+            if (quarrelPlanned && !quarreled && beforeChamber && ins.x < C.quarrelX && boss != null && (boss.InPlace || ins.x < cx + GM.Config.inspection.range + 0.6f)) Quarrel(ins);
             else if (atChamber && !monocled && MutationLogic.ActOf(Visible ?? Nobody, GM.Config.mutations) == AnimalAct.Fart) Begin(ins, InspectorAct.Monocle);
             else if (atChamber && !sniffed && S.contaminated) Begin(ins, InspectorAct.Sniff);
             else if (!asked && ins.x < C.askFromX && ins.x > C.askToX && PlayerNear()) Ask(ins, null);
             else if (!seized && ins.x <= mx && atMixing && !S.rackHidden && S.serums.Count > 0 && S.inspectorMutation == null) Begin(ins, InspectorAct.Seize);
             else if (!read && ins.x < C.readX) Begin(ins, InspectorAct.Read);
+        }
+
+        void LateUpdate()
+        {
+            bool on = GM != null && S?.inspection != null && S.inspection.act == InspectorAct.Quarrel && director != null;
+            if (spots == null)
+            {
+                if (!on) return;
+                spots = new[] { MakeSpot(), MakeSpot() };
+            }
+            for (int i = 0; i < spots.Length; i++)
+            {
+                if (spots[i].enabled != on) spots[i].enabled = on;
+                if (!on) continue;
+                var who = i == 0 ? transform.position : boss.transform.position;
+                spots[i].transform.position = who + new Vector3(0f, 4.2f, i == 0 ? 1.6f : -2.4f);
+                spots[i].transform.LookAt(who + Vector3.up * 1.1f);
+            }
+        }
+
+        Light MakeSpot()
+        {
+            var l = new GameObject("SaluteSpot").AddComponent<Light>();
+            l.transform.SetParent(transform.parent, false);
+            l.type = LightType.Spot;
+            l.spotAngle = 38f;
+            l.innerSpotAngle = 30f;
+            l.range = 9f;
+            l.intensity = 32f;
+            l.color = new Color(1f, 0.93f, 0.75f);
+            l.shadows = LightShadows.None;
+            return l;
         }
 
         /// <summary>In diesem Bild wurde mit einer Zahlentaste geantwortet, sie wählt dann keinen Inventarplatz.</summary>
@@ -95,6 +140,7 @@ namespace PlanErfuellt
             saidAgain = quarreled = sniffed = monocled = asked = seized = read = false;
             quarrelPlanned = Random.value < C.quarrelChance;
             noted = 0;
+            forceQuarrel = 0f;
             inHall = 0f;
         }
 
@@ -129,6 +175,8 @@ namespace PlanErfuellt
                     quarreled = true;
                     InspectorActLogic.Begin(ins, act, C.quarrelSec);
                     Say("inspector.quarrel");
+                    GM.Toast("ui.toasts.quarrel", ToastKind.Info);
+                    Audio?.Play("fanfare", 1.15f, 0.6f);
                     break;
                 case InspectorAct.Sniff:
                     sniffed = true;
@@ -297,8 +345,17 @@ namespace PlanErfuellt
             ins.act = InspectorAct.None;
             ins.busy = ins.pause = 0f;
             ins.question = null;
-            if (act == InspectorAct.Quarrel) Quarrel(ins);
-            else if (act == InspectorAct.Ask) Ask(ins, question);
+            if (act == InspectorAct.Quarrel)
+            {
+                // Erst holt er den Direktor, dann geht es los
+                if (boss == null || !boss.CanQuarrel) return false;
+                ins.x = C.quarrelX;
+                quarrelPlanned = true;
+                quarreled = false;
+                forceQuarrel = 12f;
+                return true;
+            }
+            if (act == InspectorAct.Ask) Ask(ins, question);
             else Begin(ins, act);
             return ins.act == act;
         }

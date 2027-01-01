@@ -568,7 +568,7 @@ namespace PlanErfuellt
                 stats.kind = kind;
                 stats.ultimate = u;
                 stats.dose = u.Recipe;
-                S.discoveredRecipes.Add(SerumTexts.RecipeKey(serum));
+                if (S.discoveredRecipes.Add(SerumTexts.RecipeKey(serum))) S.logbookNew.Add(SerumTexts.RecipeKey(serum));
                 GM.Toast("ui.toasts.ultimate", ToastKind.Good, ("name", u.displayName));
                 bool first = !S.ultimateSeen;
                 S.ultimateSeen = true;
@@ -591,6 +591,7 @@ namespace PlanErfuellt
                     GM.Toast("ui.toasts.curiosity", ToastKind.Good, ("name", fun.displayName), ("pro", fun.pros.Length > 0 ? fun.pros[0] : ""));
                     if (firstFun)
                     {
+                        S.logbookNew.Add(LogbookLogic.FunKey(fun.id));
                         var director = FindAnyObjectByType<Director>();
                         if (director != null) director.SayAny("director.fun");
                         S.newsFacts.Add("newsFacts." + fun.id);
@@ -599,6 +600,7 @@ namespace PlanErfuellt
 
                 string key = serum.dose.Key;
                 bool first = S.discoveredRecipes.Add(key);
+                if (first) S.logbookNew.Add(key);
                 float stab = Formula.Stability(stats.dose, Cfg);
                 var a = Cfg.animal;
                 var kindToast = stab < a.sprayToastBad ? ToastKind.Bad : stab < a.sprayToastWarn ? ToastKind.Warn : ToastKind.Good;
@@ -607,10 +609,14 @@ namespace PlanErfuellt
 
                 // Sichtbare Folgen: neue Stufen dazu, vorhandene Teile wachsen weiter
                 var fresh = MutationLogic.Apply(stats, serum.dose, Cfg, () => Random.value, out var grown);
-                if (fresh.Count > 0) GM.Toast("ui.toasts.mutation", ToastKind.Info, ("list", MutationNames(fresh)));
+                var found = AlbumLogic.Add(S, Cfg, fresh, out float bonus);
+                if (found.Count > 0)
+                    GM.Toast(bonus > 0f ? "ui.toasts.albumNew" : "ui.toasts.albumNewFree", ToastKind.Good, ("n", AlbumLogic.Found(S, Cfg, stats.creepy)),
+                        ("max", AlbumLogic.Items(Cfg, stats.creepy).Length), ("list", MutationNames(found)), ("sum", GM.Texts.Format("ui.common.money", ("n", bonus))));
+                else if (fresh.Count > 0) GM.Toast("ui.toasts.mutation", ToastKind.Info, ("list", MutationNames(fresh)));
                 var sayable = fresh.FindAll(id => GM.Texts.Has("director.mutations." + id));
                 if (sayable.Count > 0 && FindAnyObjectByType<Director>() is Director boss) boss.SayAny("director.mutations." + sayable[Random.Range(0, sayable.Count)]);
-                if (grown.Count > 0) GM.Toast("ui.toasts.mutationGrow", ToastKind.Info, ("list", MutationNames(grown)));
+                if (grown.Count > 0 && fresh.Count == 0) GM.Toast("ui.toasts.mutationGrow", ToastKind.Info, ("list", MutationNames(grown)));
             }
             S.totalDoses += serum.dose.Total;
             EventBus.RaiseSerumRackChanged();
@@ -660,6 +666,8 @@ namespace PlanErfuellt
             AudioService.Instance?.Play("steam", 1.05f, 0.65f);
             AudioService.Instance?.Play("ding", 0.95f, 0.45f);
             GM.Toast("ui.toasts.processed", ToastKind.Good, ("n", meat.ToString("0.0", German)));
+            int place = FameLogic.Add(S, Cfg, stats, l => l[Random.Range(0, l.Count)], GM.Texts.GetList(stats.kind == AnimalKind.Cow ? "ui.fame.cowNames" : "ui.fame.henNames"));
+            if (place > 0) GM.Toast("ui.toasts.fameNew", ToastKind.Good, ("name", S.fame[place - 1].name), ("n", place));
             // Lohn-Serie (D223): zählt ab dem nächsten Verkauf
             if (StreakLogic.Add(S, Cfg) && !S.levelMode && !S.creativeMode)
                 GM.Toast("ui.toasts.streakUp", ToastKind.Good, ("n", S.cleanStreak), ("p", StreakLogic.BonusPercent(S, Cfg)));

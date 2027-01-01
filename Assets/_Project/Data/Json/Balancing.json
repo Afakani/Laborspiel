@@ -403,6 +403,8 @@
       "capsuleSec": 1.2
     }
   },
+  "album": { "_doc": "Mutationsalbum im Logbuch (D248): Prämie je erstmals entdeckter Mutation.", "foundBonus": 20 },
+  "fame": { "_doc": "Ehrentafel (D251): die schrägsten verarbeiteten Tiere als Figuren im Glas unter dem Fenster. Punkte = Mutationen x perMutation + Gesamtdosis + ultimateScore. x/z in Prototyp-Koordinaten, facing in Unity-Grad.", "slots": 3, "x": 13.2, "z": 7.3, "facing": 90, "perMutation": 10, "ultimateScore": 30, "minMutations": 2, "scaleCow": 0.165, "scaleHen": 0.23, "showDistance": 9 },
   "buildMachines": {
     "priceFactor": 1.5,
     "grid": {
@@ -420,13 +422,13 @@
     "sellRefund": 0.6,
     "autoSprayRetrySec": 5,
     "autoSprayWarnGapSec": 40,
-    "pipeY": 0.12,
+    "pipeY": 2.7, "pipeStep": 0.16, "pipeZ": -3.85,
     "pipeGap": 0.25,
     "types": [
       {
         "id": "pump",
         "name": "Melkpumpe",
-        "price": 400,
+        "price": 800, "x": -8.75, "z": -3.1,
         "unlockPlanIdx": 0,
         "effect": "+0.7 t Milch/s bei Kuh, Qualität 85",
         "milkPerSec": 0.7,
@@ -435,7 +437,7 @@
       {
         "id": "layer",
         "name": "Legebatterie",
-        "price": 400,
+        "price": 800, "x": -6.8, "z": -3.1,
         "unlockPlanIdx": 1,
         "effect": "+0.4 t Eier/s bei Huhn, Qualität 85",
         "eggsPerSec": 0.4,
@@ -444,7 +446,7 @@
       {
         "id": "spray",
         "name": "Auto-Sprüher",
-        "price": 450,
+        "price": 900, "x": -4.85, "z": -3.1,
         "unlockPlanIdx": 1,
         "effect": "alle 15 s zuletzt benutztes Serum sprühen",
         "intervalSec": 15
@@ -452,7 +454,7 @@
       {
         "id": "cool",
         "name": "Kühlaggregat",
-        "price": 350,
+        "price": 700, "x": -10.75, "z": -3.1,
         "unlockPlanIdx": 2,
         "effect": "Hitze -8/s",
         "heatPerSec": 8
@@ -460,7 +462,7 @@
       {
         "id": "doc",
         "name": "Notfall-Automat",
-        "price": 650,
+        "price": 1300, "x": -2.95, "z": -3.1,
         "unlockPlanIdx": 3,
         "effect": "bei Krise Gegenmittel ins Tier, alle 3 s",
         "intervalSec": 3
@@ -1141,7 +1143,7 @@
     }
   },
   "ui": {
-    "toastMax": 4,
+    "toastMax": 3,
     "toastSec": 3.6,
     "toastFadeFrom": 0.85,
     "subtitleMinSec": 3.4,

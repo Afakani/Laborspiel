@@ -42,7 +42,7 @@ namespace PlanErfuellt
         float spiceLeft, spiceVoiceIn, spiceLineIn;
         string spiceId;
         // Wettsalutieren mit dem Kommissar
-        float quarrelLeft;
+        float quarrelLeft, summonLeft;
 
         GameManager GM => GameManager.Instance;
         DirectorActsConfig C => GM.Config.directorActs;
@@ -480,10 +480,24 @@ namespace PlanErfuellt
 
         // ---------- Streit mit dem Kommissar ----------
 
+        /// <summary>Kann er gerade zum Wettsalutieren kommen?</summary>
+        public bool CanQuarrel => !S.levelMode && !TutorialLogic.Active(S, GM.Config) && !S.directorAsleep && Free;
+
+        /// <summary>Er steht dort, wo man ihn beim Wettsalutieren gut sieht.</summary>
+        public bool InPlace => ctrl.AtCall;
+
+        /// <summary>Holt ihn ans Geländer neben die Kammer (D246); gilt nur, solange der Kommissar weiter ruft.</summary>
+        public void Summon(float x)
+        {
+            if (!CanQuarrel) return;
+            summonLeft = 1f;
+            ctrl.CallTo(x);
+        }
+
         /// <summary>Beide salutieren um die Wette (D244). false = er hat gerade keine Zeit oder steht nicht vorn am Geländer.</summary>
         public bool Quarrel(float sec, Transform rival)
         {
-            if (S.levelMode || TutorialLogic.Active(S, GM.Config) || S.directorAsleep || !Free || !ctrl.CallToFront()) return false;
+            if (!CanQuarrel || !ctrl.CallToFront()) return false;
             quarrelLeft = sec;
             ctrl.LookAt(rival.position);
             ctrl.SetPose(DirectorPose.Salute, sec);
@@ -492,10 +506,16 @@ namespace PlanErfuellt
 
         void TickQuarrel(float dt)
         {
+            if (summonLeft > 0f && quarrelLeft <= 0f)
+            {
+                summonLeft -= dt;
+                if (summonLeft <= 0f) ctrl.CallTo(null);
+            }
             if (quarrelLeft <= 0f) return;
             quarrelLeft -= dt;
             if (quarrelLeft > 0f && ctrl.Pose == DirectorPose.Salute) return;
-            quarrelLeft = 0f;
+            quarrelLeft = summonLeft = 0f;
+            ctrl.CallTo(null);
             ctrl.LookAt(null);
         }
     }

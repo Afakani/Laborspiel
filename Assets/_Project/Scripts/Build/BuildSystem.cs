@@ -4,8 +4,8 @@ using UnityEngine;
 namespace PlanErfuellt
 {
     /// <summary>
-    /// Gebaute Maschinen (GDD 6.10, Prototyp machineTick/placeMachine): hält die Modelle mit Rohr zur Kammer passend
-    /// zum Spielstand und lässt sie während der Schicht wirken (Melkpumpe, Auto-Sprüher, Kühlaggregat, Notfall-Automat).
+    /// Gekaufte Maschinen (GDD 6.10, D249): stellt sie auf ihre festen Plätze hinter dem Förderband, verlegt das Rohr
+    /// an der Vorderwand entlang zur Kammer und lässt sie während der Schicht wirken (Melkpumpe, Auto-Sprüher, Kühlaggregat, Notfall-Automat).
     /// </summary>
     public class BuildSystem : MonoBehaviour
     {
@@ -90,7 +90,9 @@ namespace PlanErfuellt
             var s = gm.State;
             var cfg = gm.Config;
             float retry = t.intervalSec - cfg.buildMachines.autoSprayRetrySec;
-            if (chamber.State != AnimalState.Ok || s.lastSprayed == null || s.chamberCovered || chamber.IsUltimate)
+            // Nur nachsprühen, solange das Tier danach sicher bleibt, sonst wäre der Automat eine Falle (D249)
+            if (chamber.State != AnimalState.Ok || s.lastSprayed == null || s.chamberCovered || chamber.IsUltimate ||
+                Formula.AnimalStability(chamber.Stats.dose + s.lastSprayed.dose, null, chamber.Stats.stabBonus, cfg) < cfg.animal.sprayToastWarn)
             {
                 m.timer = retry;
                 return;
@@ -129,19 +131,7 @@ namespace PlanErfuellt
                 if (!spawned.ContainsKey(m)) Spawn(gm.Config, m);
         }
 
-        void Spawn(GameConfig cfg, PlacedMachine m)
-        {
-            var entry = Entry(m.typeId);
-            if (entry == null) return;
-            var c = BuildLogic.CellCenter(cfg, m.gx, m.gz);
-            var pos = LayoutConfig.ToUnity(c.x, 0f, c.y);
-            var chamberPos = LayoutConfig.ToUnity(cfg.layout.chamber.x, 0f, cfg.layout.chamber.z);
-            var go = Instantiate(entry.prefab, pos, FacingChamber(pos, chamberPos), container);
-            go.name = "Machine_" + m.typeId;
-            spawned[m] = (go, SpawnPipe(cfg, entry, pos, chamberPos));
-        }
-
-        /// <summary>Vorderseite (+Z des Modells) zur Kammer.</summary>
+        /// <summary>Vorderseite (+Z des Modells) zur Kammer (alter Baumodus).</summary>
         public static Quaternion FacingChamber(Vector3 pos, Vector3 chamberPos)
         {
             var d = chamberPos - pos;
@@ -149,22 +139,43 @@ namespace PlanErfuellt
             return d.sqrMagnitude > 0.001f ? Quaternion.LookRotation(d) : Quaternion.identity;
         }
 
-        /// <summary>Rohr von der Maschine bis kurz vor den Kammerrand (Einheitszylinder entlang Y, Länge 1).</summary>
-        GameObject SpawnPipe(GameConfig cfg, MachinePrefab entry, Vector3 pos, Vector3 chamberPos)
+        void Spawn(GameConfig cfg, PlacedMachine m)
+        {
+            var entry = Entry(m.typeId);
+            var type = BuildLogic.Type(cfg, m.typeId);
+            if (entry == null || type == null) return;
+            var pos = LayoutConfig.ToUnity(type.x, 0f, type.z);
+            // Modelle schauen mit +Z zum Betrachter: hier zur Halle
+            var go = Instantiate(entry.prefab, pos, Quaternion.Euler(0f, 180f, 0f), container);
+            go.name = "Machine_" + m.typeId;
+            spawned[m] = (go, SpawnPipe(cfg, entry, pos, cfg.buildMachineTypes.IndexOf(type)));
+        }
+
+        /// <summary>Rohr: hinter der Maschine hoch, an der Vorderwand entlang und von hinten zur Kammer.</summary>
+        GameObject SpawnPipe(GameConfig cfg, MachinePrefab entry, Vector3 pos, int index)
         {
             var b = cfg.buildMachines;
-            var dir = pos - chamberPos;
-            dir.y = 0f;
-            dir.Normalize();
-            var from = pos + Vector3.up * b.pipeY;
-            var to = chamberPos + dir * (cfg.layout.chamber.radius + b.pipeGap) + Vector3.up * b.pipeY;
-            var d = to - from;
-            var pipe = Instantiate(pipePrefab, (from + to) * 0.5f, Quaternion.FromToRotation(Vector3.up, d.normalized), container);
-            pipe.name = "Pipe_" + entry.id;
-            var sc = pipe.transform.localScale;
-            pipe.transform.localScale = new Vector3(sc.x, d.magnitude, sc.z);
-            foreach (var r in pipe.GetComponentsInChildren<Renderer>()) r.sharedMaterial = entry.pipeMaterial;
-            return pipe;
+            var root = new GameObject("Pipe_" + entry.id);
+            root.transform.SetParent(container, false);
+            float y = b.pipeY + index * b.pipeStep;
+            float wall = -b.pipeZ;
+            var center = LayoutConfig.ToUnity(cfg.layout.chamber.x, y, cfg.layout.chamber.z);
+            float endX = center.x - 0.5f - index * b.pipeStep;
+            var points = new[]
+            {
+                new Vector3(pos.x, 0.4f, wall), new Vector3(pos.x, y, wall), new Vector3(endX, y, wall),
+                new Vector3(endX, y, center.z + cfg.layout.chamber.radius + b.pipeGap)
+            };
+            for (int i = 1; i < points.Length; i++)
+            {
+                var d = points[i] - points[i - 1];
+                var pipe = Instantiate(pipePrefab, (points[i] + points[i - 1]) * 0.5f, Quaternion.FromToRotation(Vector3.up, d.normalized), root.transform);
+                var sc = pipe.transform.localScale;
+                // etwas länger, damit die Ecken geschlossen sind
+                pipe.transform.localScale = new Vector3(sc.x, d.magnitude + 0.12f, sc.z);
+                foreach (var r in pipe.GetComponentsInChildren<Renderer>()) r.sharedMaterial = entry.pipeMaterial;
+            }
+            return root;
         }
     }
 }

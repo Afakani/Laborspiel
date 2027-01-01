@@ -168,6 +168,12 @@ namespace PlanErfuellt
         public readonly HashSet<string> discoveredRecipes = new HashSet<string>();
         /// <summary>Gefundene Kuriositäten (Id).</summary>
         public readonly HashSet<string> foundFunRecipes = new HashSet<string>();
+        /// <summary>Im Logbuch noch nicht gelesene Einträge (Rezeptschlüssel bzw. "F:id" für Kuriositäten).</summary>
+        public readonly HashSet<string> logbookNew = new HashSet<string>();
+        /// <summary>Schon gesehene Mutationen (Id) fürs Album (D248).</summary>
+        public readonly HashSet<string> foundMutations = new HashSet<string>();
+        /// <summary>Ehrentafel, bestes Tier zuerst (D251).</summary>
+        public readonly List<FameEntry> fame = new List<FameEntry>();
         public bool ultimateSeen;
         /// <summary>Gesamt erzeugte Waren in t.</summary>
         public readonly GoodsValues totals = new GoodsValues();

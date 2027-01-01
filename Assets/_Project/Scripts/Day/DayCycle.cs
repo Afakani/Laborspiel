@@ -32,6 +32,8 @@ namespace PlanErfuellt
         /// <summary>Sekunden seit Beginn der Sendung.</summary>
         public float NewsTime => newsTime;
         /// <summary>Darf die Sendung schon übersprungen werden?</summary>
+        /// <summary>Läuft gerade die Sendung nach einer Schicht, auf die noch eine folgt (Programmvorschau, D250)?</summary>
+        public bool ShowPreview => Mode == DayMode.News && newsAfterDay && !finalAfterDay && !GM.State.levelMode;
         public bool CanSkipNews => Mode == DayMode.News && newsTime >= GM.Config.news.skipAfterSec;
         /// <summary>Grund des Spielendes (gültig in Mode GameOver).</summary>
         public GameOverKind EndKind { get; private set; }

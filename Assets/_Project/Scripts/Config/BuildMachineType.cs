@@ -10,6 +10,8 @@ namespace PlanErfuellt
         public string id;
         [JsonProperty("name")] public string displayName;
         public float price;
+        /// <summary>Fester Platz in der Halle (Prototyp-Koordinaten, D249).</summary>
+        public float x, z;
         public int unlockPlanIdx;
         /// <summary>Kurzbeschreibung der Wirkung.</summary>
         public string effect;

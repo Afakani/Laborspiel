@@ -64,6 +64,8 @@ namespace PlanErfuellt
 
         DirectorPose pose;
         float poseLeft, poseTime, watchX;
+        int saluteStamps;
+        float? callX;
         System.Collections.Generic.List<Vector3> guide;
         float guideSpeed;
         Vector3? lookAt;
@@ -88,12 +90,19 @@ namespace PlanErfuellt
 
         public void SetPose(DirectorPose p, float seconds)
         {
+            // Nach dem Wettsalutieren sitzt die Mütze wieder richtig
+            if (pose == DirectorPose.Salute && officerCap != null && officerCap.parent == head) RestoreCap();
             pose = p;
+            saluteStamps = 0;
             poseLeft = seconds;
             poseTime = 0f;
             if (phone != null) phone.SetActive(p == DirectorPose.Phone);
             if (napBubble != null) napBubble.gameObject.SetActive(p == DirectorPose.Nap);
-            if (body != null) body.localScale = Vector3.one;
+            if (body != null)
+            {
+                body.localScale = Vector3.one;
+                body.localPosition = Vector3.zero;
+            }
         }
 
         /// <summary>Steht er vorn am Geländer? Sonst macht er sich auf den Weg dorthin.</summary>
@@ -102,6 +111,16 @@ namespace PlanErfuellt
             if (spotIdx > 1) spotIdx = 0;
             return transform.position.z > 3.8f && transform.position.y > 3.5f;
         }
+
+        /// <summary>Stellt ihn vorn am Geländer an eine bestimmte Stelle (x), null = wieder frei (D246).</summary>
+        public void CallTo(float? x)
+        {
+            callX = x;
+            if (x.HasValue) CallToFront();
+        }
+
+        /// <summary>Steht er dort, wo er hinbestellt wurde?</summary>
+        public bool AtCall => callX.HasValue && Mathf.Abs(transform.position.x - callX.Value) < 0.3f && transform.position.z > 3.8f && transform.position.y > 3.5f;
 
         /// <summary>Geführter Weg (Kontrollgang) statt der normalen Runde auf dem Laufsteg.</summary>
         public void Guide(System.Collections.Generic.List<Vector3> points, float speed)
@@ -129,6 +148,7 @@ namespace PlanErfuellt
             SetPose(DirectorPose.None, 0f);
             guide = null;
             lookAt = null;
+            callX = null;
             spotIdx = 0;
             stayTimer = 9f;
             watchX = Spots[0].x;
@@ -234,21 +254,34 @@ namespace PlanErfuellt
                     SetLids(lidAngry);
                     break;
                 case DirectorPose.Salute:
-                    // Hand an die Mütze und wieder herunter, immer hektischer; sein Gegenüber macht es im Gegentakt
-                    float up = Mathf.SmoothStep(0f, 1f, SaluteBeat(t) * 2f + 0.5f);
-                    AimArm(armR, Vector3.Lerp(armR.localPosition + new Vector3(0.12f, -0.7f, 0.1f), head.localPosition + new Vector3(0.3f, 0.16f, 0.24f), up));
-                    if (armL != null) armL.localEulerAngles = new Vector3(4f, 0f, 3f);
-                    body.localEulerAngles = new Vector3(-4f, 0f, Mathf.Sin(t * 30f) * Mathf.Min(1.5f, t * 0.2f));
-                    if (legL != null) legL.localEulerAngles = Vector3.zero;
+                    // Weit ausholen, Hand an die Mütze, aufstampfen; sein Gegenüber macht es im Gegentakt (D246)
+                    float beats = SaluteShow.Beats(t, false), up = SaluteShow.Hand(beats), knee = SaluteShow.Knee(beats), hit = SaluteShow.Impact(beats);
+                    var low = armR.localPosition + new Vector3(0.12f, -0.7f, 0.1f);
+                    var wide = armR.localPosition + new Vector3(1.5f, 0.1f, 0.5f);
+                    var brow = head.localPosition + new Vector3(0.3f, 0.16f, 0.24f);
+                    AimArm(armR, Vector3.Lerp(Vector3.Lerp(low, wide, up), Vector3.Lerp(wide, brow, up), up));
+                    if (armL != null) armL.localEulerAngles = new Vector3(4f + knee * 35f, 0f, 3f);
+                    body.localPosition = new Vector3(0f, knee * 0.13f, 0f);
+                    body.localScale = new Vector3(1f + hit * 0.1f, 1f - hit * 0.13f, 1f + hit * 0.1f);
+                    body.localEulerAngles = new Vector3(-9f * up + knee * 6f, 0f, Mathf.Sin(t * 30f) * Mathf.Min(1.5f, t * 0.2f));
+                    if (legL != null) legL.localEulerAngles = new Vector3(-80f * knee, 0f, 0f);
                     if (legR != null) legR.localEulerAngles = Vector3.zero;
-                    Head(speakTimer > 0f ? 4f : 12f, 0f, 0f);
+                    Head((speakTimer > 0f ? 4f : 10f) - 14f * up, 0f, 0f);
+                    if (officerCap != null && officerCap.parent == head)
+                    {
+                        officerCap.localPosition = capBasePos + Vector3.up * SaluteShow.CapHop(beats);
+                        officerCap.localRotation = Quaternion.Euler(0f, SaluteShow.CapSpin(beats), 0f) * capBaseRot;
+                    }
+                    if (SaluteShow.Stamps(beats) > saluteStamps)
+                    {
+                        saluteStamps = SaluteShow.Stamps(beats);
+                        AudioService.Instance?.PlayAt("stasi_boot", transform.position, 0.8f, 1f);
+                        FindAnyObjectByType<CameraShake>()?.Add(GameManager.Instance.Config.fx.shakeBelt * 0.35f);
+                    }
                     SetLids(lidAngry);
                     break;
             }
         }
-
-        /// <summary>Takt des Wettsalutierens (−1..1), wird mit der Zeit schneller.</summary>
-        public static float SaluteBeat(float t) => Mathf.Sin(t * (3f + t * 0.45f));
 
         /// <summary>Pupillen folgen dem Spieler (oder dem Punkt, den er gerade prüft).</summary>
         void TrackEyes()
@@ -632,7 +665,8 @@ namespace PlanErfuellt
             {
                 if (player != null && Mathf.Abs(Mathf.Clamp(player.position.x, FrontXMin, FrontXMax) - watchX) > FollowDist)
                     watchX = Mathf.Clamp(player.position.x, FrontXMin, FrontXMax);
-                target.x = watchX;
+                target.x = callX ?? watchX;
+                if (callX.HasValue) stayTimer = Mathf.Max(stayTimer, 1f);
             }
             var cur = transform.position;
             var next = NextWaypoint(cur, target);

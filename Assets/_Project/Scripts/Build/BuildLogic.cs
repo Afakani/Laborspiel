@@ -30,6 +30,21 @@ namespace PlanErfuellt
 
         public static bool Unlocked(GameState s, BuildMachineType t) => s.planIdx >= t.unlockPlanIdx;
 
+        // ---------- Feste Upgrades (D249) ----------
+
+        public static bool Owned(GameState s, string id) => s.machines.Exists(m => m.typeId == id);
+
+        /// <summary>Maschine einmalig kaufen; sie steht sofort auf ihrem festen Platz.</summary>
+        public static Feedback Buy(GameState s, BuildMachineType t)
+        {
+            if (Owned(s, t.id)) return Feedback.Error("ui.toasts.upgradeOwned", ("name", t.displayName));
+            if (!Unlocked(s, t) && !s.creativeMode) return Feedback.Error("ui.toasts.buildLocked", ("name", t.displayName));
+            if (!s.TrySpend(t.price)) return Feedback.Error("ui.toasts.buildNoMoney", ("name", t.displayName));
+            s.machines.Add(new PlacedMachine { typeId = t.id, paid = t.price });
+            s.machinesBuilt++;
+            return Feedback.Ok;
+        }
+
         // ---------- Raster ----------
 
         public static bool InGrid(GameConfig cfg, int gx, int gz)

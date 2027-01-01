@@ -9,6 +9,9 @@ namespace PlanErfuellt
     /// </summary>
     public static class LogbookLogic
     {
+        /// <summary>Schlüssel einer Kuriosität in GameState.logbookNew.</summary>
+        public static string FunKey(string id) => "F:" + id;
+
         public static List<LogbookEntry> Build(GameState s, GameConfig cfg, TextDatabase t)
         {
             var list = new List<LogbookEntry>();
@@ -24,6 +27,7 @@ namespace PlanErfuellt
                 list.Add(new LogbookEntry
                 {
                     section = LogbookSection.Combo,
+                    isNew = s.logbookNew.Contains(d.Key),
                     title = Formula.ComboName(d, cfg, t),
                     sub = t.Format("ui.logbook.doseLine", ("a", d.A), ("b", d.B), ("c", d.C), ("stab", Formula.RoundHalfUp(Formula.Stability(d, cfg)))),
                     pros = ComboTexts.Effects(info.pros, t),
@@ -42,6 +46,7 @@ namespace PlanErfuellt
                     list.Add(new LogbookEntry
                     {
                         section = LogbookSection.Secret,
+                        isNew = s.logbookNew.Contains("U:" + u.id),
                         title = u.displayName,
                         sub = t.Format("ui.logbook.secretRecipe", ("a", r.A), ("b", r.B), ("c", r.C)),
                         pros = new List<string>(u.pros),
@@ -77,6 +82,7 @@ namespace PlanErfuellt
                     list.Add(new LogbookEntry
                     {
                         section = LogbookSection.Curiosity,
+                        isNew = s.logbookNew.Contains(FunKey(f.id)),
                         title = f.displayName,
                         sub = t.Format("ui.logbook.funLine", ("kind", t.Get(f.animal == AnimalKind.Cow ? "ui.common.kindCow" : "ui.common.kindHen")),
                             ("a", d.A), ("b", d.B), ("c", d.C)),

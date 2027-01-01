@@ -109,6 +109,7 @@ namespace PlanErfuellt.EditorTools
             so.FindProperty("cardTemplate").objectReferenceValue = card;
             so.FindProperty("sectionTemplate").objectReferenceValue = section;
             so.ApplyModifiedPropertiesWithoutUndo();
+            AlbumUiBuilder.AddAlbum(panel);
             return panel;
         }
 
@@ -145,7 +146,43 @@ namespace PlanErfuellt.EditorTools
 
             var card = go.AddComponent<LogbookCard>();
             card.Setup(paper, title, sub, body, sk, animal, udder, frame, LoadSprite("SketchCow.png"), LoadSprite("SketchHen.png"));
+            AddStamp(card);
             return card;
+        }
+
+        /// <summary>Roter Amtsstempel rechts auf der Karte, nur bei neuen Einträgen sichtbar (D247).</summary>
+        public static void AddStamp(LogbookCard card)
+        {
+            var red = new Color(0.74f, 0.1f, 0.08f, 0.9f);
+            var rt = new GameObject("Stamp", typeof(RectTransform)).GetComponent<RectTransform>();
+            rt.SetParent(card.transform, false);
+            rt.anchorMin = rt.anchorMax = new Vector2(1f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(-250f, 0f);
+            rt.sizeDelta = new Vector2(420f, 84f);
+            rt.localEulerAngles = new Vector3(0f, 0f, 9f);
+            var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
+            t.font = UiFonts.Bold;
+            t.enableAutoSizing = true;
+            t.fontSizeMin = 18f;
+            t.fontSizeMax = 32f;
+            t.margin = new Vector4(16f, 8f, 16f, 8f);
+            t.color = red;
+            t.alignment = TextAlignmentOptions.Center;
+            t.raycastTarget = false;
+            // Rahmen aus vier Strichen
+            for (int i = 0; i < 4; i++)
+            {
+                bool flat = i < 2;
+                float side = i % 2;
+                var line = Img(rt, "Line" + i, red).rectTransform;
+                line.anchorMin = flat ? new Vector2(0f, side) : new Vector2(side, 0f);
+                line.anchorMax = flat ? new Vector2(1f, side) : new Vector2(side, 1f);
+                line.sizeDelta = flat ? new Vector2(5f, 5f) : new Vector2(5f, 5f);
+                line.anchoredPosition = Vector2.zero;
+            }
+            rt.gameObject.SetActive(false);
+            card.SetupStamp(t);
         }
 
         static Image Img(RectTransform parent, string name, Color c)

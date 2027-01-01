@@ -444,21 +444,14 @@ namespace PlanErfuellt
             }
         }
 
-        /// <summary>Maschinen auf das erste freie Feld bauen, wenn danach noch Geld für Klonen und Bestellung bleibt.</summary>
+        /// <summary>Maschine kaufen, wenn danach noch Geld für Klonen und Bestellung bleibt.</summary>
         void BuildMachines(GameManager gm, GameState s, string id, int want)
         {
             var cfg = gm.Config;
-            if (BuildLogic.Count(s, id) >= want) return;
+            if (want <= 0 || BuildLogic.Owned(s, id)) return;
             var t = BuildLogic.Type(cfg, id);
-            if (t == null || !BuildLogic.Unlocked(s, t) || s.Money < BuildLogic.Price(s, cfg, t) + 300f) return;
-            var g = cfg.buildMachines.grid;
-            for (int gz = 0; gz < g.rows; gz++)
-            for (int gx = 0; gx < g.cols; gx++)
-                if (BuildLogic.Free(s, cfg, gx, gz))
-                {
-                    if (Report(t.displayName + " gebaut", BuildLogic.Place(s, cfg, t, gx, gz))) EventBus.RaiseStation("buildPlaced");
-                    return;
-                }
+            if (t == null || !BuildLogic.Unlocked(s, t) || s.Money < t.price + 300f) return;
+            if (Report(t.displayName + " gekauft", BuildLogic.Buy(s, t))) EventBus.RaiseStation("buildPlaced");
         }
 
         // ---------- Seren-Strategie (smart) ----------

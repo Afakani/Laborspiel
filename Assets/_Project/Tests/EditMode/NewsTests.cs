@@ -102,6 +102,22 @@ namespace PlanErfuellt.Tests
         }
 
         [Test]
+        public void LogbookMarksUnreadEntries()
+        {
+            var s = GameState.Create(cfg);
+            s.discoveredRecipes.Add("2-1-0");
+            s.discoveredRecipes.Add("1-0-0");
+            s.foundFunRecipes.Add(UltimateIds.SingingCow);
+            s.logbookNew.Add("2-1-0");
+            s.logbookNew.Add(LogbookLogic.FunKey(UltimateIds.SingingCow));
+            var fresh = LogbookLogic.Build(s, cfg, texts).FindAll(e => e.isNew);
+            Assert.AreEqual(2, fresh.Count);
+            Assert.AreEqual("2-1-0", fresh[0].sketch.Key);
+            Assert.AreEqual(UltimateIds.SingingCow, fresh[1].funId);
+            Assert.Greater(texts.GetList("ui.logbook.stamps").Count, 2);
+        }
+
+        [Test]
         public void LogbookShowsOnlyDiscovered()
         {
             var s = GameState.Create(cfg);

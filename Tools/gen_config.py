@@ -209,12 +209,19 @@ CLASSES = [
     ("BuildGridConfig", "Raster des Baumodus (GDD 3).", [
         F("int", "cols"), F("int", "rows"), F("float", "cell"), F("float", "x0"), F("float", "z0"),
         F("int", "blockedRow"), F("int", "blockedFrom"), F("int", "blockedTo")]),
+    ("AlbumConfig", "Mutationsalbum im Logbuch (D248).", [
+        F("float", "foundBonus", "Prämie je erstmals entdeckter Mutation")]),
+    ("FameConfig", "Ehrentafel mit den schrägsten Tieren (D251).", [
+        F("int", "slots", "Plätze"), F("float", "x", "Lage (Prototyp-Koordinaten)"), F("float", "z"), F("float", "facing", "Drehung in Unity-Grad"),
+        F("float", "perMutation", "Punkte je Mutation"), F("float", "ultimateScore", "Punkte für ein ultimatives Tier"),
+        F("int", "minMutations", "so viele Mutationen braucht ein Kandidat"),
+        F("float", "scaleCow", "Größe der Figur"), F("float", "scaleHen"), F("float", "showDistance", "Figuren nur in dieser Nähe zeigen (m)")]),
     ("BuildMachinesConfig", "Baumodus allgemein (GDD 6.10). Maschinentypen liegen als eigene Assets vor.", [
         F("float", "priceFactor", "Preisfaktor pro gleichem Typ"), F("BuildGridConfig", "grid"),
         F("float", "sellRefund", "Anteil des Kaufpreises beim Abriss"),
         F("float", "autoSprayRetrySec", "Auto-Sprüher: neuer Versuch nach, wenn nichts passt"),
         F("float", "autoSprayWarnGapSec", "Auto-Sprüher: Meldung „kein Serum“ höchstens so oft"),
-        F("float", "pipeY", "Höhe der Rohre zur Kammer"), F("float", "pipeGap", "Rohrende vor dem Kammerrand")]),
+        F("float", "pipeStep", "Höhenabstand der Rohre untereinander"), F("float", "pipeZ", "Rohrstrecke an der Vorderwand (Prototyp-z)"), F("float", "pipeY", "Höhe der Rohre zur Kammer"), F("float", "pipeGap", "Rohrende vor dem Kammerrand")]),
     ("BuildViewConfig", "Draufsicht im Baumodus (Prototyp camTop, Prototyp-Koordinaten).", [
         F("float", "camX"), F("float", "camY"), F("float", "camZ"), F("float", "lookX"), F("float", "lookY"), F("float", "lookZ"),
         F("float", "fov"),

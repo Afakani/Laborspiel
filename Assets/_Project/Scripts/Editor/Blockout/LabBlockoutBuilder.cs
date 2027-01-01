@@ -77,7 +77,8 @@ namespace PlanErfuellt.EditorTools
                 go.transform.SetPositionAndRotation(s.UnityPosition, s.UnityRotation);
             }
 
-            // Baumodus deaktiviert (D169): kein BuildGrid / BuildModeBuilder mehr
+            // Baumodus deaktiviert (D169); Maschinen stehen als feste Upgrades hinter dem Band, dazu die Ehrentafel (D249, D251)
+            UpgradeBuilder.Build(stationRoot, cfg);
 
             SetupPlayerAndHud(cfg, rebuildPrefabs);
             OptimizeShadowCasters(env, Root("--- Stations"));

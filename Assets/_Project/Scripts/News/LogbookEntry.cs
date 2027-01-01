@@ -6,6 +6,8 @@ namespace PlanErfuellt
     public class LogbookEntry
     {
         public LogbookSection section;
+        /// <summary>Seit dem letzten Lesen dazugekommen.</summary>
+        public bool isNew;
         public string title;
         public string sub;
         public List<string> pros = new List<string>();

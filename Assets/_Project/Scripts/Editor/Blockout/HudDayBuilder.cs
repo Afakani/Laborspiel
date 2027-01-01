@@ -249,6 +249,7 @@ namespace PlanErfuellt.EditorTools
             so.FindProperty("confirm").objectReferenceValue = confirm;
             so.FindProperty("confirmLabel").objectReferenceValue = confirm.GetComponentInChildren<TMP_Text>();
             so.ApplyModifiedPropertiesWithoutUndo();
+            AlbumUiBuilder.AddShop(ui);
         }
 
         /// <summary>Auftragskarte zu Schichtbeginn (DayStartUI): Tagessoll groß, Ablauf, Hinweise, Start-Knopf.</summary>
@@ -803,7 +804,9 @@ namespace PlanErfuellt.EditorTools
             ticker.raycastTarget = false;
 
             var skip = P.MakeButton(rootRt, "Skip", new Vector2(-40f, -30f), new Vector2(220f, 56f), ConfirmBg, ConfirmBorder, 24, false);
-            holder.gameObject.AddComponent<NewsUI>().Setup(root, tag, head, year, channel, trackRt, ticker, skip, tagBox.GetComponent<Image>());
+            var news = holder.gameObject.AddComponent<NewsUI>();
+            news.Setup(root, tag, head, year, channel, trackRt, ticker, skip, tagBox.GetComponent<Image>());
+            AlbumUiBuilder.AddPreview(news);
         }
 
         /// <summary>Bild mit frei gesetzten Ankern.</summary>

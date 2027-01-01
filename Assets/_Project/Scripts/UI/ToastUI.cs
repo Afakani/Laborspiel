@@ -33,6 +33,13 @@ namespace PlanErfuellt
         void Show(string text, ToastKind kind)
         {
             var cfg = GameManager.Instance.Config.ui;
+            // Gleiche Meldung noch zu sehen: nur auffrischen statt doppelt zeigen
+            var same = active.Find(a => a.text.text == text);
+            if (same != null)
+            {
+                same.age = 0f;
+                return;
+            }
             while (active.Count >= cfg.toastMax) Recycle(active[0]);
 
             var e = pool.Count > 0 ? pool.Pop() : Create();

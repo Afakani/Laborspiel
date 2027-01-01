@@ -18,6 +18,7 @@ namespace PlanErfuellt
         [SerializeField] Image animal;
         [SerializeField] Image udder;
         [SerializeField] Image frame;
+        [SerializeField] TMP_Text stamp;
         [SerializeField] Sprite cowSprite;
         [SerializeField] Sprite henSprite;
         [SerializeField] Color paperNormal = new Color(0.95f, 0.91f, 0.8f);
@@ -48,6 +49,28 @@ namespace PlanErfuellt
             frame = frameImg;
             cowSprite = cow;
             henSprite = hen;
+        }
+
+        public void SetupStamp(TMP_Text stampText) => stamp = stampText;
+
+        /// <summary>Amtlicher Stempel auf einem neuen Eintrag, knallt nach der Wartezeit aufs Papier (D247).</summary>
+        public void Stamp(string text, float delay)
+        {
+            stamp.text = text;
+            StartCoroutine(Slam(delay));
+        }
+
+        System.Collections.IEnumerator Slam(float delay)
+        {
+            yield return new WaitForSecondsRealtime(delay);
+            stamp.gameObject.SetActive(true);
+            AudioService.Instance?.Play("stamp", 1f, 0.8f);
+            for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.16f)
+            {
+                stamp.rectTransform.localScale = Vector3.one * Mathf.Lerp(2.4f, 1f, t * t);
+                yield return null;
+            }
+            stamp.rectTransform.localScale = Vector3.one;
         }
 
         public void Fill(LogbookEntry e, string lists, GameConfig cfg)

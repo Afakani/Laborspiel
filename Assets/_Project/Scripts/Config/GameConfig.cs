@@ -31,6 +31,8 @@ namespace PlanErfuellt
         public SiberiaConfig siberia = new SiberiaConfig();
         public MachinesFixedConfig machinesFixed = new MachinesFixedConfig();
         public BuildMachinesConfig buildMachines = new BuildMachinesConfig();
+        public AlbumConfig album = new AlbumConfig();
+        public FameConfig fame = new FameConfig();
         public InfectionConfig infection = new InfectionConfig();
         public WorldConfig world = new WorldConfig();
         public NewsConfig news = new NewsConfig();
