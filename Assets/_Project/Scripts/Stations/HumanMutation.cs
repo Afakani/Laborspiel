@@ -20,6 +20,8 @@ namespace PlanErfuellt
         [Header("Nur beim Direktor (D266)")]
         [SerializeField] Transform sway;
         [SerializeField] Transform head;
+        [SerializeField] ParticleSystem fartCloud;
+        [SerializeField] int fartPuffs = 34;
 
         string wanted;
         string side;
@@ -64,8 +66,9 @@ namespace PlanErfuellt
         }
 
         /// <summary>Gelenke für Nebenwirkungen: sway bewegt den ganzen Körper, head hebt sich bei langem Hals und Sprungfeder.</summary>
-        public void SetupSway(Transform swayNode, Transform headNode)
+        public void SetupSway(Transform swayNode, Transform headNode, ParticleSystem cloud)
         {
+            fartCloud = cloud;
             sway = swayNode;
             head = headNode;
         }
@@ -179,10 +182,11 @@ namespace PlanErfuellt
                 int beat = (int)(time / C.sideEverySec);
                 // u läuft während der Einlage von 0 nach 1, danach Pause bis zum nächsten Takt
                 float u = time % C.sideEverySec / HumanSide.Length(side);
-                if (beat != lastBeat)
+                float cueAt = side == HumanSide.Fart ? HumanSide.FartAt : 0f;
+                if (beat != lastBeat && u >= cueAt)
                 {
                     lastBeat = beat;
-                    if (u < 0.3f) Cue();
+                    if (u < cueAt + 0.3f) Cue();
                 }
                 if (u < 1f)
                 {
@@ -195,8 +199,12 @@ namespace PlanErfuellt
                     }
                     else if (side == HumanSide.Fart)
                     {
-                        pos.y += arc * 0.5f * on;
-                        rot.x += arc * 28f * on;
+                        // Hintern zum Zuschauer drehen, abheben, zurückdrehen
+                        float turn = Mathf.SmoothStep(0f, 1f, u / HumanSide.FartAt) * Mathf.SmoothStep(0f, 1f, (1f - u) / 0.25f);
+                        float push = Mathf.Sin(Mathf.Clamp01((u - HumanSide.FartAt) / 0.42f) * Mathf.PI);
+                        rot.y += turn * 150f * on;
+                        rot.x += (turn * 14f + push * 14f) * on;
+                        pos.y += push * 0.5f * on;
                     }
                 }
             }
@@ -211,7 +219,11 @@ namespace PlanErfuellt
             var at = transform.position + Vector3.up * 1.5f;
             if (side == HumanSide.Spin) audio?.PlayAt("whoosh", at, 0.8f, 0.9f);
             else if (side == HumanSide.Hiccup) audio?.PlayAt("director_grunt", at, 1.9f, 0.9f);
-            else if (side == HumanSide.Fart) audio?.PlayAt("act_fart", at, 0.8f, 1f);
+            else if (side == HumanSide.Fart)
+            {
+                audio?.PlayAt("act_fart", at, 0.8f, 1f);
+                if (fartCloud != null) fartCloud.Emit(fartPuffs);
+            }
         }
     }
 }

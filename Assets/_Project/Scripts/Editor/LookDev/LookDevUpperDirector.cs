@@ -224,7 +224,17 @@ namespace PlanErfuellt.EditorTools
                 lids[0].GetComponent<Renderer>(), lids[1].GetComponent<Renderer>()
             };
 
-            mutation.SetupSway(sway, head);
+            // Grüne Wolke aus dem Hosenboden, er dreht sie dem Spieler zu (HumanSide.FartAt)
+            var cloud = LookDevChamberFx.Emitter(body, "FartCloud", new Vector3(0f, 0.85f, -0.3f), L.Steam,
+                new Color(0.5f, 0.85f, 0.16f, 0.85f), 1.6f, 3.4f, 0.4f, 2.2f, 0.3f, 0.6f, -0.04f, ParticleSystemShapeType.Cone, new Vector3(0.12f, 0f, 0f), 2.8f);
+            cloud.transform.localEulerAngles = new Vector3(0f, 180f, 0f);
+            var cone = cloud.shape;
+            cone.angle = 50f;
+            var slow = cloud.limitVelocityOverLifetime;
+            slow.enabled = true;
+            slow.limit = 0.25f;
+            slow.dampen = 0.06f;
+            mutation.SetupSway(sway, head, cloud);
             var neck = SpiceParts(body, head, mutation, face, hair, gold, trim);
             // Der Giraffenhals läuft mit dem Gesicht rot an
             System.Array.Resize(ref skinRenderers, skinRenderers.Length + 1);

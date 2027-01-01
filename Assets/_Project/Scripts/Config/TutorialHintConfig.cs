@@ -6,7 +6,7 @@ namespace PlanErfuellt
     [Serializable]
     public class TutorialHintConfig
     {
-        /// <summary>inspection, unstable, belt, contaminated, infected, noCloth, anger, centrifuge, cryo, ultimate, rooms</summary>
+        /// <summary>inspection, unstable, belt, contaminated, infected, noCloth, anger, centrifuge, cryo, ultimate, rooms, checkboard, logbook, order, tasting, inspectionSoon</summary>
         public string id;
         /// <summary>Station-Id, chamber oder leer</summary>
         public string target;

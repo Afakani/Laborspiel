@@ -38,7 +38,7 @@ CLASSES = [
         F("string", "id", "walkMixing, mix, clone, spray, watch, process, order, cloth, finish"),
         F("string", "target", "Station-Id (mixing, pult, terminal …), chamber oder leer")]),
     ("TutorialHintConfig", "Hinweis beim ersten Auftreten einer Lage (Texte ui.tutorial.hints.<id>).", [
-        F("string", "id", "inspection, unstable, belt, contaminated, infected, noCloth, anger, centrifuge, cryo, ultimate, rooms"),
+        F("string", "id", "inspection, unstable, belt, contaminated, infected, noCloth, anger, centrifuge, cryo, ultimate, rooms, checkboard, logbook, order, tasting, inspectionSoon"),
         F("string", "target", "Station-Id, chamber oder leer"),
         F("bool", "info", "Reiner Info-Hinweis: verschwindet nach hintInfoSec")]),
     ("TutorialNextConfig", "Hinweis auf den nächsten Schritt im Arbeitsablauf (Texte ui.tutorial.next.<id>).", [

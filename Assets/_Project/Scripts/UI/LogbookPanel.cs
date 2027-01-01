@@ -148,7 +148,12 @@ namespace PlanErfuellt
         /// <summary>Beim Schließen gilt alles als gelesen.</summary>
         protected override void OnClosed()
         {
-            if (GM != null && GM.State != null) GM.State.logbookNew.Clear();
+            if (GM != null && GM.State != null)
+            {
+                GM.State.logbookNew.Clear();
+                // Wer das Heft schon gefunden hat, braucht den Hinweis darauf nicht mehr (D268)
+                GM.State.hintsSeen.Add("logbook");
+            }
             shownKey = null;
         }
 

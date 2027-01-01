@@ -398,3 +398,5 @@ Stand der Umsetzung nach `09_Prompts.md`. Pro Phase ein Git-Commit „Phase N: �
 - Vier Grammophonplatten in besserer Qualität ersetzt (D262), 01.01.2027. Nur gemessen, nicht angehört.
 - Mine gekürzt und entschärft: keine Totenköpfe und kein Schreckmoment mehr, rund 26 s (D264), 01.01.2027, 248 Tests grün. Geprüft per Skript im Kreativmodus ab Ankunft an der Mine, nicht von Hand. Startmusik läuft im Startbildschirm.
 - Logbuch-Überlappung behoben, Tür und Pelzmäntel an der Mine (D265), sechs neue Serum-Mutationen und vier Nebenwirkungen beim Direktor (D266), 01.01.2027, 249 Tests grün. Geprüft per Skript im Kreativmodus mit Bildern, nicht von Hand; Geräusche nicht angehört. Neue Startmusik: langsame, düstere Polka „Leierkasten 1“ statt Marsch (D262).
+- Grüne Pupswolke beim Direktor (D267), 01.01.2027, 249 Tests grün. Geprüft per Skript im Kreativmodus mit Bildern, nicht von Hand.
+- Logbuch-Hinweis nach der Einführung (D268), 01.01.2027, 250 Tests grün. Geprüft per Skript im Kreativmodus mit Bild, nicht im echten Durchlauf ab Tag 1.

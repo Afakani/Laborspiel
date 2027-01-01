@@ -37,6 +37,21 @@ namespace PlanErfuellt.Tests
         }
 
         [Test]
+        public void LogbookIsExplainedWithTheFirstEntry()
+        {
+            var s = Started();
+            var c = new HintLogic.Context();
+            Assert.IsNull(HintLogic.Tick(s, cfg, c, 0.1f), "leeres Heft: kein Hinweis");
+            s.logbookNew.Add("1-1-1");
+            Assert.AreEqual("logbook", HintLogic.Tick(s, cfg, c, 0.1f));
+            s.logbookNew.Clear();
+            HintLogic.Tick(s, cfg, c, 0.1f);
+            Assert.IsNull(s.hint, "gelesen: erledigt");
+            s.logbookNew.Add("2-1-1");
+            Assert.IsNull(HintLogic.Tick(s, cfg, c, 0.1f), "nur beim ersten Mal");
+        }
+
+        [Test]
         public void EveryHintHasAText()
         {
             var t = TestData.Texts();
