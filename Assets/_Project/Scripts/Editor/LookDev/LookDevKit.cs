@@ -365,7 +365,7 @@ namespace PlanErfuellt.EditorTools
 
         // ---------- Mesh-Bau ----------
 
-        class MeshBuilder
+        internal class MeshBuilder
         {
             readonly List<Vector3> v = new List<Vector3>();
             readonly List<Vector3> n = new List<Vector3>();

@@ -404,6 +404,17 @@ CLASSES = [
         F("float", "waitGapCow", "Kuh wartet so weit vor der geschlossenen Tür (Mitte, mal Größe)"),
         F("float", "waitGapHen"), F("float", "clearGapCow", "Tür schließt, wenn die Kuh so weit hindurch ist (mal Größe)"),
         F("float", "clearGapHen")]),
+    ("ButcherConfig", "Schlachtungskammer hinter der Glasfront am Bandende (D256).", [
+        F("float", "standDepth", "So weit hinter der Wandvorderseite steht das Tier beim Schlag (m)"),
+        F("float", "doorSec", "Dauer Glastür öffnen oder schließen"),
+        F("float", "doorWaitGap", "Tier wartet so weit vor der geschlossenen Glastür (m)"),
+        F("float", "doorClearGap", "Tür schließt, wenn das Tier so weit hindurch ist (m)"),
+        F("float", "turnDepth", "Ab hier hinter der Wand dreht sich das Tier quer zum Schlächter (m)"),
+        F("float", "windupSec", "Axt ausholen"), F("float", "holdSec", "Kurz oben halten"),
+        F("float", "strikeSec", "Zuschlagen"),
+        F("float", "redSec", "So lange bleibt die Scheibe rot"), F("float", "wipeSec", "Scheibenwischer: je Richtung"),
+        F("float", "recoverSec", "Axt wieder abstellen"),
+        F("float", "volume", "Lautstärke von Schlag und Wischer")]),
     ("ChamberFireConfig", "Feuer bei der Vernichtung (Not-Stopp) statt Gas.", [
         F("float", "afterSec", "Nachbrennen, nachdem das Tier weg ist"),
         F("float", "lightIntensity"), F("float", "flickerAmp"), F("float", "flickerFreq"),

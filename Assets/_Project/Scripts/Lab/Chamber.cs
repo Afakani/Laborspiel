@@ -30,6 +30,9 @@ namespace PlanErfuellt
         AnimalVisuals model;
         float x, exitZ, drop, pop = 1f, sink, destroyTimer;
         float spinVel, spinAngle, spinHold;
+        ButcherRoom butcher;
+        bool striking;
+        float exitYaw;
 
         GameManager GM => GameManager.Instance;
         GameState S => GM.State;
@@ -99,6 +102,7 @@ namespace PlanErfuellt
 
         void Start()
         {
+            butcher = FindAnyObjectByType<ButcherRoom>();
             GameSettings.Changed += SyncCreepy;
             SyncCreepy();
             cowModel.gameObject.SetActive(false);
@@ -192,6 +196,7 @@ namespace PlanErfuellt
             UpdateBlackout(dt);
             S.currentRate = 0f;
             UpdateDoorWishes();
+            UpdateButcher();
             if (dt <= 0f || State == AnimalState.Empty || model == null) return;
 
             var a = Cfg.animal;
@@ -218,6 +223,11 @@ namespace PlanErfuellt
                     }
                     else
                     {
+                        if (butcher != null)
+                        {
+                            if (WalkToButcher(dt)) return;
+                            break;
+                        }
                         float targetZ = -Cfg.layout.room.frontWallZ - 0.4f;
                         exitZ = Mathf.Min(targetZ, exitZ + dt * a.exitSpeed);
                         if (exitZ >= targetZ - 0.5f)
@@ -269,6 +279,37 @@ namespace PlanErfuellt
             if (open || from > doorX) return to;
             float stop = doorX - WaitGap;
             return from >= stop ? from : Mathf.Min(to, stop);
+        }
+
+        /// <summary>Durch die Glastür zum Schlächter (D256); wahr, sobald der Schlag sitzt und das Tier verbucht ist.</summary>
+        bool WalkToButcher(float dt)
+        {
+            var b = Cfg.butcher;
+            float wall = -Cfg.layout.room.frontWallZ;
+            float next = Mathf.Min(wall + b.standDepth, exitZ + dt * Cfg.animal.exitSpeed);
+            // Vor der geschlossenen Scheibe warten
+            if (butcher.DoorOpen < 1f && exitZ <= wall - b.doorWaitGap) next = Mathf.Min(next, wall - b.doorWaitGap);
+            exitZ = next;
+            if (!striking && exitZ > wall - b.doorWaitGap) butcher.Raise();
+            if (exitZ < wall + b.standDepth - 0.01f || butcher.DoorOpen > 0f) return false;
+            if (!striking)
+            {
+                striking = true;
+                butcher.Strike();
+            }
+            if (!butcher.TakeHit()) return false;
+            FinishProcessing();
+            butcher.Delivered();
+            return true;
+        }
+
+        /// <summary>Glastür auf, solange das Tier noch nicht ganz hindurch ist; bricht der Vorgang ab, Axt herunter.</summary>
+        void UpdateButcher()
+        {
+            if (butcher == null) return;
+            bool exit = State == AnimalState.Exit;
+            butcher.WantDoor = exit && x > RightDoorX && exitZ < -Cfg.layout.room.frontWallZ + Cfg.butcher.doorClearGap;
+            if (!exit) butcher.Cancel();
         }
 
         void UpdateLiving(float dt)
@@ -388,6 +429,10 @@ namespace PlanErfuellt
             float bob = stats.floatHeight > v.floatBobFrom ? v.floatBobAmp * Mathf.Sin(t * v.floatBobFreq) : 0f;
             float y = a.standY + stats.floatHeight + bob + (State == AnimalState.Enter ? drop : 0f) - (State == AnimalState.Destroy ? sink : 0f);
             model.transform.localPosition = new Vector3(x - CenterX, y, exitZ) + model.ActOffset;
+            // Auf dem letzten Bandstück dreht sich das Tier mit; es behält seine Größe
+            bool spur = State == AnimalState.Exit && butcher != null && exitZ > 0.1f;
+            float yawGoal = spur && exitZ < -Cfg.layout.room.frontWallZ + Cfg.butcher.turnDepth ? -90f : 0f;
+            exitYaw = spur ? Mathf.MoveTowards(exitYaw, yawGoal, dt * 260f) : 0f;
 
             // Alberner Zentrifugen-Kreisel: Tier dreht sich nach zentrifugiertem Serum wie verrückt um sich selbst (D195)
             if (spinVel > 1f)
@@ -399,6 +444,7 @@ namespace PlanErfuellt
                 float rad = spinAngle * Mathf.Deg2Rad * 2f;
                 model.transform.localRotation = Quaternion.Euler(Mathf.Sin(rad) * tilt * 0.65f, spinAngle, Mathf.Cos(rad) * tilt);
             }
+            else if (spur) model.transform.localRotation = Quaternion.Euler(0f, exitYaw, 0f);
             else if (!model.Acting && model.transform.localRotation != Quaternion.identity)
             {
                 model.transform.localRotation = Quaternion.Slerp(model.transform.localRotation, Quaternion.identity, Mathf.Min(1f, dt * 8f));
@@ -407,7 +453,7 @@ namespace PlanErfuellt
             glowLight.color = model.GlowColor;
             glowLight.intensity = model.Glow * v.lightFactor * model.Pulse * model.GlowBoost;
             glowLight.enabled = glowLight.intensity > 0.01f;
-            glowLight.transform.localPosition = new Vector3(x - CenterX, y + v.lightOffsetY, v.lightOffsetZ);
+            glowLight.transform.localPosition = new Vector3(x - CenterX, y + v.lightOffsetY, v.lightOffsetZ + exitZ);
 
             UpdateLabel(y);
         }
@@ -416,7 +462,7 @@ namespace PlanErfuellt
         {
             var a = Cfg.animal;
             var t = GM.Texts;
-            bool visible = State != AnimalState.Destroy && State != AnimalState.Flying && !(S.chamberCovered && Mathf.Abs(x - CenterX) < Cfg.layout.chamber.radius);
+            bool visible = exitZ < 0.5f && State != AnimalState.Destroy && State != AnimalState.Flying && !(S.chamberCovered && Mathf.Abs(x - CenterX) < Cfg.layout.chamber.radius);
             label.Show(visible);
             if (!visible) return;
 
@@ -638,6 +684,7 @@ namespace PlanErfuellt
             if (S.blackoutTimer > 0f) return Feedback.Error("ui.errors.blackoutBelt");
             stats.brave = State == AnimalState.Unstable || stats.minStability < Cfg.processing.braveMinStab;
             if (stats.brave) GM.Toast("ui.toasts.braveStart", ToastKind.Warn);
+            striking = false;
             SetState(AnimalState.Exit);
             EventBus.RaiseLeverPulled(2);
             return Feedback.Ok;
@@ -662,7 +709,7 @@ namespace PlanErfuellt
             float meat = stats.Meat(Cfg);
             float quality = stats.Quality(Cfg);
             Production.Deliver(S, Cfg, 'f', meat, quality);
-            if (exitSteam != null) exitSteam.Emit(24);
+            if (exitSteam != null && butcher == null) exitSteam.Emit(24);
             AudioService.Instance?.Play("steam", 1.05f, 0.65f);
             AudioService.Instance?.Play("ding", 0.95f, 0.45f);
             GM.Toast("ui.toasts.processed", ToastKind.Good, ("n", meat.ToString("0.0", German)));

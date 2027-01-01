@@ -23,8 +23,8 @@ namespace PlanErfuellt.EditorTools
             var ceil = BlockoutKit.Box(shell, "Ceiling", new Vector3(0f, h + 0.1f, zMid), new Vector3(2f * x + t, 0.2f, depth + t), M.Ceiling);
             BlockoutKit.CastShadows(ceil, false);
 
-            // Geschlossene Frontwand (kein Tor und kein weißes Loch am Ende des Fließbands, D183)
-            Wall(shell, "Wall_Front", new Vector3(0f, h * 0.5f, zFront + t * 0.5f), new Vector3(2f * x, h, t), new Vector3(0f, 0f, -1f));
+            // Frontwand mit der Glasfront der Schlachtungskammer am Bandende (D256)
+            BuildFrontWall(shell, L);
             // Rückwand mit Türen zu den Nebenzimmern; der Anbau dahinter kommt aus LabWingBuilder
             LabWingBuilder.BuildHallBackWall(shell, L);
             // Linke Wand
@@ -110,19 +110,19 @@ namespace PlanErfuellt.EditorTools
             return go;
         }
 
-        /// <summary>Frontwand mit echter offener Durchfahrt nach außen am Förderband-Ausgang (ohne Tor, D182).</summary>
-        static void BuildFrontWallWithBeltOpening(Transform parent, LayoutConfig L, float x, float t, float h, float zFront)
+        /// <summary>Frontwand mit Öffnung für die Glasfront der Schlachtungskammer; ersetzt eine vorhandene Frontwand.</summary>
+        public static void BuildFrontWall(Transform parent, LayoutConfig L)
         {
-            float ox = L.belt.xMax - L.belt.halfWidth;
-            float halfW = L.belt.halfWidth + 0.2f;
-            float openH = 2.6f;
-            float x0 = ox - halfW, x1 = ox + halfW;
-            float zc = zFront + t * 0.5f;
-            // Linkes Wandstück (-x .. x0), rechtes Wandstück (x1 .. +x), Sturz darüber (openH .. h)
+            for (int i = parent.childCount - 1; i >= 0; i--)
+                if (parent.GetChild(i).name.StartsWith("Wall_Front")) Object.DestroyImmediate(parent.GetChild(i).gameObject);
+            float x = L.room.sideWallX, t = L.room.wallThickness, h = L.room.height;
+            float ox = L.belt.xMax - L.belt.halfWidth, openH = ButcherRoomBuilder.OpenHeight;
+            float x0 = ox - ButcherRoomBuilder.OpenHalfWidth, x1 = ox + ButcherRoomBuilder.OpenHalfWidth;
+            float zc = -L.room.frontWallZ + t * 0.5f;
             Wall(parent, "Wall_Front_Left", new Vector3((-x + x0) * 0.5f, h * 0.5f, zc), new Vector3(x0 + x, h, t), Vector3.back);
             Wall(parent, "Wall_Front_Right", new Vector3((x1 + x) * 0.5f, h * 0.5f, zc), new Vector3(x - x1, h, t), Vector3.back);
-            Retexture(BlockoutKit.Box(parent, "Wall_Front_Above", new Vector3(ox, (openH + h) * 0.5f, zc), new Vector3(x1 - x0, h - openH, t), M.WallUpper),
-                new Vector3(x1 - x0, h - openH, t), LookDevMaterials.WallConcrete);
+            var size = new Vector3(x1 - x0, h - openH, t);
+            Retexture(BlockoutKit.Box(parent, "Wall_Front_Above", new Vector3(ox, (openH + h) * 0.5f, zc), size, M.WallUpper), size, LookDevMaterials.WallConcrete).isStatic = true;
         }
 
         static void BuildRightWallWithWindow(Transform parent, LayoutConfig L, float x, float t, float h, float zFront, float zBack)

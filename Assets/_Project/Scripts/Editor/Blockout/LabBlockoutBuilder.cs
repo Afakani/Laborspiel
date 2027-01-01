@@ -53,6 +53,9 @@ namespace PlanErfuellt.EditorTools
             LabEnvironmentBuilder.Build(env, L);
             LookDevHall.Build(env, L);
             LookDevDecor.Build(env, L);
+            HallGreebles.Build(env, L);
+            HallLightShafts.Build(env, L);
+            ButcherRoomBuilder.Build(env, L, cfg.butcher);
             LabLightingSetup.Build(env, L);
             var fxVolumes = LabLightingSetup.BuildFxVolumes(env, cfg);
             LabEnvironmentBuilder.BuildBlackoutFx(env, L, fxVolumes.dark);

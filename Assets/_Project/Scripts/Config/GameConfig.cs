@@ -46,6 +46,7 @@ namespace PlanErfuellt
         public AnimalVisualsConfig animalVisuals = new AnimalVisualsConfig();
         public MutationsConfig mutations = new MutationsConfig();
         public ChamberDoorsConfig chamberDoors = new ChamberDoorsConfig();
+        public ButcherConfig butcher = new ButcherConfig();
         public ChamberFireConfig chamberFire = new ChamberFireConfig();
         public FxConfig fx = new FxConfig();
         public FeelConfig feel = new FeelConfig();

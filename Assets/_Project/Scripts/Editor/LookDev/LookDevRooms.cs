@@ -326,6 +326,7 @@ namespace PlanErfuellt.EditorTools
             for (int k = 0; k < 10; k++)
                 LookDevKit.Box(rad, "Fin", new Vector3(-0.45f + k * 0.1f, 0.5f, 0f), new Vector3(0.06f, 0.65f, 0.12f), L.EnamelCream);
             LookDevKit.Cyl(rad, "Pipe", new Vector3(0f, 0.12f, 0f), 0.02f, 1.5f, L.SteelDark, new Vector3(0f, 0f, 90f), true, 8);
+            HallGreebles.BedroomSticker(rad);
             var shelf = BlockoutKit.Group(g, "WallShelf", new Vector3(b.Cx, 1.48f, b.zb + 0.14f));
             LookDevKit.Box(shelf, "Board", Vector3.zero, new Vector3(1.55f, 0.04f, 0.24f), L.Wood);
             foreach (float bx in new[] { -0.6f, 0.6f })
