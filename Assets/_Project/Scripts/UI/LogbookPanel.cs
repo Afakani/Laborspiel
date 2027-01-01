@@ -1,33 +1,37 @@
 using System.Collections.Generic;
-using System.Text;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace PlanErfuellt
 {
     /// <summary>
-    /// Forschungslogbuch (GDD 12), Taste L: Notizbuch mit Karten (Skizze, Name, Dosis, Vor- und Nachteile),
-    /// Abschnitte Geheimakte, Kuriositäten, Rekordtafel. Nur Entdecktes. Karten werden aus einer Vorlage gebaut.
+    /// Forschungslogbuch (GDD 12, D261), Taste L: altes Laborheft zum Umblättern (Knöpfe, Mausrad, Pfeiltasten) mit
+    /// handgeschriebenen Einträgen, hinten das Mutationsalbum. Einträge werden aus einer Vorlage gebaut und auf die
+    /// Heftseiten verteilt.
     /// </summary>
     public class LogbookPanel : PanelBase
     {
-        [SerializeField] TMP_Text title;
-        [SerializeField] TMP_Text intro;
-        [SerializeField] TMP_Text closeLabel;
-        [SerializeField] Button closeButton;
-        [SerializeField] RectTransform content;
+        [SerializeField] HandwritingText title, counts, sectionTemplate;
+        [SerializeField] TMP_Text closeLabel, albumLabel, prevLabel, nextLabel, pageLeft, pageRight;
+        [SerializeField] Button closeButton, albumButton, prevButton, nextButton;
+        [SerializeField] RectTransform leftPage, rightPage;
         [SerializeField] LogbookCard cardTemplate;
-        [SerializeField] TMP_Text sectionTemplate;
         [SerializeField] GameObject listView;
         [SerializeField] AlbumView album;
-        [SerializeField] Button albumButton;
-        [SerializeField] TMP_Text albumLabel;
-        [SerializeField] Color proColor = new Color(0.16f, 0.45f, 0.15f);
-        [SerializeField] Color conColor = new Color(0.62f, 0.12f, 0.1f);
+        [Header("Heftseite")]
+        [SerializeField] int rowsPerPage = 22;
+        [SerializeField] float flipPause = 0.12f;
 
-        readonly List<GameObject> spawned = new List<GameObject>();
+        readonly List<GameObject> pages = new List<GameObject>();
+        readonly List<(LogbookCard card, int page)> fresh = new List<(LogbookCard, int)>();
         string shownKey;
+        int spread, albumSpread, row, index;
+        float flipAt;
+
+        bool AlbumOpen => album.gameObject.activeSelf;
+        int Spreads => AlbumOpen ? album.Spreads : Mathf.Max(1, (pages.Count + 1) / 2);
 
         protected override void Awake()
         {
@@ -35,7 +39,9 @@ namespace PlanErfuellt
             cardTemplate.gameObject.SetActive(false);
             sectionTemplate.gameObject.SetActive(false);
             closeButton.onClick.AddListener(Close);
-            albumButton.onClick.AddListener(() => ShowPage(!album.gameObject.activeSelf));
+            albumButton.onClick.AddListener(() => ShowAlbum(!AlbumOpen));
+            prevButton.onClick.AddListener(() => Flip(-1));
+            nextButton.onClick.AddListener(() => Flip(1));
         }
 
         protected override void Update()
@@ -44,67 +50,99 @@ namespace PlanErfuellt
             var dc = DayCycle.Instance;
             var gm = GM;
             if (gm == null || dc == null) return;
+            if (IsOpen) FlipInput();
             if (!InputReader.LogbookPressed) return;
             if (IsOpen) Close();
             else if (dc.Mode == DayMode.Play && !gm.PanelOpen && !gm.Clock.Paused && (BuildMode.Instance == null || !BuildMode.Instance.Active)) Open();
         }
 
+        void FlipInput()
+        {
+            if (Time.unscaledTime < flipAt) return;
+            float wheel = Mouse.current != null ? Mouse.current.scroll.ReadValue().y : 0f;
+            var k = Keyboard.current;
+            if (wheel < 0f || k != null && k.rightArrowKey.wasPressedThisFrame) Flip(1);
+            else if (wheel > 0f || k != null && k.leftArrowKey.wasPressedThisFrame) Flip(-1);
+        }
+
+        void Flip(int dir)
+        {
+            int at = AlbumOpen ? albumSpread : spread, to = Mathf.Clamp(at + dir, 0, Spreads - 1);
+            if (to == at) return;
+            flipAt = Time.unscaledTime + flipPause;
+            AudioService.Instance?.Play("page", Random.Range(0.92f, 1.08f), 0.7f);
+            if (AlbumOpen) albumSpread = to;
+            else spread = to;
+            ShowSpread();
+        }
+
         protected override void OnOpened()
         {
-            // Sind nur Mutationen neu, gleich das Album aufschlagen (D248)
-            bool other = false, mutation = false;
-            foreach (var k in GM.State.logbookNew)
-            {
-                if (k.StartsWith("M:")) mutation = true;
-                else other = true;
-            }
-            ShowPage(mutation && !other);
+            closeLabel.text = GM.Texts.Get("ui.logbook.close");
+            prevLabel.text = GM.Texts.Get("ui.logbook.notes.pagePrev");
+            nextLabel.text = GM.Texts.Get("ui.logbook.notes.pageNext");
+            Refresh(true);
+            // Beim ersten neuen Eintrag aufschlagen; sind nur Mutationen neu, gleich das Album (D248)
+            bool mutation = false;
+            foreach (var k in GM.State.logbookNew) mutation |= k.StartsWith("M:");
+            if (fresh.Count > 0) spread = fresh[0].page / 2;
+            ShowAlbum(mutation && fresh.Count == 0);
         }
 
-        /// <summary>Zwischen Rezepten und Mutationsalbum umschalten (D248).</summary>
-        void ShowPage(bool showAlbum)
+        /// <summary>Zwischen Notizen und Mutationsalbum umschalten (D248).</summary>
+        void ShowAlbum(bool on)
         {
-            album.gameObject.SetActive(showAlbum);
-            listView.SetActive(!showAlbum);
-            int n = AlbumLogic.Found(GM.State, GM.Config, GameSettings.Creepy), max = AlbumLogic.Items(GM.Config, GameSettings.Creepy).Length;
-            albumLabel.text = showAlbum ? GM.Texts.Get("ui.album.tabBack") : GM.Texts.Format("ui.album.tab", ("n", n), ("max", max));
-            if (showAlbum)
-            {
-                title.text = GM.Texts.Format("ui.album.title", ("n", n), ("max", max));
-                intro.text = GM.Texts.Format("ui.album.intro", ("sum", GM.Texts.Format("ui.common.money", ("n", GM.Config.album.foundBonus))));
-                closeLabel.text = GM.Texts.Get("ui.logbook.close");
-                album.Fill(GM.State, GM.Config, GM.Texts, GameSettings.Creepy);
-            }
-            else ListHeader();
-        }
-
-        void ListHeader()
-        {
+            album.gameObject.SetActive(on);
+            listView.SetActive(!on);
             var t = GM.Texts;
+            int n = AlbumLogic.Found(GM.State, GM.Config, GameSettings.Creepy), max = AlbumLogic.Items(GM.Config, GameSettings.Creepy).Length;
+            albumLabel.text = on ? t.Get("ui.album.tabBack") : t.Format("ui.album.tab", ("n", n), ("max", max));
+            if (on)
+            {
+                albumSpread = 0;
+                album.Fill(GM.State, GM.Config, t, GameSettings.Creepy);
+                Head(t.Format("ui.album.title", ("n", n), ("max", max)),
+                    t.Format("ui.album.intro", ("sum", t.Format("ui.common.money", ("n", GM.Config.album.foundBonus)))));
+            }
+            else ListHead();
+            ShowSpread();
+        }
+
+        void Head(string left, string right)
+        {
+            title.Write(left, 0f, 0, leftPage.rect.width);
+            counts.Write(right, 0f, 0, rightPage.rect.width);
+        }
+
+        void ListHead()
+        {
             var s = GM.State;
             var cfg = GM.Config;
             int combos = 0, secrets = 0;
-            if (s != null)
+            foreach (var k in s.discoveredRecipes)
             {
-                foreach (var k in s.discoveredRecipes)
-                {
-                    if (k.StartsWith("U:")) secrets++;
-                    else combos++;
-                }
+                if (k.StartsWith("U:")) secrets++;
+                else combos++;
             }
-            int secretsMax = cfg.ultimates != null ? cfg.ultimates.Count : 0;
-            int funFound = s != null ? s.foundFunRecipes.Count : 0;
-            int funMax = cfg.funRecipes != null ? cfg.funRecipes.Count : 0;
+            Head(GM.Texts.Get("ui.logbook.title"), GM.Texts.Format("ui.logbook.notes.counts", ("combos", combos), ("secrets", secrets),
+                ("secretsMax", cfg.ultimates.Count), ("fun", s.foundFunRecipes.Count), ("funMax", cfg.funRecipes.Count)));
+        }
 
-            title.text = $"{t.Get("ui.logbook.title")}  ·  {combos} Rezepte · {secrets}/{secretsMax} Geheim · {funFound}/{funMax} Kuriositäten";
-            string controls = "Steuerung: [LMB] Bedienen, Aufheben & Einsetzen · [1–6/Rad] Inventar · [TAB] Checkboard";
-            if (s != null && s.quota != null)
-            {
-                var q = s.quota;
-                intro.text = $"{controls}\nAktueller Plan {s.planIdx + 1}: Milch {Mathf.FloorToInt(q.prod.m)}/{Mathf.RoundToInt(q.target.m)} t · Eier {Mathf.FloorToInt(q.prod.e)}/{Mathf.RoundToInt(q.target.e)} t · Fleisch {Mathf.FloorToInt(q.prod.f)}/{Mathf.RoundToInt(q.target.f)} t";
-            }
-            else intro.text = $"{t.Get("ui.logbook.intro")}\n{controls}";
-            closeLabel.text = t.Get("ui.logbook.close");
+        /// <summary>Aufgeschlagene Doppelseite zeigen, neue Einträge darauf stempeln.</summary>
+        void ShowSpread()
+        {
+            int at = AlbumOpen ? albumSpread : spread;
+            if (AlbumOpen) album.ShowSpread(at);
+            for (int i = 0; i < pages.Count; i++) pages[i].SetActive(i / 2 == at);
+            prevButton.gameObject.SetActive(at > 0);
+            nextButton.gameObject.SetActive(at < Spreads - 1);
+            pageLeft.text = (at * 2 + 1).ToString();
+            pageRight.text = (at * 2 + 2).ToString();
+            if (AlbumOpen) return;
+            var stamps = GM.Texts.GetList("ui.logbook.stamps");
+            int n = 0;
+            foreach (var (card, page) in fresh)
+                if (page / 2 == at && card.AwaitsStamp) card.Stamp(LogbookNotes.Choose(stamps, page * 3 + n), 0.25f + n++ * 0.35f);
         }
 
         /// <summary>Beim Schließen gilt alles als gelesen.</summary>
@@ -119,48 +157,81 @@ namespace PlanErfuellt
             var gm = GM;
             var s = gm.State;
             string key = $"{s.discoveredRecipes.Count}|{s.foundFunRecipes.Count}|{RecordsKey(s)}";
-            if (!force && key == shownKey) return;
+            if (key == shownKey) return;
             shownKey = key;
-            foreach (var go in spawned) Destroy(go);
-            spawned.Clear();
+            foreach (var go in pages) Destroy(go);
+            pages.Clear();
+            fresh.Clear();
+            index = 0;
+            // Ausgeschaltete Texte lassen sich nicht messen, sonst rutschen die Einträge übereinander
+            bool shown = listView.activeSelf;
+            listView.SetActive(true);
+            NewPage();
 
             var t = gm.Texts;
             var entries = LogbookLogic.Build(s, gm.Config, t);
-            bool anyCombo = entries.Exists(e => e.section == LogbookSection.Combo);
-            if (!anyCombo) Section(t.Get("ui.logbook.empty"), false);
+            if (!entries.Exists(e => e.section == LogbookSection.Combo)) Section(t.Get("ui.logbook.empty"), 0);
             var current = LogbookSection.Combo;
-            // Neues zuerst, mit Stempel (D247)
-            var fresh = entries.FindAll(e => e.isNew);
-            if (fresh.Count > 0)
-            {
-                Section(t.Get("ui.logbook.fresh"));
-                var stamps = t.GetList("ui.logbook.stamps");
-                for (int i = 0; i < fresh.Count; i++)
-                {
-                    AddCard(fresh[i], gm.Config).Stamp(stamps[(fresh[i].title.Length + i) % stamps.Count], 0.25f + i * 0.35f);
-                }
-                if (entries.Exists(e => e.section == LogbookSection.Combo && !e.isNew)) Section(t.Get("ui.logbook.known"));
-            }
             foreach (var e in entries)
             {
-                if (e.isNew) continue;
                 if (e.section != current)
                 {
                     current = e.section;
-                    Section(t.Get(current == LogbookSection.Secret ? "ui.logbook.secretFile" : current == LogbookSection.Curiosity ? "ui.logbook.curiosities" : "ui.logbook.records"));
+                    Section(t.Get(current == LogbookSection.Secret ? "ui.logbook.secretFile" : current == LogbookSection.Curiosity ? "ui.logbook.curiosities" : "ui.logbook.records"), 4);
                 }
-                AddCard(e, gm.Config);
+                Add(e, gm.Config, t);
             }
-            LayoutRebuilder.ForceRebuildLayoutImmediate(content);
+            spread = Mathf.Clamp(spread, 0, Mathf.Max(0, (pages.Count - 1) / 2));
+            listView.SetActive(shown);
+            if (!force) ShowSpread();
         }
 
-        LogbookCard AddCard(LogbookEntry e, GameConfig cfg)
+        void NewPage()
         {
-            var card = Instantiate(cardTemplate, content);
+            var go = new GameObject("Page" + pages.Count, typeof(RectTransform));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(pages.Count % 2 == 0 ? leftPage : rightPage, false);
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            pages.Add(go);
+            row = 0;
+        }
+
+        /// <summary>Block an die nächste freie Zeile setzen; passt er nicht mehr, kommt eine neue Seite.</summary>
+        void Place(RectTransform block, int rows, int keepWith)
+        {
+            if (row > 0 && row + rows + keepWith > rowsPerPage)
+            {
+                NewPage();
+                block.SetParent(pages[pages.Count - 1].transform, false);
+            }
+            block.anchoredPosition = new Vector2(0f, -row * HandwritingText.Rule);
+            row += rows + 1;
+        }
+
+        void Add(LogbookEntry e, GameConfig cfg, TextDatabase t)
+        {
+            var card = Instantiate(cardTemplate, pages[pages.Count - 1].transform);
             card.gameObject.SetActive(true);
-            card.Fill(e, Lists(e), cfg);
-            spawned.Add(card.gameObject);
-            return card;
+            int rows = card.Fill(e, LogbookNotes.Remark(index, t), index, leftPage.rect.width, cfg);
+            Place((RectTransform)card.transform, rows, 0);
+            index++;
+            if (!e.isNew) return;
+            card.AwaitsStamp = true;
+            fresh.Add((card, pages.Count - 1));
+        }
+
+        void Section(string text, int keepWith)
+        {
+            var host = new GameObject("Section", typeof(RectTransform));
+            var rt = (RectTransform)host.transform;
+            rt.SetParent(pages[pages.Count - 1].transform, false);
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
+            rt.sizeDelta = new Vector2(leftPage.rect.width, HandwritingText.Rule);
+            var h = Instantiate(sectionTemplate, rt);
+            h.gameObject.SetActive(true);
+            Place(rt, h.Write(text, 0f, 0, leftPage.rect.width), keepWith);
         }
 
         static string RecordsKey(GameState s)
@@ -168,25 +239,6 @@ namespace PlanErfuellt
             float sum = 0f;
             foreach (var v in s.records.Values) sum += v;
             return sum.ToString("0.0");
-        }
-
-        /// <summary>Abschnittszeile; Hinweise in normaler Schrift, nur Überschriften fett (D219).</summary>
-        void Section(string text, bool heading = true)
-        {
-            var h = Instantiate(sectionTemplate, content);
-            h.gameObject.SetActive(true);
-            h.text = text;
-            if (!heading) h.font = intro.font;
-            spawned.Add(h.gameObject);
-        }
-
-        string Lists(LogbookEntry e)
-        {
-            var sb = new StringBuilder();
-            string pc = ColorUtility.ToHtmlStringRGB(proColor), cc = ColorUtility.ToHtmlStringRGB(conColor);
-            foreach (var p in e.pros) sb.Append("<color=#").Append(pc).Append(">+ ").Append(p).Append("</color>\n");
-            foreach (var c in e.cons) sb.Append("<color=#").Append(cc).Append(">− ").Append(c).Append("</color>\n");
-            return sb.ToString();
         }
     }
 }

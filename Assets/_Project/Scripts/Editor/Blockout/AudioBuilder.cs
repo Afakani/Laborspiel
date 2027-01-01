@@ -38,13 +38,16 @@ namespace PlanErfuellt.EditorTools
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 var imp = (AudioImporter)AssetImporter.GetAtPath(path);
                 var s = imp.defaultSampleSettings;
-                if (s.loadType != AudioClipLoadType.DecompressOnLoad || !imp.forceToMono)
+                // Ganze Musikstücke bleiben gepackt im Speicher (D262)
+                bool song = path.EndsWith(".ogg"), mono = !path.Contains("menu_music");
+                var load = song ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
+                if (s.loadType != load || imp.forceToMono != mono)
                 {
-                    s.loadType = AudioClipLoadType.DecompressOnLoad;
+                    s.loadType = load;
                     s.compressionFormat = AudioCompressionFormat.Vorbis;
-                    s.quality = 0.7f;
+                    s.quality = song ? 0.9f : 0.7f;
                     imp.defaultSampleSettings = s;
-                    imp.forceToMono = true;
+                    imp.forceToMono = mono;
                     imp.SaveAndReimport();
                 }
                 list.Add(AssetDatabase.LoadAssetAtPath<AudioClip>(path));

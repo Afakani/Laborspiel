@@ -713,12 +713,22 @@
     "voiceVolume": 1.0,
     "fadeSec": 1.0,
     "mineFov": 55,
-    "mineWalkSec": 7.0,
-    "mineWorkSec": 9.0,
+    "mineWalkSpeed": 2.4,
+    "mineLookDeg": 170,
+    "mineOverviewSec": 4.5,
+    "mineDoorDist": 7.5,
+    "mineDoorSec": 2.2,
+    "mineNightVolume": 0.9,
+    "mineCaveSec": 3.5,
+    "mineWorkFov": 65,
+    "mineWorkSec": 9.5,
+    "mineWorkFaster": 0.6,
     "mineSwingSec": 1.5,
-    "mineSkyColor": "#3A5272",
-    "mineAmbientColor": "#5E7DA8",
-    "mineFogDensity": 0.03
+    "mineSkyColor": "#121C2C",
+    "mineAmbientColor": "#2E3D57",
+    "mineFogDensity": 0.034,
+    "mineFogDensityOverview": 0.014,
+    "mineFogDensityInside": 0.05
   },
   "layout": {
     "_doc": "Prototyp-Koordinaten (GDD 3): x bleibt, z_unity = -z. facing = Drehung um Y in Unity-Grad, Vorderseite der Station zeigt bei 0 Grad zum Spieler (-Z). size = Kollider [Breite, Hoehe, Tiefe].",
@@ -1549,7 +1559,9 @@
     "sfx": 1,
     "voices": 16,
     "menuVolume": 0.5,
+    "menuMusicVolume": 0.9,
     "directorVoiceVolume": 1.7,
+    "mouthFullRms": 0.22,
     "directorVoiceBlend": 0.45,
     "directorVoiceDuck": 0.4,
     "mooEveryMin": 9,
@@ -1891,12 +1903,19 @@
     ]
   },
   "humanMutations": {
-    "_doc": "Mutationen von Direktor (Serum im Kaviar) und Kommissar (beschlagnahmtes Serum), D244. Immer nur eine auf einmal, auch im Gruselmodus bleibt es harmlos. creepy: on = nur im Gruselmodus.",
+    "_doc": "Mutationen von Direktor (Serum im Kaviar) und Kommissar (beschlagnahmtes Serum), D244. Immer nur eine auf einmal, auch im Gruselmodus bleibt es harmlos. Der Direktor bekommt dazu eine Nebenwirkung (sideEffects, D266). creepy: on = nur im Gruselmodus.",
     "growSec": 1.2,
     "tinyScale": 0.5,
     "bigHeadScale": 1.65,
     "longArmScale": 1.7,
     "tinyVoicePitch": 1.45,
+    "roundScale": 1.55,
+    "neckLift": 0.75,
+    "springLift": 0.42,
+    "hoverHeight": 0.45,
+    "rainbowSpeed": 0.25,
+    "sideEverySec": 4.5,
+    "sideEffects": ["spin", "hiccup", "fart", "rainbow"],
     "items": [
       {
         "id": "tiny",
@@ -1942,6 +1961,42 @@
       },
       {
         "id": "beak",
+        "substance": "C",
+        "who": "director",
+        "creepy": "both"
+      },
+      {
+        "id": "bigNose",
+        "substance": "A",
+        "who": "director",
+        "creepy": "both"
+      },
+      {
+        "id": "beard",
+        "substance": "A",
+        "who": "director",
+        "creepy": "both"
+      },
+      {
+        "id": "round",
+        "substance": "B",
+        "who": "director",
+        "creepy": "both"
+      },
+      {
+        "id": "longNeck",
+        "substance": "B",
+        "who": "director",
+        "creepy": "both"
+      },
+      {
+        "id": "spring",
+        "substance": "C",
+        "who": "director",
+        "creepy": "both"
+      },
+      {
+        "id": "propeller",
         "substance": "C",
         "who": "director",
         "creepy": "both"

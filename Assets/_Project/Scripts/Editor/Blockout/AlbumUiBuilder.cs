@@ -13,7 +13,7 @@ namespace PlanErfuellt.EditorTools
     /// </summary>
     public static class AlbumUiBuilder
     {
-        static readonly Color Ink = new Color(0.2f, 0.15f, 0.11f), Leather = new Color(0.27f, 0.16f, 0.1f), Gold = new Color(1f, 0.82f, 0.29f);
+        static readonly Color Gold = new Color(1f, 0.82f, 0.29f);
 
         /// <summary>Alle drei Seiten ins vorhandene HUD-Prefab setzen (ohne den Rest neu zu bauen).</summary>
         [MenuItem("Plan erfüllt/Album: Seiten ins HUD setzen")]
@@ -22,7 +22,7 @@ namespace PlanErfuellt.EditorTools
             var root = PrefabUtility.LoadPrefabContents(HudBuilder.PrefabPath);
             P.Init();
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
-                if (t != null && (t.name == "AlbumButton" || t.name == "Album" || t.name == "MachinePage" || t.name == "MachineToggle" || t.name == "PreviewBox")) Object.DestroyImmediate(t.gameObject);
+                if (t != null && (t.name == "Album" || t.name == "MachinePage" || t.name == "MachineToggle" || t.name == "PreviewBox")) Object.DestroyImmediate(t.gameObject);
             foreach (var c in root.GetComponentsInChildren<MachineShopUI>(true)) Object.DestroyImmediate(c);
             foreach (var c in root.GetComponentsInChildren<NewsPreviewUI>(true)) Object.DestroyImmediate(c);
             AddAlbum(root.GetComponentInChildren<LogbookPanel>(true));
@@ -34,39 +34,15 @@ namespace PlanErfuellt.EditorTools
 
         // ---------- Album ----------
 
+        /// <summary>Eingeklebte Fotos auf beiden Heftseiten: je zwei Spalten und zwei Reihen (D261).</summary>
         public static void AddAlbum(LogbookPanel panel)
         {
             var paper = panel.transform.Find("Root/Paper");
-            var button = P.MakeButton(paper, "AlbumButton", new Vector2(-290f, -22f), new Vector2(330f, 48f), new Color(0.82f, 0.76f, 0.62f), Leather, 20, true);
-            button.GetComponentInChildren<TMP_Text>().color = Ink;
-
-            var view = new GameObject("Album", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
-            var rt = (RectTransform)view.transform;
-            rt.SetParent(paper, false);
-            P.Stretch(rt);
-            rt.offsetMin = new Vector2(40f, 24f);
-            rt.offsetMax = new Vector2(-30f, -140f);
-            view.GetComponent<Image>().color = Color.clear;
-            var content = new GameObject("Content", typeof(RectTransform), typeof(GridLayoutGroup), typeof(ContentSizeFitter));
-            var crt = (RectTransform)content.transform;
-            crt.SetParent(rt, false);
-            crt.anchorMin = new Vector2(0f, 1f);
-            crt.anchorMax = Vector2.one;
-            crt.pivot = new Vector2(0.5f, 1f);
-            crt.sizeDelta = Vector2.zero;
-            var grid = content.GetComponent<GridLayoutGroup>();
-            grid.cellSize = new Vector2(302f, 306f);
-            grid.spacing = new Vector2(18f, 18f);
-            grid.padding = new RectOffset(4, 4, 4, 20);
-            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            grid.constraintCount = 5;
-            content.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            var scroll = view.AddComponent<ScrollRect>();
-            scroll.content = crt;
-            scroll.viewport = rt;
-            scroll.horizontal = false;
-            scroll.scrollSensitivity = 45f;
-            scroll.movementType = ScrollRect.MovementType.Clamped;
+            var view = P.Rect(paper, "Album", Vector2.zero, new Vector2(1720f, 960f));
+            float[] columns = { 128f, 486f, 968f, 1326f };
+            float[] tilts = { -1.6f, 1.1f, 0.8f, -1.2f, 1.4f, -0.7f, -1.5f, 1f };
+            var tiles = new AlbumTile[8];
+            for (int i = 0; i < tiles.Length; i++) tiles[i] = Tile(view, i, new Vector2(columns[i % 4], -140f - i / 4 * 376f), tilts[i]);
 
             var ids = new List<string>();
             var sprites = new List<Sprite>();
@@ -76,37 +52,42 @@ namespace PlanErfuellt.EditorTools
                 ids.Add(item.id);
                 sprites.Add(AlbumShots.Load(item.id));
             }
-            var album = view.AddComponent<AlbumView>();
-            album.Setup(Tile(crt), crt, scroll, ids.ToArray(), sprites.ToArray());
-            view.SetActive(false);
+            var album = view.gameObject.AddComponent<AlbumView>();
+            album.Setup(tiles, ids.ToArray(), sprites.ToArray());
+            view.gameObject.SetActive(false);
 
             var so = new SerializedObject(panel);
-            so.FindProperty("listView").objectReferenceValue = paper.Find("Viewport").gameObject;
             so.FindProperty("album").objectReferenceValue = album;
-            so.FindProperty("albumButton").objectReferenceValue = button;
-            so.FindProperty("albumLabel").objectReferenceValue = button.GetComponentInChildren<TMP_Text>();
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        /// <summary>Sammelbild: Foto oben, darunter Name und Parteikommentar, neue mit rotem Stempel.</summary>
-        static AlbumTile Tile(RectTransform parent)
+        /// <summary>Foto mit Klebestreifen, darunter handschriftlich Name und Kommentar, neue mit rotem Stempel.</summary>
+        static AlbumTile Tile(RectTransform parent, int index, Vector2 pos, float tilt)
         {
-            var go = new GameObject("TileTemplate", typeof(RectTransform), typeof(Image), typeof(Shadow));
-            go.transform.SetParent(parent, false);
-            var shadow = go.GetComponent<Shadow>();
-            shadow.effectColor = new Color(0f, 0f, 0f, 0.3f);
-            shadow.effectDistance = new Vector2(3f, -3f);
-            var photo = P.Img(go.transform, "Photo", new Vector2(12f, -12f), new Vector2(278f, 176f), new Color(0.62f, 0.6f, 0.52f, 0.55f), null, false);
-            var picture = P.Img(photo.transform, "Picture", new Vector2(12f, -4f), new Vector2(254f, 168f), Color.white, null, false);
+            var rt = P.Rect(parent, "Tile" + index, pos, new Vector2(334f, 366f));
+            var photo = P.Img(rt, "Photo", new Vector2(14f, -6f), new Vector2(300f, 212f), new Color(0.95f, 0.91f, 0.8f), null, false);
+            photo.rectTransform.localEulerAngles = new Vector3(0f, 0f, tilt);
+            var shadow = photo.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.35f);
+            shadow.effectDistance = new Vector2(3f, -4f);
+            P.Img(photo.transform, "Back", new Vector2(10f, -10f), new Vector2(280f, 192f), new Color(0.5f, 0.47f, 0.38f), null, false);
+            var picture = P.Img(photo.transform, "Picture", new Vector2(18f, -14f), new Vector2(264f, 184f), Color.white, null, false);
             picture.preserveAspect = true;
-            var title = P.Text(go.transform, "Title", 21, Ink, new Vector2(12f, -194f), new Vector2(278f, 28f), TextAlignmentOptions.Center);
-            var line = P.Text(go.transform, "Line", 18, Ink, new Vector2(12f, -224f), new Vector2(278f, 74f), TextAlignmentOptions.Top);
-            line.textWrappingMode = TextWrappingModes.Normal;
-            var stamp = P.Text(go.transform, "Stamp", 30, new Color(0.76f, 0.1f, 0.08f), new Vector2(-14f, -18f), new Vector2(90f, 40f), TextAlignmentOptions.Center, UiFonts.Bold);
+            var tape = P.Img(photo.transform, "Tape", new Vector2(95f, 16f), new Vector2(110f, 32f), Color.white, LogbookUiBuilder.LoadSprite("LogbookTape.png"), false);
+            tape.rectTransform.localEulerAngles = new Vector3(0f, 0f, -tilt * 2.5f);
+            var title = LogbookUiBuilder.Label(rt, "Title", LogbookUiBuilder.HandBold, 30f, LogbookUiBuilder.Ink, new Vector2(8f, -226f), new Vector2(318f, 36f), TextAlignmentOptions.Center);
+            var line = LogbookUiBuilder.Label(rt, "Line", LogbookUiBuilder.Hand, 27f, LogbookUiBuilder.Ink, new Vector2(8f, -260f), new Vector2(318f, 104f), TextAlignmentOptions.Top);
+            foreach (var t in new[] { title, line })
+            {
+                t.enableAutoSizing = true;
+                t.fontSizeMin = 21f;
+                t.fontSizeMax = t.fontSize;
+                t.gameObject.AddComponent<HandwritingText>();
+            }
+            var stamp = P.Text(rt, "Stamp", 32, LogbookUiBuilder.Pencil, new Vector2(-10f, -14f), new Vector2(96f, 42f), TextAlignmentOptions.Center, UiFonts.Bold);
             stamp.rectTransform.localEulerAngles = new Vector3(0f, 0f, -12f);
-            var tile = go.AddComponent<AlbumTile>();
-            tile.Setup(go.GetComponent<Image>(), picture, title, line, stamp);
-            go.SetActive(false);
+            var tile = rt.gameObject.AddComponent<AlbumTile>();
+            tile.Setup(photo, picture, title, line, stamp);
             return tile;
         }
 

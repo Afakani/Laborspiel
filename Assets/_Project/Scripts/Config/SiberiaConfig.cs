@@ -62,10 +62,26 @@ namespace PlanErfuellt
         /// <summary>Blende am Tor und am Ende</summary>
         public float fadeSec;
         public float mineFov;
-        /// <summary>Erste Einstellung: auf die Mine zu</summary>
-        public float mineWalkSec;
-        /// <summary>Zweite Einstellung: Kohle hacken</summary>
+        /// <summary>Tempo im Wald mit W in m/s</summary>
+        public float mineWalkSpeed;
+        /// <summary>So weit kann man sich im Wald umdrehen (Grad je Seite)</summary>
+        public float mineLookDeg;
+        /// <summary>Schwenk von oben über Wald, Berg und Matschweg</summary>
+        public float mineOverviewSec;
+        /// <summary>Ab diesem Abstand öffnet der Stasi-Mann die Metalltür, in m</summary>
+        public float mineDoorDist;
+        /// <summary>So lange geht die Tür auf</summary>
+        public float mineDoorSec;
+        /// <summary>Lautstärke des Nachtwinds</summary>
+        public float mineNightVolume;
+        /// <summary>In der Mine: die Arbeiter</summary>
+        public float mineCaveSec;
+        /// <summary>Sichtfeld beim Hacken</summary>
+        public float mineWorkFov;
+        /// <summary>Selbst Kohle hacken, man wird angetrieben</summary>
         public float mineWorkSec;
+        /// <summary>Dauer je Schlag am Ende, Anteil vom Anfang</summary>
+        public float mineWorkFaster;
         /// <summary>Dauer eines Schlags mit der Spitzhacke</summary>
         public float mineSwingSec;
         /// <summary>Himmel und Nebel (Hex)</summary>
@@ -73,5 +89,9 @@ namespace PlanErfuellt
         /// <summary>Umgebungslicht (Hex)</summary>
         public string mineAmbientColor;
         public float mineFogDensity;
+        /// <summary>Dünnerer Nebel im Schwenk, damit man Berg und Weg sieht</summary>
+        public float mineFogDensityOverview;
+        /// <summary>Staub im Stollen</summary>
+        public float mineFogDensityInside;
     }
 }

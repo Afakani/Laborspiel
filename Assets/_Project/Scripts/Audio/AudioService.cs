@@ -18,11 +18,13 @@ namespace PlanErfuellt
         readonly Dictionary<string, List<AudioClip>> bank = new Dictionary<string, List<AudioClip>>();
         AudioSource[] voices;
         int nextVoice;
-        AudioSource siren, whir, announce, gramophoneSrc, ambience, menu, dread, speech;
+        AudioSource siren, whir, announce, gramophoneSrc, ambience, menu, menuMusic, dread, night, speech;
         DirectorVoice directorVoice;
 
         /// <summary>Lautstärke des Dröhnens bei der Festnahme (0 = aus, D231).</summary>
         public float Dread { get; set; }
+        /// <summary>Nachtwind im Wald vor der Mine 0..1 (D263).</summary>
+        public float Night { get; set; }
         AudioLowPassFilter lowPass;
         Chamber chamber;
         Transform centrifugeT, mixingT, gramophoneT, directorT;
@@ -62,7 +64,9 @@ namespace PlanErfuellt
             gramophoneSrc = NewSource("GramophoneMusic", TrackClip(0), true);
             ambience = NewSource("HallAmbience", Clip("ambience_loop"), true);
             menu = NewSource("MenuAmbience", Clip("menu_loop"), true);
+            menuMusic = NewSource("MenuMusic", Clip("menu_music"), true);
             dread = NewSource("StasiDrone", Clip("stasi_drone_loop"), true);
+            night = NewSource("MineNight", Clip("mine_night_loop"), true);
             chamber = FindAnyObjectByType<Chamber>();
             var cent = FindAnyObjectByType<Centrifuge>();
             if (cent != null) centrifugeT = cent.transform;
@@ -152,7 +156,7 @@ namespace PlanErfuellt
             return list[Mathf.Abs(index) % list.Count];
         }
 
-        /// <summary>Wählt eine der 3 Schellack-Platten für das Grammophon und startet den Anlauf-Effekt.</summary>
+        /// <summary>Wählt eine der Schellack-Platten für das Grammophon und startet den Anlauf-Effekt.</summary>
         public void SetGramophoneTrack(int index, bool spinUp = true)
         {
             gramTrack = index;
@@ -230,6 +234,19 @@ namespace PlanErfuellt
         float grumbleUntil;
         /// <summary>Spricht oder grummelt der Direktor gerade hörbar (D234)?</summary>
         public bool DirectorTalking => speech != null && speech.isPlaying || Time.time < grumbleUntil;
+
+        const int MouthWindow = 1024;
+        readonly float[] mouthBuf = new float[MouthWindow];
+        /// <summary>Wie weit der Mund des Direktors gerade offen ist (0..1, aus der Lautstärke der Aufnahme, D260); −1 = er spricht ohne Aufnahme.</summary>
+        public float SpeechMouth()
+        {
+            if (speech == null || !speech.isPlaying || speech.clip == null) return -1f;
+            int at = Mathf.Clamp(speech.timeSamples, 0, Mathf.Max(0, speech.clip.samples - MouthWindow));
+            if (!speech.clip.GetData(mouthBuf, at)) return -1f;
+            float sum = 0f;
+            foreach (float v in mouthBuf) sum += v * v;
+            return Mathf.Clamp01(Mathf.Sqrt(sum / MouthWindow) / C.mouthFullRms);
+        }
 
         /// <summary>Länge der Aufnahme zu einem Satz des Direktors in s, 0 = keine vorhanden.</summary>
         public float SpeechLength(string line)
@@ -401,7 +418,9 @@ namespace PlanErfuellt
             Loop(ambience, play, 1f, 0.22f);
             // Startbildschirm und Eröffnungsszene: Brummen, Lampe, ferne Maschinen (D221)
             Loop(dread, Dread > 0f, 1f, Dread);
+            Loop(night, Night > 0f, 1f, Night);
             Loop(menu, dc != null && dc.Mode == DayMode.Intro, 1f, C.menuVolume);
+            Loop(menuMusic, dc != null && dc.Mode == DayMode.Intro, 1f, C.menuMusicVolume, true);
 
             // Lowpass-Filter nur aktivieren, wenn Infektion oder Serum-Rausch läuft (spart DSP beim Drehen, D207)
             if (lowPass != null)
@@ -416,7 +435,7 @@ namespace PlanErfuellt
 
             if (!play)
             {
-                if (gramophoneSrc != null && gramophoneSrc.isPlaying) gramophoneSrc.Stop();
+                if (gramophoneSrc != null && gramophoneSrc.isPlaying) gramophoneSrc.Pause();
                 return;
             }
 
@@ -461,7 +480,7 @@ namespace PlanErfuellt
             }
             else if (gramophoneSrc != null && gramophoneSrc.isPlaying)
             {
-                gramophoneSrc.Stop();
+                gramophoneSrc.Pause(); // nächstes Kurbeln spielt dort weiter (D262)
             }
 
             // Angst vor der Krise: klagt in kurzen Abständen, höher und wackelig (akustische Warnung)
@@ -490,10 +509,10 @@ namespace PlanErfuellt
             }
         }
 
-        void Loop(AudioSource src, bool on, float pitch, float volMult = 1f)
+        void Loop(AudioSource src, bool on, float pitch, float volMult = 1f, bool music = false)
         {
             if (src == null || src.clip == null) return;
-            float level = Level(false) * volMult;
+            float level = Level(music) * volMult;
             if (on && level > 0f)
             {
                 src.pitch = pitch;

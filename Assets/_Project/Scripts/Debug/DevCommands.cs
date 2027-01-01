@@ -185,6 +185,14 @@ namespace PlanErfuellt
                 d.Spice(new Dose(k == 0 ? 1 : 0, k == 1 ? 1 : 0, k == 2 ? 1 : 0));
                 return "Er mutiert.";
             }), () => new[] { "a", "b", "c" });
+            r.Add("direktor nebenwirkung", "<name>", "zufällige Mutation mit dieser Nebenwirkung", WithBoss((d, c, a) =>
+            {
+                string id = a.Length > 0 ? Array.Find(HumanSide.All, m => string.Equals(m, a[0], StringComparison.OrdinalIgnoreCase)) : null;
+                if (id == null) return "!Es gibt: " + string.Join(", ", HumanSide.All);
+                var all = HumanMutations("director");
+                d.Spice(all[UnityEngine.Random.Range(0, all.Length)], id);
+                return "Er mutiert.";
+            }), () => HumanSide.All);
             r.Add("direktor mutation", "<name>", "eine bestimmte Mutation geben", WithBoss((d, c, a) =>
             {
                 string id = a.Length > 0 ? Array.Find(HumanMutations("director"), m => string.Equals(m, a[0], StringComparison.OrdinalIgnoreCase)) : null;

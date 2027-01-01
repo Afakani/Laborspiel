@@ -272,7 +272,7 @@ namespace PlanErfuellt.EditorTools
             return v;
         }
 
-        static VolumeProfile Profile(string path)
+        internal static VolumeProfile Profile(string path)
         {
             var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
             if (profile == null)
@@ -298,7 +298,7 @@ namespace PlanErfuellt.EditorTools
             return vol;
         }
 
-        static T Add<T>(VolumeProfile profile) where T : VolumeComponent
+        internal static T Add<T>(VolumeProfile profile) where T : VolumeComponent
         {
             var c = profile.Add<T>(true);
             c.name = typeof(T).Name;

@@ -10,6 +10,10 @@ namespace PlanErfuellt
         public bool isNew;
         public string title;
         public string sub;
+        /// <summary>Dosis in Worten für das Heft (D261).</summary>
+        public string noteSub;
+        /// <summary>Handschriftliche Notiz als Fließtext.</summary>
+        public string note;
         public List<string> pros = new List<string>();
         public List<string> cons = new List<string>();
         /// <summary>Dosis für die Skizze.</summary>

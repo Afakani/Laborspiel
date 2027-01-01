@@ -6,12 +6,13 @@ namespace PlanErfuellt.EditorTools
     /// Stasi-Mann (D162, neu gestaltet in D231): bodenlanger schwarzer Ledermantel, hochgeschlagener Kragen, Hut tief im Gesicht,
     /// fahle Haut. Der erste hat nur zwei kalte Lichtpunkte statt Augen und trägt den Koffer mit dem Reiseanhänger, der zweite
     /// eine runde Brille, die das Licht spiegelt. Blickrichtung +Z; Beine an Hüft-Pivots, Köpfe drehbar. Ohne Kollider, nicht statisch.
+    /// fur: an der Mine schwarzer Pelzmantel statt Leder (D265).
     /// </summary>
     public static class LookDevStasi
     {
-        public static Transform Build(Transform parent, string name, Vector3 pos, out Transform legL, out Transform legR, bool withCase)
+        public static Transform Build(Transform parent, string name, Vector3 pos, out Transform legL, out Transform legR, bool withCase, bool fur = false)
         {
-            var leather = BlockoutKit.Mat("LD_StasiCoat", LabMaterials.Hex("#08080A"), 0.15f, 0.72f);
+            var leather = fur ? BlockoutKit.Mat("LD_StasiFur", LabMaterials.Hex("#121113"), 0f, 0.28f) : BlockoutKit.Mat("LD_StasiCoat", LabMaterials.Hex("#08080A"), 0.15f, 0.72f);
             var cloth = BlockoutKit.Mat("LD_StasiTrousers", LabMaterials.Hex("#0C0C0E"), 0f, 0.2f);
             var skin = BlockoutKit.Mat("LD_StasiSkin", LabMaterials.Hex("#9A9890"), 0f, 0.3f);
             var black = BlockoutKit.Mat("LD_StasiBlack", LabMaterials.Hex("#030303"), 0.2f, 0.85f);
@@ -37,33 +38,36 @@ namespace PlanErfuellt.EditorTools
             legR = Leg("LegR", 0.12f);
 
             // Mantel bis fast zum Boden: schmale Taille, sehr breite kantige Schultern
-            var coat = LookDevKit.Obj(root, "Coat", LookDevKit.Lathe("StasiCoatLong", new[]
+            var cut = new[]
             {
                 new Vector2(0.35f, 0.16f), new Vector2(0.33f, 0.4f), new Vector2(0.28f, 0.8f), new Vector2(0.235f, 1.08f), new Vector2(0.27f, 1.28f),
                 new Vector2(0.32f, 1.46f), new Vector2(0.33f, 1.55f), new Vector2(0.24f, 1.63f), new Vector2(0.1f, 1.67f), new Vector2(0.05f, 1.68f)
-            }, 32), Vector3.zero, leather, null, false);
+            };
+            var coat = LookDevKit.Obj(root, "Coat", LookDevKit.Lathe("StasiCoatLong", cut, 32), Vector3.zero, leather, null, false);
             coat.transform.localScale = new Vector3(1.2f, 1f, 0.76f);
             var belt = LookDevKit.Cyl(root, "Belt", new Vector3(0f, 1.08f, 0f), 0.245f, 0.075f, black, null, false, 32);
             belt.transform.localScale = new Vector3(1.2f, 1f, 0.78f);
             LookDevKit.Box(root, "Buckle", new Vector3(0f, 1.08f, 0.195f), new Vector3(0.075f, 0.06f, 0.015f), steel, null, false);
+            if (fur) Fur(root, cut, leather);
             // Knopfleiste und Revers
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 4 && !fur; i++)
                 foreach (float x in new[] { -0.065f, 0.065f })
                     BlockoutKit.Sphere(root, "Button", new Vector3(x, 1.2f + i * 0.08f, 0.205f + i * 0.012f), 0.012f, steel, false);
             foreach (float x in new[] { -1f, 1f })
             {
-                LookDevKit.Box(root, "Lapel", new Vector3(0.1f * x, 1.53f, 0.215f), new Vector3(0.11f, 0.2f, 0.02f), black, new Vector3(-22f, 0f, 24f * x), false);
+                if (!fur) LookDevKit.Box(root, "Lapel", new Vector3(0.1f * x, 1.53f, 0.215f), new Vector3(0.11f, 0.2f, 0.02f), black, new Vector3(-22f, 0f, 24f * x), false);
                 var pad = BlockoutKit.Sphere(root, "Shoulder", new Vector3(0.35f * x, 1.55f, 0f), 0.1f, leather, false);
                 pad.transform.localScale = new Vector3(0.26f, 0.15f, 0.25f);
             }
-            LookDevKit.Box(root, "PartyPin", new Vector3(-0.17f, 1.44f, 0.235f), new Vector3(0.035f, 0.035f, 0.012f), red, new Vector3(0f, 0f, 45f), false);
+            LookDevKit.Box(root, "PartyPin", new Vector3(-0.17f, 1.44f, fur ? 0.285f : 0.235f), new Vector3(0.035f, 0.035f, 0.012f), red, new Vector3(0f, 0f, 45f), false);
 
             // Arme hängen steif herab, schwarze Lederhandschuhe
             foreach (float x in new[] { -0.42f, 0.42f })
             {
                 var a = BlockoutKit.Group(root, x < 0f ? "ArmL" : "ArmR", new Vector3(x, 1.54f, 0f));
                 LookDevKit.Cyl(a, "Sleeve", new Vector3(0f, -0.33f, 0f), 0.085f, 0.66f, leather, null, false, 16);
-                LookDevKit.Cyl(a, "Cuff", new Vector3(0f, -0.64f, 0f), 0.098f, 0.09f, black, null, false, 16);
+                if (fur) LookDevKit.Obj(a, "FurSleeve", StasiFur.Shell("StasiFurSleeve", new[] { new Vector2(0.095f, -0.66f), new Vector2(0.09f, -0.3f), new Vector2(0.088f, 0f) }, Vector2.one, 42f, 0.08f, 0.35f, 5), Vector3.zero, leather, null, false);
+                else LookDevKit.Cyl(a, "Cuff", new Vector3(0f, -0.64f, 0f), 0.098f, 0.09f, black, null, false, 16);
                 var glove = BlockoutKit.Sphere(a, "Glove", new Vector3(0f, -0.75f, 0.01f), 0.07f, black, false);
                 glove.transform.localScale = new Vector3(0.12f, 0.2f, 0.15f);
             }
@@ -123,6 +127,16 @@ namespace PlanErfuellt.EditorTools
             foreach (var c in root.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
             foreach (var t in root.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
             return root;
+        }
+
+        /// <summary>Zotteln über dem ganzen Mantel, dazu ein dicker Pelzkragen um Hals und Schultern.</summary>
+        static void Fur(Transform root, Vector2[] cut, Material mat)
+        {
+            LookDevKit.Obj(root, "FurCoat", StasiFur.Shell("StasiFurCoat", cut, new Vector2(1.2f, 0.76f), 34f, 0.11f, 0.3f, 3), Vector3.zero, mat, null, false);
+            LookDevKit.Obj(root, "FurCollar", StasiFur.Shell("StasiFurCollar", new[]
+            {
+                new Vector2(0.3f, 1.5f), new Vector2(0.27f, 1.6f), new Vector2(0.21f, 1.69f), new Vector2(0.165f, 1.76f)
+            }, new Vector2(1.25f, 0.95f), 46f, 0.13f, 0.6f, 4), Vector3.zero, mat, null, false);
         }
     }
 }

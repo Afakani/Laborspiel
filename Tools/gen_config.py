@@ -265,7 +265,8 @@ CLASSES = [
         F("string", "key", "Textpfad der Meldung, z. B. ui.toasts.planMet"), F("string", "sound", "Klang-Id (Dateiname ohne Endung)")]),
     ("AudioConfig", "Ton (GDD 14, Prototyp SFX/updateAudio): Pegel, Tierlaute, Musik, Schleifen, Zuordnung zu Meldungen.", [
         F("float", "master", "Gesamtpegel (Prototyp master 0.45)"), F("float", "music", "Standard Musik 0..1"), F("float", "sfx", "Standard Effekte 0..1"),
-        F("int", "voices", "Gleichzeitige Effektquellen"), F("float", "menuVolume", "Lautstärke der Schleife im Startbildschirm"),
+        F("int", "voices", "Gleichzeitige Effektquellen"), F("float", "menuMusicVolume", "Lautstärke der Musik im Startbildschirm"), F("float", "menuVolume", "Lautstärke der Schleife im Startbildschirm"),
+        F("float", "mouthFullRms", "Ab dieser Lautstärke der Aufnahme ist der Mund ganz offen"),
         F("float", "directorVoiceVolume", "Stimme des Direktors: Lautstärke"), F("float", "directorVoiceBlend", "Stimme: 0 überall gleich laut, 1 nur räumlich"),
         F("float", "directorVoiceDuck", "Stimme: Anteil während einer Durchsage"),
         F("float", "mooEveryMin", "Tierlaut frühestens nach s"), F("float", "mooEveryRand", "plus Zufall bis s"),
@@ -308,9 +309,15 @@ CLASSES = [
         F("float", "strideM", "Weg je Doppelschritt in m"), F("float", "legSwingDeg"),
         F("string", "lightColor", "Gegenlicht im Tor (Hex)"), F("float", "lightIntensity"), F("float", "letterbox", "Kinobalken je Anteil der Bildhöhe"),
         F("float", "voiceVolume"), F("float", "fadeSec", "Blende am Tor und am Ende"),
-        F("float", "mineFov"), F("float", "mineWalkSec", "Erste Einstellung: auf die Mine zu"), F("float", "mineWorkSec", "Zweite Einstellung: Kohle hacken"),
+        F("float", "mineFov"), F("float", "mineWalkSpeed", "Tempo im Wald mit W in m/s"), F("float", "mineLookDeg", "So weit kann man sich im Wald umdrehen (Grad je Seite)"),
+        F("float", "mineOverviewSec", "Schwenk von oben über Wald, Berg und Matschweg"),
+        F("float", "mineDoorDist", "Ab diesem Abstand öffnet der Stasi-Mann die Metalltür, in m"), F("float", "mineDoorSec", "So lange geht die Tür auf"),
+        F("float", "mineNightVolume", "Lautstärke des Nachtwinds"),
+        F("float", "mineCaveSec", "In der Mine: die Arbeiter"), F("float", "mineWorkFov", "Sichtfeld beim Hacken"),
+        F("float", "mineWorkSec", "Selbst Kohle hacken, man wird angetrieben"), F("float", "mineWorkFaster", "Dauer je Schlag am Ende, Anteil vom Anfang"),
         F("float", "mineSwingSec", "Dauer eines Schlags mit der Spitzhacke"),
-        F("string", "mineSkyColor", "Himmel und Nebel (Hex)"), F("string", "mineAmbientColor", "Umgebungslicht (Hex)"), F("float", "mineFogDensity")]),
+        F("string", "mineSkyColor", "Himmel und Nebel (Hex)"), F("string", "mineAmbientColor", "Umgebungslicht (Hex)"), F("float", "mineFogDensity"), F("float", "mineFogDensityOverview", "Dünnerer Nebel im Schwenk, damit man Berg und Weg sieht"),
+        F("float", "mineFogDensityInside", "Staub im Stollen")]),
     ("ComboNameEntry", "Fester Name einer Kombination, z. B. 1-1-1 = Planformel.", [
         F("string", "key", "Dosis als A-B-C"), F("string", "displayName", "Name")]),
     ("RoomLayout", "Raummaße in Prototyp-Koordinaten (GDD 3).", [
@@ -511,11 +518,14 @@ CLASSES = [
         F("float", "spiceCatchChance", "Chance, dass er das Serum im Kaviar bemerkt"), F("float", "spiceAnger", "Wut, wenn er es bemerkt"),
         F("float", "spiceSec", "So lange ist er selbst mutiert"), F("float", "spiceVoiceSec", "Abstand seiner Tierlaute")]),
     ("HumanMutationConfig", "Eine Mutation für Direktor oder Kommissar (D244).", [
-        F("string", "id", "tiny, bigHead, longArms, muscles, extraArms, extraEyes, udder, beak"), F("string", "substance", "stärkster Stoff im Serum: A, B oder C"),
+        F("string", "id", "tiny, bigHead, longArms, muscles, extraArms, extraEyes, udder, beak, bigNose, beard, round, longNeck, spring, propeller"), F("string", "substance", "stärkster Stoff im Serum: A, B oder C"),
         F("string", "who", "director, inspector oder both"), F("string", "creepy", "Gruselmodus: on, off oder both")]),
     ("HumanMutationsConfig", "Mutationen der Menschen: immer nur eine auf einmal (D244).", [
         F("float", "growSec", "So lange wächst sie heraus"), F("float", "tinyScale"), F("float", "bigHeadScale"), F("float", "longArmScale"),
-        F("float", "tinyVoicePitch", "Stimme, wenn er geschrumpft ist"), F("HumanMutationConfig[]", "items")]),
+        F("float", "tinyVoicePitch", "Stimme, wenn er geschrumpft ist"),
+        F("float", "roundScale", "Kugelbauch, Breite"), F("float", "neckLift", "Giraffenhals in Metern"), F("float", "springLift", "Kopf auf der Sprungfeder in Metern"),
+        F("float", "hoverHeight", "So hoch hebt ihn der Propeller"), F("float", "rainbowSpeed", "Farbdurchläufe pro Sekunde"),
+        F("float", "sideEverySec", "Abstand der Nebenwirkung"), F("string[]", "sideEffects", "Nebenwirkungen des Direktors: spin, hiccup, fart, rainbow"), F("HumanMutationConfig[]", "items")]),
     ("InspectorQuestionConfig", "Eine Frage im Verhör (Texte inspector.questions.<id>).", [
         F("string", "id"), F("string", "when", "leer = immer, contaminated, animal oder Id einer Mutation")]),
     ("InspectorActsConfig", "Auftritte des Kommissars: Verhör, Mängelliste, Schnüffelnase, Beschlagnahmung, Streit (D244).", [

@@ -277,8 +277,8 @@ namespace PlanErfuellt
             ResetGate();
             if (director != null) director.EndRageCinematic();
             if (hands != null) hands.SetCuffed(false);
-            player.EndEscort();
-            mine.Begin(rage ? GameOverKind.Fired : GameOverKind.Siberia, hud);
+            // Die Handschellen-Steuerung endet erst nach der Mine
+            mine.Begin(rage ? GameOverKind.Fired : GameOverKind.Siberia, hud, player);
         }
 
         void Dim(float k)

@@ -6,7 +6,7 @@ namespace PlanErfuellt
     [Serializable]
     public class HumanMutationConfig
     {
-        /// <summary>tiny, bigHead, longArms, muscles, extraArms, extraEyes, udder, beak</summary>
+        /// <summary>tiny, bigHead, longArms, muscles, extraArms, extraEyes, udder, beak, bigNose, beard, round, longNeck, spring, propeller</summary>
         public string id;
         /// <summary>stärkster Stoff im Serum: A, B oder C</summary>
         public string substance;

@@ -134,7 +134,7 @@ def main():
     with io.open(LIST, 'w', encoding='utf-8', newline='\n') as f:
         f.write('# Sprechliste für den Kommissar\n\nErzeugt von `Tools/gen_director_voice.py`. So gibst du Direktor (director-…) und Kommissar (inspector-…) deine Stimme:\n\n'
                 '1. Satz aufnehmen (WAV, MP3 oder OGG).\n2. Datei genau so nennen wie in der Spalte „Datei“ (Endung egal).\n'
-                '3. In den Ordner `Assets/_Project/Resources/Kommissar/Eigene` legen.\n\nMehr ist nicht nötig. Fehlt eine Aufnahme, brummt die Figur nur und der Untertitel erscheint.\n\n'
+                '3. In den Ordner `Assets/_Project/Resources/Kommissar/Eigene` legen.\n\nSoll deine Stimme unkenntlich werden: `python Tools/edit_voice.py <Ordner mit Aufnahmen>` schneidet, verfremdet und legt die Dateien selbst ab.\n\nMehr ist nicht nötig. Fehlt eine Aufnahme, brummt die Figur nur und der Untertitel erscheint.\n\n'
                 '| Datei | Stimmung | Satz |\n|---|---|---|\n')
         for key, text in lines:
             f.write('| `%s` | %s | %s |\n' % (key, mood(key, text), TEXTS['voice']['spoken'].get(key, text)))

@@ -160,3 +160,10 @@ b = buf(0.9); tone(b, 1046, 0.35, "sine", 0.12); tone(b, 1568, 0.5, "sine", 0.1,
 # Brummen beim Mischen: Schleife, 1 s = 55 Perioden der Grundschwingung (nahtlos)
 b = [(osc("sine", 55 * i / SR) * 0.6 + osc("triangle", 110 * i / SR) * 0.3 + osc("sine", 165 * i / SR) * 0.12) * 0.22 for i in range(SR)]
 save(b, "hum_loop")
+
+# Umblättern im Logbuch (D261): zwei Papierwischer
+for v in range(2):
+    b = buf(0.45)
+    noise(b, 0.3, 0.16, 2600 + 500 * v, "bandpass")
+    noise(b, 0.12, 0.22, 4200, "bandpass", 0.2 + 0.03 * v)
+    save(b, f"page_{v}")

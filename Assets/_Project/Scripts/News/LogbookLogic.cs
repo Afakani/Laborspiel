@@ -24,6 +24,7 @@ namespace PlanErfuellt
             foreach (var d in doses)
             {
                 var info = Formula.GetComboInfo(d, cfg);
+                int stab = Mathf.RoundToInt(Formula.RoundHalfUp(Formula.Stability(d, cfg)));
                 list.Add(new LogbookEntry
                 {
                     section = LogbookSection.Combo,
@@ -32,6 +33,8 @@ namespace PlanErfuellt
                     sub = t.Format("ui.logbook.doseLine", ("a", d.A), ("b", d.B), ("c", d.C), ("stab", Formula.RoundHalfUp(Formula.Stability(d, cfg)))),
                     pros = ComboTexts.Effects(info.pros, t),
                     cons = ComboTexts.Effects(info.cons, t),
+                    noteSub = LogbookNotes.DoseLine(d, stab, cfg, t),
+                    note = LogbookNotes.Effects(d, info, t),
                     sketch = d,
                     kind = AnimalKind.Cow
                 });
@@ -51,6 +54,8 @@ namespace PlanErfuellt
                         sub = t.Format("ui.logbook.secretRecipe", ("a", r.A), ("b", r.B), ("c", r.C)),
                         pros = new List<string>(u.pros),
                         cons = new List<string>(u.cons),
+                        noteSub = t.Format("ui.logbook.secretRecipe", ("a", r.A), ("b", r.B), ("c", r.C)),
+                        note = t.Get("ui.logbook.notes.ultimates." + u.id),
                         sketch = r,
                         kind = AnimalKind.Cow,
                         ultimateId = u.id
@@ -61,9 +66,8 @@ namespace PlanErfuellt
                     list.Add(new LogbookEntry
                     {
                         section = LogbookSection.Secret,
-                        title = "??? (Geheimprojekt)",
-                        sub = $"Noch versiegelt · Hinweis: Gesamtdosis {r.Total}",
-                        pros = new List<string> { "Geheime Kombination aus A-17, B-08 und C-04 finden, um diese Akte zu öffnen." },
+                        title = t.Get("ui.logbook.notes.lockedTitle"),
+                        note = TextDatabase.Fill(LogbookNotes.Choose(t.GetList("ui.logbook.notes.lockedSecret"), list.Count), ("n", r.Total)),
                         cons = new List<string>(),
                         sketch = Dose.Zero,
                         kind = AnimalKind.Cow,
@@ -88,6 +92,8 @@ namespace PlanErfuellt
                             ("a", d.A), ("b", d.B), ("c", d.C)),
                         pros = new List<string>(f.pros),
                         cons = new List<string>(f.cons),
+                        noteSub = LogbookNotes.DoseWords(d, cfg, t),
+                        note = t.Get("ui.logbook.notes.fun." + f.id),
                         sketch = d,
                         kind = f.animal,
                         funId = f.id
@@ -99,9 +105,8 @@ namespace PlanErfuellt
                     list.Add(new LogbookEntry
                     {
                         section = LogbookSection.Curiosity,
-                        title = "??? (Kuriosität)",
-                        sub = $"Noch unentdeckt · Versuchstier: {kindName}",
-                        pros = new List<string> { $"Experimentiere mit ungewöhnlichen Mischungen an diesem Tier ({d.Total} Dosen gesamt)." },
+                        title = t.Get("ui.logbook.notes.lockedTitle"),
+                        note = TextDatabase.Fill(LogbookNotes.Choose(t.GetList("ui.logbook.notes.lockedFun"), list.Count), ("kind", kindName), ("n", d.Total)),
                         cons = new List<string>(),
                         sketch = Dose.Zero,
                         kind = f.animal,
@@ -123,6 +128,8 @@ namespace PlanErfuellt
                     title = t.Get("ui.logbook.recordsCard"),
                     sub = t.Get("ui.logbook.recordsCardSub"),
                     pros = lines,
+                    noteSub = t.Get("ui.logbook.recordsCardSub"),
+                    note = string.Join("\n", lines),
                     cons = new List<string>()
                 });
             return list;

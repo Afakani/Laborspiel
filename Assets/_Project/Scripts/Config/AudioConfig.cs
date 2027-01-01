@@ -14,8 +14,12 @@ namespace PlanErfuellt
         public float sfx;
         /// <summary>Gleichzeitige Effektquellen</summary>
         public int voices;
+        /// <summary>Lautstärke der Musik im Startbildschirm</summary>
+        public float menuMusicVolume;
         /// <summary>Lautstärke der Schleife im Startbildschirm</summary>
         public float menuVolume;
+        /// <summary>Ab dieser Lautstärke der Aufnahme ist der Mund ganz offen</summary>
+        public float mouthFullRms;
         /// <summary>Stimme des Direktors: Lautstärke</summary>
         public float directorVoiceVolume;
         /// <summary>Stimme: 0 überall gleich laut, 1 nur räumlich</summary>

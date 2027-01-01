@@ -312,6 +312,33 @@
       ],
       "extraEyes": [
         "Ich sehe alles! Sogar doppelt!"
+      ],
+      "bigHead": [
+        "So viel Kopf! Endlich passt der ganze Plan hinein!"
+      ],
+      "udder": [
+        "Warum will mich plötzlich jeder melken?"
+      ],
+      "beak": [
+        "Wer lacht, legt morgen selbst Eier!"
+      ],
+      "bigNose": [
+        "Ich rieche Sabotage! Bis nach Wladiwostok!"
+      ],
+      "beard": [
+        "So sieht ein echter Revolutionär aus!"
+      ],
+      "round": [
+        "Ich bin nicht dick. Ich bin übererfüllt!"
+      ],
+      "longNeck": [
+        "Jetzt schaue ich auf alle herab. Wie immer, nur höher!"
+      ],
+      "spring": [
+        "Mein Kopf ist ganz bei der Sache. Meistens!"
+      ],
+      "propeller": [
+        "Genossen! Ich bin das Raumfahrtprogramm!"
       ]
     }
   },
@@ -718,6 +745,7 @@
       "vodkaDrinking": "Der Kommissar trinkt …",
       "vodkaNone": "Kein Wodka – beim nächsten Mal bestellen",
       "gramophoneCrank": "Grammophon kurbeln (Radio Volksstimme)",
+      "gramophoneSwap": "Platte wechseln → {name} ({sec} s)",
       "gramophonePlaying": "Radio Volksstimme läuft … {sec} s",
       "tastingLocked": "Verkostung – gesperrt bis Plan {n}",
       "tastingDone": "Tier ist schon staatlich geprüft",
@@ -841,6 +869,8 @@
       "inspectionPassed": "Kontrolle bestanden. Verschwiegenheitsprämie +{money}",
       "caviar": "Kaviar per Rohrpost an den Direktor geschickt (Wut −{n})",
       "gramophone": "Radio Volksstimme: Marsch-Polka für die Arbeit!",
+      "gramophonePlays": "Grammophon läuft: „{name}“",
+      "gramophoneSwapped": "Platte gewechselt: „{name}“",
       "tasting": "Verkostung: „{text}“ Qualität +{n}",
       "centrifugeRunning": "Zentrifuge läuft – bei GRÜN bremsen!",
       "centrifugeTooEarly": "Zu früh gebremst – nichts passiert.",
@@ -1079,9 +1109,110 @@
       "descDoc": "spritzt bei Krise Gegenmittel aus dem Lager"
     },
     "logbook": {
+      "notes": {
+        "doseWords": "{list}. Hält zu {stab} %.",
+        "dosePart": "{n} × {name}",
+        "doseNone": "nichts",
+        "counts": "{combos} Mischungen, {secrets} von {secretsMax} geheim, {fun} von {funMax} kurios",
+        "pageNext": "umblättern",
+        "pagePrev": "zurück",
+        "effects": {
+          "Meat": [
+            "Die Waage zeigt {n} % mehr Fleisch. Dann zeigte sie nichts mehr.",
+            "Legt ordentlich zu, Fleisch +{n} %.",
+            "Fleisch +{n} %. Passt kaum noch durch die Tür."
+          ],
+          "Rate": [
+            "Gibt {n} % mehr Milch. <s>Zweimal</s> Dreimal nachgemessen.",
+            "Milch +{n} %. Ich brauche einen zweiten Eimer.",
+            "Milch +{n} %. Der Eimer hat gekündigt."
+          ],
+          "Eggs": [
+            "Beim Huhn: Eier +{n} %. Es schaut vorwurfsvoll.",
+            "Huhn legt {n} % mehr Eier. Im Sitzen, im Stehen, im Schlaf.", "Eier +{n} %. Die Hühner verlangen eine Gewerkschaft.", "Eier +{n} %. Frühstück gesichert, Huhn beleidigt."
+          ],
+          "QualityUp": [
+            "Schmeckt sogar besser, Qualität +{n}. Selbst probiert."
+          ],
+          "QualityDown": [
+            "Geschmack schlechter, Qualität −{n}. Kantine fragen, ob das auffällt.",
+            "Qualität −{n}. Schmeckt nach <s>Schuh</s> Fortschritt.", "Qualität −{n}. Der Hund vom Pförtner hat abgelehnt."
+          ],
+          "Stabilized": [
+            "Das Tier bleibt ruhig, Stabilität +{n}. Ich nicht.",
+            "Beruhigt das Tier (Stabilität +{n})."
+          ],
+          "Dampened": [
+            "Bremst aber die Wirkung, −{n} %.",
+            "Leider wirkt der Rest dadurch {n} % schwächer."
+          ],
+          "LowStability": [
+            "<u>Nur {n} % stabil!</u> Nicht danebenstehen.",
+            "<u>Stabilität {n} %.</u> Kittel war neu."
+          ],
+          "Heat": [
+            "Wird heiß wie der Samowar. Kühlen!",
+            "Überhitzt. Spiegelei ging, war aber nicht geplant."
+          ],
+          "Acid": [
+            "Milch kann sauer werden. Der Löffel ist weg.",
+            "Säure in der Milch möglich. Nicht umrühren."
+          ],
+          "Float": [
+            "Das Tier schwebt. Bitte vorher Fenster zu.",
+            "Hebt ab. Strick holen."
+          ],
+          "Belt": [
+            "Zu schwer, das Förderband ächzt.",
+            "Förderband hält das nicht lange aus."
+          ],
+          "NoGain": [
+            "Mehr Ertrag bringt das nicht.",
+            "Ertrag: wie vorher. Aufwand: nicht."
+          ],
+          "FallbackPro": [
+            "Kaum Wirkung, dafür lebt das Tier noch.",
+            "Passiert fast nichts. Ruhiger Nachmittag."
+          ],
+          "FallbackCon": [
+            "Kostet trotzdem Stoff.",
+            "Das Fläschchen ist leer, das Tier wie vorher."
+          ]
+        },
+        "ultimates": {
+          "omega": "Milch und Eier das 3,5-Fache! Qualität 92 %, völlig stabil, keine Nebenwirkungen. <s>Ich werde berühmt.</s> Der Direktor wird berühmt. Das Tier leuchtet allerdings golden, das sieht jede Parteikontrolle.",
+          "koloss": "Fleisch das 4,5-Fache, und er hält mit 95 % still. Füllt die ganze Kammer. Das Förderband reißt dabei oft, und dem Kommissar fällt er sofort auf. <s>Unter Laken verstecken</s> Laken zu klein."
+        },
+        "fun": {
+          "milkhen": "Das Huhn gibt jetzt Milch statt Eier, 60 % mehr als üblich. Eier sind damit vorbei. Die anderen Hühner reden nicht mehr mit ihm.",
+          "sing": "Sie singt Arbeiterlieder. Alle Strophen. Die Parteikontrolle bleibt länger weg, das Volk weint. Milch nicht mehr als sonst, und das Fleisch ist vor Rührung zäh.",
+          "coinhen": "Legt Eier mit Münzprägung, jedes bringt extra SM. Schmecken nach Metall, Qualität sinkt. Einen Zahn <s>verloren</s> investiert."
+        },
+        "lockedSecret": [
+          "Hier fehlt eine Seite. Auf dem Rest steht nur: „insgesamt {n} Dosen, alle drei Stoffe“.",
+          "Seite herausgerissen. Durchgedrückt ist noch: „{n} Dosen zusammen, A, B und C“."
+        ],
+        "lockedFun": [
+          "Gerücht aus der Kantine: {kind}, {n} Dosen insgesamt, und dann wird es seltsam.",
+          "Vorgänger hat notiert: „{kind}, {n} Dosen. Nie wieder.“"
+        ],
+        "lockedTitle": "???",
+        "remarks": [
+          "Meine Idee! Dir.",
+          "Und wo bleibt die Milch?",
+          "Mehr davon!",
+          "Unleserlich. Genehmigt.",
+          "Wer hat das erlaubt? Ach, ich.",
+          "Schöner schreiben!",
+          "Nicht dem Kommissar zeigen!",
+          "Kürzer! Ich lese nur die Bilder.",
+          "Schnitzel?",
+          "Wer trinkt hier Tee?"
+        ]
+      },
       "title": "Forschungslogbuch",
       "intro": "Jede Kombination, die du an einem Tier getestet hast, steht hier mit ihren Vor- und Nachteilen. Mischstation und Pult zeigen bekannte Ergebnisse an.",
-      "empty": "Noch keine Kombination getestet. Misch an der Mischstation ein Serum und sprüh es am Pult auf ein Tier.",
+      "empty": "Noch leer. Erst etwas mischen, dann an ein Tier sprühen, dann weglaufen, dann hier eintragen.",
       "close": "Schließen · L",
       "doseLine": "A{a} · B{b} · C{c} · Stabilität {stab} %",
       "secretFile": "Geheimakte: ultimative Seren",
@@ -1309,12 +1440,6 @@
       "siberiaSign": "SIBIRIEN-EXPRESS",
       "siberiaSign2": "EINFACHE FAHRT",
       "mineName": "SCHACHT 5 „ENDSTATION“",
-      "minePlan": "PLAN: 1000 t",
-      "mineActual": "IST: 3 t",
-      "mineTrend": "TENDENZ: FRIERT",
-      "mineTicket": "RÜCKFAHRKARTEN: AUSVERKAUFT",
-      "mineTemp": "−48 °C · HITZEFREI: NEIN",
-      "minePredecessor": "IHR VORGÄNGER",
       "salute": "SALUT {a}:{b}"
     },
     "names": {
@@ -1719,6 +1844,15 @@
     }
   },
   "radio": {
+    "records": [
+      "Kombinat-Polka",
+      "Fünfjahrplan-Marsch",
+      "Walzer der Milchquote",
+      "Marsch der müden Helden",
+      "Die Kuh kommt nicht zurück",
+      "Ernte gut, alles meldet gut",
+      "Tango im Schlachthof Nr. 3"
+    ],
     "lines": [
       "Achtung, Achtung! Die Milchnorm wurde heute zu 312 Prozent erfüllt.",
       "Genossen, Fleisch ist Fortschritt. Fortschritt ist Pflicht.",
@@ -1756,7 +1890,13 @@
       "Stehenbleiben ist erst ab Dienstgrad Oberst erlaubt."
     ],
     "mine": {
-      "guard": "Ihr neuer Arbeitsplatz. Frische Luft, sicherer Job, unkündbar.",
+      "walk": "[W]  In den Schacht gehen",
+      "guard": "Hinein mit Ihnen. Die Tür geht nur von außen auf.",
+      "cave": "Hier unten endet keine Schicht.",
+      "work": [
+        "Zu wenig. Arbeiten Sie schneller.",
+        "Schneller! Der Letzte war auch langsam. Sie stehen auf ihm."
+      ],
       "director": "Der Plan: 1000 Tonnen Kohle. Sie haben drei. Ich bin enttäuscht, aber warm."
     }
   },

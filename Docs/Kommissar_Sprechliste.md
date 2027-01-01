@@ -6,6 +6,8 @@ Erzeugt von `Tools/gen_director_voice.py`. So gibst du Direktor (director-…) u
 2. Datei genau so nennen wie in der Spalte „Datei“ (Endung egal).
 3. In den Ordner `Assets/_Project/Resources/Kommissar/Eigene` legen.
 
+Soll deine Stimme unkenntlich werden: `python Tools/edit_voice.py <Ordner mit Aufnahmen>` schneidet, verfremdet und legt die Dateien selbst ab.
+
 Mehr ist nicht nötig. Fehlt eine Aufnahme, brummt die Figur nur und der Untertitel erscheint.
 
 | Datei | Stimmung | Satz |
@@ -132,6 +134,15 @@ Mehr ist nicht nötig. Fehlt eine Aufnahme, brummt die Figur nur und der Unterti
 | `director-spiced-muscles-0` | belustigt | Seht her! Das ist alles Planübererfüllung! |
 | `director-spiced-extraArms-0` | überrascht | Mehr Hände! Mehr Orden! |
 | `director-spiced-extraEyes-0` | überrascht | Ich sehe alles! Sogar doppelt! |
+| `director-spiced-bigHead-0` | belustigt | So viel Kopf! Endlich passt der ganze Plan hinein! |
+| `director-spiced-udder-0` | belustigt | Warum will mich plötzlich jeder melken? |
+| `director-spiced-beak-0` | belustigt | Wer lacht, legt morgen selbst Eier! |
+| `director-spiced-bigNose-0` | belustigt | Ich rieche Sabotage! Bis nach Wladiwostok! |
+| `director-spiced-beard-0` | belustigt | So sieht ein echter Revolutionär aus! |
+| `director-spiced-round-0` | belustigt | Ich bin nicht dick. Ich bin übererfüllt! |
+| `director-spiced-longNeck-0` | belustigt | Jetzt schaue ich auf alle herab. Wie immer, nur höher! |
+| `director-spiced-spring-0` | belustigt | Mein Kopf ist ganz bei der Sache. Meistens! |
+| `director-spiced-propeller-0` | belustigt | Genossen! Ich bin das Raumfahrtprogramm! |
 | `inspector-questions-twoHeads-ask` | kommissar | Warum hat dieses Tier zwei Köpfe? |
 | `inspector-questions-director-ask` | kommissar | Warum sieht dieses Tier aus wie der Direktor? |
 | `inspector-questions-wrongVoice-ask` | kommissar | Dieses Tier macht das falsche Geräusch. Erklären Sie das. |

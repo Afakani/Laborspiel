@@ -136,8 +136,23 @@ namespace PlanErfuellt.Tests
                             string id = InspectorActLogic.PickMutation(c, d, who, creepy, r);
                             Assert.IsNotNull(id, who + creepy + d.Key);
                             if (!creepy) Assert.IsFalse(id == "extraArms" || id == "extraEyes", id);
+                            if (who == "director") Assert.IsTrue(texts.Has("director.spiced." + id), id);
                             if (who == "inspector") Assert.IsTrue(texts.Has("inspector.mutated." + id), id);
                         }
+        }
+
+        [Test]
+        public void DirectorHasManyEffectsAndAlwaysASideEffect()
+        {
+            var c = cfg.humanMutations;
+            foreach (var d in new[] { new Dose(1, 0, 0), new Dose(0, 1, 0), new Dose(0, 0, 1) })
+            {
+                var seen = new HashSet<string>();
+                for (float r = 0f; r < 1f; r += 0.01f) seen.Add(InspectorActLogic.PickMutation(c, d, "director", false, r));
+                Assert.GreaterOrEqual(seen.Count, 4, d.Key);
+            }
+            for (float r = 0f; r <= 1f; r += 0.1f) CollectionAssert.Contains(HumanSide.All, HumanSide.Pick(c, r));
+            foreach (var id in c.sideEffects) Assert.Less(HumanSide.Length(id), c.sideEverySec, id);
         }
     }
 }

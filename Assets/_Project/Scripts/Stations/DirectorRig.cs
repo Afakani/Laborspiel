@@ -116,7 +116,9 @@ namespace PlanErfuellt
             int frame;
             if (speaking)
             {
-                float n = Mathf.PerlinNoise(t * mouthRate, 0.3f);
+                // Mit Aufnahme nach ihrer Lautstärke, sonst zufällig (D260)
+                float loud = AudioService.Instance != null ? AudioService.Instance.SpeechMouth() : -1f;
+                float n = loud >= 0f ? loud : Mathf.PerlinNoise(t * mouthRate, 0.3f);
                 frame = n < 0.35f ? (annoyed ? 1 : 0) : (n > 0.7f && annoyed ? 3 : 2);
             }
             else frame = annoyed ? 1 : 0;

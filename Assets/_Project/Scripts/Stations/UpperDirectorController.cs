@@ -77,6 +77,8 @@ namespace PlanErfuellt
         public bool Speaking => speakTimer > 0f;
         /// <summary>Größe des Kopfs (Serum im Kaviar).</summary>
         public float HeadScale { get; set; } = 1f;
+        /// <summary>Hautfarbe durch Serum, Deckkraft = Stärke (D266).</summary>
+        public Color SkinTint { get; set; } = Color.clear;
         public Vector3[] StairsDown => Stairs;
         /// <summary>Auf der Treppe kann man ihn nicht umhauen, er läge in der Luft.</summary>
         public bool OnStairs => transform.position.y > 0.05f && transform.position.y < 3.5f;
@@ -153,6 +155,7 @@ namespace PlanErfuellt
             stayTimer = 9f;
             watchX = Spots[0].x;
             HeadScale = 1f;
+            SkinTint = Color.clear;
             transform.position = Spots[0];
         }
 
@@ -737,7 +740,9 @@ namespace PlanErfuellt
             // Mund reißt beim Brüllen/Knurren weit auf
             if (mouth != null)
             {
-                float open = yelling ? 1.4f + Mathf.Abs(Mathf.Sin(Time.time * 18f)) * 2.8f : 0.7f + anger01 * 0.6f;
+                // Mit Aufnahme nach ihrer Lautstärke (D260), sonst auf und zu
+                float loud = AudioService.Instance != null ? AudioService.Instance.SpeechMouth() : -1f;
+                float open = loud >= 0f ? 0.7f + loud * 3.5f : yelling ? 1.4f + Mathf.Abs(Mathf.Sin(Time.time * 18f)) * 2.8f : 0.7f + anger01 * 0.6f;
                 mouth.localScale = new Vector3(1f, open, 1f);
             }
 
@@ -747,6 +752,7 @@ namespace PlanErfuellt
                 Color c = anger01 < 0.45f
                     ? Color.Lerp(SkinNormal, SkinFlush, anger01 / 0.45f)
                     : Color.Lerp(SkinFlush, SkinFurious, (anger01 - 0.45f) / 0.55f);
+                if (SkinTint.a > 0f) c = Color.Lerp(c, new Color(SkinTint.r, SkinTint.g, SkinTint.b), SkinTint.a);
                 if (skinMat.HasProperty("_BaseColor")) skinMat.SetColor("_BaseColor", c);
                 if (skinMat.HasProperty("_EmissionColor")) skinMat.SetColor("_EmissionColor", c * (anger01 * 0.45f));
             }

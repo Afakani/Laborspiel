@@ -447,18 +447,21 @@ namespace PlanErfuellt
         public void Spice(Dose d) => Spice(InspectorActLogic.PickMutation(GM.Config.humanMutations, d, "director", GameSettings.Creepy, Random.value));
 
         /// <summary>Bestimmte Mutation (Id aus humanMutations).</summary>
-        public void Spice(string id)
+        /// <param name="side">Nebenwirkung, null = auslosen</param>
+        public void Spice(string id, string side = null)
         {
             spiceId = id;
             spiceLeft = C.spiceSec;
             spiceVoiceIn = 3f;
             spiceLineIn = HushSec;
-            mutation.Show(id);
+            mutation.Show(id, false, side ?? HumanSide.Pick(GM.Config.humanMutations, Random.value));
         }
 
         void TickSpice(float dt)
         {
             ctrl.HeadScale = mutation.HeadScale;
+            ctrl.SkinTint = mutation.SkinTint;
+            mutation.Still = ctrl.IsDown || ctrl.Pose == DirectorPose.Nap;
             if (spiceLeft <= 0f) return;
             spiceLeft -= dt;
             if (spiceLeft <= 0f)
@@ -476,6 +479,8 @@ namespace PlanErfuellt
             if (spiceVoiceIn > 0f) return;
             spiceVoiceIn = C.spiceVoiceSec;
             if (spiceId == "udder" || spiceId == "beak") AudioService.Instance?.PlayAt(spiceId == "udder" ? "moo" : "cluck", Eyes, 0.8f, 1f);
+            else if (spiceId == "propeller") AudioService.Instance?.PlayAt("act_propeller", Eyes, 1f, 0.7f);
+            else if (spiceId == "spring" || spiceId == "round") AudioService.Instance?.PlayAt("act_boing", Eyes, spiceId == "round" ? 0.7f : 1f, 0.7f);
         }
 
         // ---------- Streit mit dem Kommissar ----------

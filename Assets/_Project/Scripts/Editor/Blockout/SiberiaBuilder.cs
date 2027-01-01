@@ -134,7 +134,7 @@ namespace PlanErfuellt.EditorTools
             overlay.Setup(top, bottom, fade, sub, prompt);
             canvasGo.SetActive(false);
 
-            var mine = LookDevMine.Build(root, snowMat, overlay);
+            var mine = LookDevMine.Build(root, overlay);
             root.gameObject.AddComponent<ArrestEscort>().Setup(shutter, light, gateSnow, men, legsL, legsR, overlay, mine);
         }
 

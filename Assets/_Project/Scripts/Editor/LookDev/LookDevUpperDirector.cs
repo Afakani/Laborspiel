@@ -50,7 +50,9 @@ namespace PlanErfuellt.EditorTools
             var mouthDark = BlockoutKit.Mat("LD_DirMouthDark", M.Hex("#4A0D0D"), 0f, 0.2f);
             var veinMat = BlockoutKit.Emissive("LD_DirVein", M.Hex("#E01818"), 1.3f, false);
 
-            var body = BlockoutKit.Group(root, "Body", Vector3.zero);
+            // Zwischengelenk für Nebenwirkungen des Serums, der Körper selbst gehört dem UpperDirectorController
+            var sway = dummy ? root : BlockoutKit.Group(root, "Sway", Vector3.zero);
+            var body = BlockoutKit.Group(sway, "Body", Vector3.zero);
             GameObject Part(Transform parent, string name, Mesh mesh, Material mat, Vector3? pos = null, Vector3? euler = null, bool shadows = false) =>
                 LookDevKit.Obj(parent, name, mesh, pos ?? Vector3.zero, mat, euler, false, shadows);
 
@@ -222,10 +224,65 @@ namespace PlanErfuellt.EditorTools
                 lids[0].GetComponent<Renderer>(), lids[1].GetComponent<Renderer>()
             };
 
+            mutation.SetupSway(sway, head);
+            var neck = SpiceParts(body, head, mutation, face, hair, gold, trim);
+            // Der Giraffenhals läuft mit dem Gesicht rot an
+            System.Array.Resize(ref skinRenderers, skinRenderers.Length + 1);
+            skinRenderers[skinRenderers.Length - 1] = neck;
             var ctrl = root.gameObject.AddComponent<UpperDirectorController>();
             ctrl.Setup(body, head, armL, armR, legL, legR, browL, browR, mouth, vein.gameObject, steam, skinRenderers, lids);
             Props(root, body, head, armR, ctrl, mutation, boot, leather, gold, trim, white, pupil);
             root.gameObject.AddComponent<DirectorPoke>();
+        }
+
+        /// <summary>Weitere Folgen des Serums im Kaviar (D266): Riesennase, Rauschebart, Giraffenhals, Sprungfeder, Propeller.</summary>
+        static Renderer SpiceParts(Transform body, Transform head, HumanMutation mutation, Material skin, Material hair, Material gold, Material red)
+        {
+            GameObject Obj(Transform p, string name, Mesh mesh, Material mat, Vector3 pos, Vector3? euler = null) => LookDevKit.Obj(p, name, mesh, pos, mat, euler, false, false);
+            var noseRed = BlockoutKit.Mat("LD_DirNoseRed", M.Hex("#D9604A"), 0f, 0.55f);
+            var steel = BlockoutKit.Mat("LD_DirSpring", M.Hex("#9AA0A6"), 0.8f, 0.6f);
+
+            var nose = BlockoutKit.Group(head, "SpiceNose", new Vector3(0f, -0.02f, 0.25f));
+            BlockoutKit.Sphere(nose, "Bulb", new Vector3(0f, -0.03f, 0.2f), 0.2f, noseRed, false).transform.localScale = new Vector3(0.3f, 0.29f, 0.46f);
+            foreach (float side in new[] { -1f, 1f })
+                BlockoutKit.Sphere(nose, "Wing", new Vector3(0.105f * side, -0.07f, 0.1f), 0.1f, noseRed, false).transform.localScale = new Vector3(0.15f, 0.14f, 0.2f);
+            mutation.AddPart("bigNose", nose);
+
+            // Bart aus spitz zulaufenden Strähnen bis über den Gürtel
+            var beard = BlockoutKit.Group(head, "SpiceBeard", new Vector3(0f, -0.16f, 0.2f));
+            var lock1 = LookDevKit.Lathe("DirBeardLock", new[] { new Vector2(0.001f, -0.95f), new Vector2(0.035f, -0.8f), new Vector2(0.075f, -0.5f), new Vector2(0.095f, -0.18f), new Vector2(0.075f, 0f), new Vector2(0.001f, 0.05f) }, 10);
+            for (int i = 0; i < 9; i++)
+            {
+                float a = (i - 4) / 4f;
+                var strand = Obj(beard, "Lock", lock1, hair, new Vector3(a * 0.19f, Mathf.Abs(a) * 0.07f, 0.1f - Mathf.Abs(a) * 0.12f + (i % 2) * 0.035f), new Vector3(-33f + Mathf.Abs(a) * 8f, 0f, a * 13f));
+                strand.transform.localScale = new Vector3(1f, 1.05f - Mathf.Abs(a) * 0.4f, 0.8f);
+            }
+            mutation.AddPart("beard", beard);
+
+            // Hals und Feder sind 1 m hoch, HumanMutation streckt sie bis zum Kopf
+            var neckFoot = new Vector3(0f, 1.7f, 0.03f);
+            var neck = BlockoutKit.Group(body, "SpiceNeck", neckFoot);
+            var neckSkin = LookDevKit.Cyl(neck, "Neck", new Vector3(0f, 0.5f, 0f), 0.13f, 1f, skin, null, false, 20);
+            mutation.AddPart("longNeck", neck);
+            var spring = BlockoutKit.Group(body, "SpiceSpring", neckFoot);
+            var coil = new List<CombineInstance>();
+            var bit = LookDevKit.Cylinder(0.02f, 0.075f, 6);
+            const int Turns = 6, Steps = 14;
+            for (int i = 0; i < Turns * Steps; i++)
+            {
+                float a = i * Mathf.PI * 2f / Steps;
+                coil.Add(new CombineInstance { mesh = bit, transform = Matrix4x4.TRS(new Vector3(Mathf.Cos(a) * 0.14f, i / (float)(Turns * Steps), Mathf.Sin(a) * 0.14f), Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f) * Quaternion.Euler(90f, 0f, 0f), Vector3.one) });
+            }
+            Obj(spring, "Coil", DirectorModel.Combine("Dir_SpiceSpring", coil), steel, Vector3.zero);
+            mutation.AddPart("spring", spring);
+
+            var prop = BlockoutKit.Group(head, "SpicePropeller", new Vector3(0f, 0.34f, 0f));
+            LookDevKit.Cyl(prop, "Shaft", new Vector3(0f, 0.08f, 0f), 0.02f, 0.2f, gold, null, false, 10);
+            BlockoutKit.Sphere(prop, "Hub", new Vector3(0f, 0.18f, 0f), 0.045f, gold, false);
+            foreach (float side in new[] { -1f, 1f })
+                LookDevKit.Box(prop, "Blade", new Vector3(0.28f * side, 0.18f, 0f), new Vector3(0.5f, 0.014f, 0.11f), red, new Vector3(16f * side, 0f, 0f), false);
+            mutation.AddPart("propeller", prop);
+            return neckSkin.GetComponent<Renderer>();
         }
 
         /// <summary>Requisiten für DirectorActs (D242): Wurfgeschosse, Telefon ohne Anschluss, Schnarchblase, Folgen des Serums im Kaviar.</summary>
